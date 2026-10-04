@@ -1,0 +1,18 @@
+# Qwen2.5 base size family: 0.5B, 1.5B, 3B.
+# float32 weights: 2 / 6.2 / 12.4 GB. Runs on a 32 GB Mac (7B and 14B: configs/colab_*.yaml).
+name: ref_qwen2_5
+profile: ref_qwen2_5
+models:
+  - Qwen/Qwen2.5-0.5B
+  - Qwen/Qwen2.5-1.5B
+  - Qwen/Qwen2.5-3B
+device: mps
+seed: 0
+model_dtype: float32
+measurement_dtype: float32
+batch_size: 1
+max_length: 512
+num_samples: 64
+corpus:
+  path: data/wikitext2_test_64.jsonl
+  source: wikitext

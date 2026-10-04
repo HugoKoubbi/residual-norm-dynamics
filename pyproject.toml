@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prenorm-probe"
+version = "0.1.0"
+description = "Per-token residual-stream norms immediately before every normalization in pretrained pre-norm LMs, measured on Apple Silicon MPS."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Hugo Koubbi" }]
+dependencies = [
+    "torch>=2.14,<2.15",
+    "transformers>=5.17,<5.18",
+    "huggingface_hub>=1.33,<2",
+    "safetensors>=0.8,<0.9",
+    "datasets>=5.0,<6",
+    "numpy>=2.5,<3",
+    "matplotlib>=3.11,<4",
+    "PyYAML>=6.0,<7",
+    "accelerate>=1.15.0,<2",  # only for single-device placement at load (device_map={"": device})
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.1,<10"]
+
+[project.scripts]
+prenorm-check-env = "prenorm_probe.device:main_check_env"
+prenorm-download = "prenorm_probe.download_models:main"
+prenorm-prepare-data = "prenorm_probe.data:main_prepare"
+prenorm-check-model = "prenorm_probe.check_model:main"
+prenorm-run = "prenorm_probe.run:main"
+prenorm-analyze = "prenorm_probe.analyze:main"
+prenorm-plot = "prenorm_probe.plot:main"
+prenorm-compare = "prenorm_probe.plot:main_compare"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "mps: requires a working PyTorch MPS device (skipped elsewhere, which is not Mac validation)",
+    "model: requires a locally downloaded, locked checkpoint",
+]

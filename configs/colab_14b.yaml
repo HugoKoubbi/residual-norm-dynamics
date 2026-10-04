@@ -1,0 +1,16 @@
+# Google Colab, CUDA. 14B base models in float32 (~59 GB of weights): needs an 80 GB GPU.
+name: colab_14b
+profile: colab_14b
+models:
+  - Qwen/Qwen2.5-14B
+  - Qwen/Qwen3-14B-Base
+device: cuda
+seed: 0
+model_dtype: float32
+measurement_dtype: float32
+batch_size: 1
+max_length: 512
+num_samples: 64
+corpus:
+  path: data/wikitext2_test_64.jsonl
+  source: wikitext

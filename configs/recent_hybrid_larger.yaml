@@ -1,0 +1,19 @@
+# Qwen3.5 hybrid (Gated DeltaNet + full attention), text backbone only.
+# Run only after the 0.8B profile passes, then check this model too; the corpus
+# run refuses to start without a passing compatibility report for this exact
+# snapshot and package set.
+name: recent_hybrid_larger
+profile: recent_hybrid_larger
+models:
+  - Qwen/Qwen3.5-2B-Base
+seed: 0
+device: mps
+model_dtype: float32
+measurement_dtype: float32
+batch_size: 1
+max_length: 512
+num_samples: 64
+require_compatibility_report: true
+corpus:
+  path: data/wikitext2_test_64.jsonl
+  source: wikitext

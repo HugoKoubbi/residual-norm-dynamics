@@ -1,0 +1,18 @@
+# SmolLM2 size family (Llama architecture, RMSNorm): 135M, 360M, 1.7B.
+# float32 weights: 0.5 / 1.4 / 6.8 GB. Runs on a 32 GB Mac.
+name: ref_smollm2
+profile: ref_smollm2
+models:
+  - HuggingFaceTB/SmolLM2-135M
+  - HuggingFaceTB/SmolLM2-360M
+  - HuggingFaceTB/SmolLM2-1.7B
+device: mps
+seed: 0
+model_dtype: float32
+measurement_dtype: float32
+batch_size: 1
+max_length: 512
+num_samples: 64
+corpus:
+  path: data/wikitext2_test_64.jsonl
+  source: wikitext

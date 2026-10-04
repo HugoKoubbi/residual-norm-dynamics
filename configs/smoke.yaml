@@ -1,0 +1,11 @@
+# Smoke test: GPT-2 only, 2 short bundled fixtures, at most 64 tokens.
+name: smoke
+profile: smoke
+models:
+  - openai-community/gpt2
+num_samples: 2
+max_length: 64
+batch_size: 1
+corpus:
+  path: data/smoke_inputs.jsonl
+  source: local

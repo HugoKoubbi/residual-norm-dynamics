@@ -1,0 +1,242 @@
+# prenorm-probe
+
+This project measures the Euclidean norm of **every token's residual-stream vector
+immediately before each normalization** in open-weight pretrained causal LMs. At every
+block it records the input of the pre-attention (or pre-mixer) norm and of the pre-MLP
+norm, and it also records the input of the final norm. All model execution and all
+numerical measurement run on **PyTorch MPS** on Apple Silicon.
+
+- **Scope:** inference only, fixed pretrained weights, one causal forward per text. The
+  question is how residual norms evolve **across depth** in each checkpoint.
+- **Out of scope:** generation, training, and changing the number of layers.
+- **Specification:** [`PRENORM_EXPERIMENT_AGENT_BRIEF.md`](PRENORM_EXPERIMENT_AGENT_BRIEF.md).
+- **Background:** [`PRENORM_HOOKS_EXPLAINED.md`](PRENORM_HOOKS_EXPLAINED.md).
+- **Exact definitions:** [`docs/measurement_protocol.md`](docs/measurement_protocol.md).
+
+## Setup
+
+You need an Apple Silicon Mac and a **native arm64 Python 3.12**.
+
+```bash
+bash scripts/setup_env.sh          # creates .venv, installs the validated lock
+source .venv/bin/activate
+```
+
+`setup_env.sh` can be rerun safely. It keeps a valid existing `.venv`, and it stops with
+an error if the interpreter is not 3.12 or is x86/Rosetta. It never modifies system
+Python.
+
+If you have no Python 3.12, install a native one with any of these:
+
+- `brew install python@3.12`
+- `uv python install 3.12`, which is what the validated Mac used
+- the universal2 installer from python.org
+
+Then pass it explicitly: `PYTHON=/path/to/python3.12 bash scripts/setup_env.sh`.
+
+These are the manual equivalents:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-macos-arm64.lock   # exact validated versions
+python -m pip install --no-deps -e '.[dev]'
+```
+
+To re-resolve from the version ranges in `pyproject.toml` instead of the lock, use
+`python -m pip install -e '.[dev]'`, or `LOCKED=0 bash scripts/setup_env.sh`. Validate the
+result on your Mac before relying on it.
+
+## Run order
+
+```bash
+bash scripts/run_mps.sh prenorm-check-env                        # hardware, versions, MPS
+prenorm-download --config configs/baseline.yaml                  # resolve SHAs, write models.lock.json
+prenorm-prepare-data --config configs/baseline.yaml              # WikiText-2 test, 64 rows, hashed
+bash scripts/run_mps.sh prenorm-run --config configs/smoke.yaml  # GPT-2, 2 fixtures, 64 tokens
+bash scripts/run_mps.sh pytest -q
+bash scripts/run_mps.sh prenorm-run --config configs/baseline.yaml
+bash scripts/run_mps.sh prenorm-analyze --run-dir runs/ACTUAL_RUN_ID
+prenorm-plot --run-dir runs/ACTUAL_RUN_ID
+```
+
+`ACTUAL_RUN_ID` is the directory printed by `prenorm-run`.
+
+- **`scripts/run_mps.sh`** sets `PYTORCH_ENABLE_MPS_FALLBACK=0` before Python starts. The
+  package also refuses to import when that variable is set to anything else, so an
+  unsupported MPS op fails visibly instead of silently running on the CPU.
+- **`prenorm-run`** starts a fresh worker process for each model.
+- **`prenorm-analyze`** works only from saved scalars and manifests, and does its
+  statistics on MPS.
+- **`prenorm-plot`** imports neither torch nor any model.
+
+### Recent-model profiles
+
+| Config | Models | Notes |
+| --- | --- | --- |
+| `configs/recent_larger.yaml` | Qwen3-1.7B-Base, SmolLM3-3B-Base | float32 weights are about 6.8 GB and 12 GB (arithmetic, not measured peaks); 24–32 GB+ unified memory suggested. Named fallback: `recent_larger_256.yaml` |
+| `configs/recent_hybrid.yaml` | Qwen3.5-0.8B-Base | Gated DeltaNet + full-attention hybrid; needs a passing compatibility report |
+| `configs/recent_hybrid_larger.yaml` | Qwen3.5-2B-Base | run only after the 0.8B profile passes |
+
+```bash
+prenorm-download --config configs/recent_hybrid.yaml
+bash scripts/run_mps.sh prenorm-check-model --config configs/recent_hybrid.yaml   # native MPS audit
+bash scripts/run_mps.sh prenorm-run --config configs/recent_hybrid.yaml
+```
+
+`prenorm-check-model` works for any config and writes `compat_reports/<model>_<time>.json`.
+It checks:
+
+- the site audit: `2L+1` sites, classes, order, block types, and no Q/K or mixer-internal
+  norms;
+- activations on MPS;
+- block-to-block continuity;
+- the recorder against norms computed directly;
+- sample isolation;
+- for Qwen3.5 only: that no accelerated-kernel package is present, bit-equality of every
+  text weight with the official `Qwen3_5ForConditionalGeneration` wrapper, and agreement of
+  its text path.
+
+When a check fails, the report stores the exception, the failing frame, the versions and
+the dtype. The hybrid corpus run refuses to start unless a passing report exists for the
+same snapshot SHA and the same torch/transformers versions.
+
+If a model runs out of memory, the manifest records the failure and names a smaller
+configuration (`smaller_fallback_config`). Nothing is changed automatically.
+
+### Reference size families
+
+Each family keeps one architecture and one tokenizer while the size changes. That is a
+more controlled comparison than comparing across families, but width, depth and training
+still change together.
+
+| Config | Models | float32 weights | Where |
+| --- | --- | --- | --- |
+| `ref_gpt2` | gpt2, -medium, -large, -xl (L = 12/24/36/48) | 0.5–6.2 GB | Mac |
+| `ref_smollm2` | SmolLM2-135M, -360M, -1.7B | 0.5–6.8 GB | Mac |
+| `ref_qwen2_5` | Qwen2.5-0.5B, -1.5B, -3B | 2–12.4 GB | Mac |
+| `ref_qwen3` | Qwen3-0.6B/1.7B/4B-Base | 2.4–16 GB | Mac (4B near the MPS limit; fallback `ref_qwen3_256`) |
+| `ref_qwen3_5` | Qwen3.5-0.8B/2B/4B-Base (hybrid) | 3–17 GB | Mac, after `prenorm-check-model` |
+| `colab_7b` | Qwen2.5-7B, Qwen3-8B-Base, Mistral-7B-v0.3, Qwen3.5-9B-Base | 29–36 GB | Colab, 80 GB GPU |
+| `colab_14b` | Qwen2.5-14B, Qwen3-14B-Base | ~59 GB | Colab, 80 GB GPU |
+
+Models I left out:
+
+- **Llama 3.x:** gated behind Meta's licence.
+- **OLMo-2:** its norm comes *after* each sublayer, so there is no pre-norm input to measure.
+- **Pythia / GPT-NeoX and Phi:** attention and MLP run in parallel, not sequentially.
+
+Each of these would need its own adapter rather than a heuristic.
+
+To compare models across several runs, for example Qwen3 from 0.6B on the Mac to 14B on
+Colab:
+
+```bash
+prenorm-compare --run-dirs runs/<ref_qwen3> runs/<colab_run> \
+    --models Qwen/Qwen3-0.6B-Base Qwen/Qwen3-1.7B-Base Qwen/Qwen3-4B-Base Qwen/Qwen3-8B-Base Qwen/Qwen3-14B-Base \
+    --out runs/compare_qwen3
+```
+
+### Google Colab (models too large for the Mac)
+
+1. On the Mac, run `bash scripts/make_colab_bundle.sh`, which writes
+   `dist/prenorm_probe_colab.zip`: the code, the configs and the hashed corpus.
+2. Open [`notebooks/prenorm_colab.ipynb`](notebooks/prenorm_colab.ipynb) in Colab with an
+   A100 80 GB or H100 runtime, then upload the zip.
+3. The notebook installs the same pinned versions and runs `prenorm-check-env --device cuda`,
+   `prenorm-download`, `prenorm-check-model`, `prenorm-run`, `prenorm-analyze --device cuda`
+   and `prenorm-plot`. It then downloads the run directory without any weights.
+
+How the CUDA profiles behave:
+
+- `device: cuda` is selected only by the `colab_*` configs. Nothing chooses a device
+  automatically, and there is no CPU fallback.
+- TF32 is disabled, so matmuls and convolutions run in true float32. The manifests record
+  the GPU and the TF32 flags.
+- The model is placed with `device_map={"": "cuda"}` (one device, no offload), so 14B
+  weights never need a full float32 copy in host RAM.
+- On MPS the model is still built on the host and moved with `.to("mps")`. Transformers'
+  threaded `device_map` loading ran concurrent bf16→float32 cast copies on MPS, and with
+  torch 2.14 these hung.
+
+## Outputs
+
+Each invocation creates `runs/<timestamp>_<name>_<hex>/`. Directories are never reused or
+overwritten. The run contains `run_manifest.json`, a run-level `run_report.md`
+(final/initial amplification and first numerical failures), and
+`figures/cross_model_rms.{png,pdf}`.
+
+Each model has its own `models/<org>__<name>/` directory:
+
+| File | Content |
+| --- | --- |
+| `manifest.json` | provenance: resolved config, model SHA, tokenizer settings, corpus hash and selected rows, package versions, code state, hardware, loading diagnostics, device audit, hook audit, numerical status, timings, MPS memory, status |
+| `sites.json` | ordered sites with module paths and classes, layer, norm kind and eps, scale parameterization, block type, excluded internal norms |
+| `samples.jsonl` | sample ids, source rows, token counts, truncation, first/last token identities |
+| `token_norms.npz` | `l2[site, token]`, `activation_nonfinite_count[site, token]`, `dx2_step[site−1, token]`, `dx2_block[block, token]` (squared finite-difference velocities), `du2_step`, `du2_block` (same for unit directions), `sample_index`, `position`, `input_ids`, `is_special` (no pickles) |
+| `direction_summary.csv`, `direction_hist.npz` | per-layer change of each token's unit direction ‖x̂_(ℓ+1) − x̂_ℓ‖, x̂ = x/‖x‖: quantiles, angle, update components, per-layer distribution |
+| `velocity_summary.csv` | mean squared token velocity along depth per block step and per update, absolute (/d) and relative, with and without position 0 |
+| `summary.csv` | per site and group (`all_nonpad`, `non_special`): counts, L2/RMS statistics, mean squared RMS, amplification median/p95 |
+| `position_summary.csv` | per site and position: mean/median RMS and L2, samples present |
+| `trajectories.npz`, `analysis.json` | seeded trajectory subset; descriptive findings |
+| `report.md` | measured findings, checks, caveats, figure links |
+| `figures/` | `rms_vs_depth`, `l2_vs_depth`, `amplification`, `position_heatmap`, `trajectories`, `velocity`, `direction` (PNG + PDF); run level adds `cross_model_velocity[_excl_pos0]`, `cross_model_direction` |
+
+A partially completed model has status `running`, `failed` or `incomplete`. Analysis and
+plotting skip it by default.
+
+To use your own corpus, write a JSONL file of `{"id": ..., "text": ...}` records, then
+point a config's `corpus.path` at it with `corpus.source: local`. No code changes are
+needed.
+
+## Tested hardware and environment
+
+The table below was validated on 2026-09-25.
+
+| | |
+| --- | --- |
+| Machine | Apple M4, 32 GB unified memory (MPS recommended max ≈ 22.9 GB) |
+| OS | macOS 15.7.7 (24G720) |
+| Python | CPython 3.12.14 arm64 (uv-managed standalone build) |
+| Key packages | torch 2.14.0, transformers 5.17.0, huggingface_hub 1.33.0, tokenizers 0.23.2, datasets 5.0.1, numpy 2.5.3, matplotlib 3.11.2 |
+| Dtype keyword | `dtype` (Transformers 5.x; `torch_dtype` is deprecated) |
+
+Validated on this Mac (2026-10-02; float32 on MPS, 64 WikiText-2 samples, `prenorm-check-model` supported for every model, numerical status valid for every run):
+
+| Family | Models run | Run directory |
+| --- | --- | --- |
+| GPT-2 | gpt2, -medium, -large, -xl | `runs/20261002-180817_ref_gpt2_2eedfe` |
+| SmolLM2 | 135M, 360M, 1.7B | `runs/20261002-181031_ref_smollm2_de5a7d` |
+| Qwen2.5 | 0.5B, 1.5B, 3B | `runs/20261002-181241_ref_qwen2_5_c97ec6` |
+| Qwen3 | 0.6B, 1.7B, 4B-Base (4B: ~16.6 GB on MPS) | `runs/20261002-184102_ref_qwen3_6ee6e3` |
+| Qwen3.5 (hybrid) | 0.8B, 2B, 4B-Base (4B: ~17.6 GB on MPS) | `runs/20261002-184835_ref_qwen3_5_451a9c` |
+
+Status of the remaining models:
+
+- **SmolLM3-3B-Base:** not run. Its download stalled: the Hub's Xet transfer stayed at
+  0 bytes, and plain HTTP reached only about 0.5 MB/s. To retry later, run
+  `HF_HUB_DISABLE_XET=1 prenorm-download --config configs/recent_larger.yaml`.
+- **`colab_7b` and `colab_14b`:** implemented, but not executed here (no CUDA GPU on the
+  Mac).
+
+## Interpretation and limitations
+
+- All results are measurements of a finite checkpoint over its actual layers. A growing
+  curve is **not** evidence of divergence as depth tends to infinity. Studying that would
+  need a defined family of models of increasing depth.
+- Mean growth, the monotonicity of individual trajectories, and isolated maxima are
+  reported separately. A stable median does not exclude rare large activations, such as
+  the first-token spikes visible in these models.
+- The p05–p95 bands are token distributions, not confidence intervals.
+- Cross-model differences are descriptive: width, training, tokenizer and architecture
+  change together. RMS removes only the elementary √d factor.
+- Token positions from different tokenizers are not matched tokens.
+- Checkpoints stored in bf16 are upcast to float32 when loaded. That does not restore
+  precision that was never saved. Lower-precision execution is disabled until it has been
+  validated against float32 on the target Mac.
+- The corpus is 64 WikiText-2 test excerpts. It is a reproducible first measurement, not a
+  sample of "language".
+- No additional research experiments are implemented. The follow-up proposals in
+  `PRENORM_HOOKS_EXPLAINED.md` (update sizes and alignment, mean vs centred energy,
+  checkpoints across training, context dependence) are left for you to choose.

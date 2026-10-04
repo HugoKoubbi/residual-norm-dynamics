@@ -1,0 +1,42 @@
+# Qwen/Qwen3-0.6B-Base — residual norms before normalization
+
+Revision `da87bfb608c14b7cf20ba1ce41287e8de496c0cd` · RMSNorm · L=28, d=1024 · float32 on MPS · 64 samples, 11342 tokens · 57 sites.
+
+All numbers below are measured on this checkpoint's actual layers. A finite checkpoint cannot establish divergence as depth tends to infinity; nothing here is extrapolated.
+
+## Checks
+
+- Numerical status: **valid** (nonfinite-activation site/token pairs: 0, nonfinite norms: 0).
+- Hook audit: 3648 calls for 64 forwards × 57 sites (expected 3648).
+- Device audit: 310 parameters and 2 buffers on MPS; loading problems: none.
+- Loaded parameters: 596,049,920 (backbone 596,049,920); stage: base (pretrained, not post-trained).
+
+## Measured findings
+
+- Median token RMS goes from 0.0275 at `pre_attn.00` to 18.9 at `pre_final` (×690). The p05 and p95 grow by ×696 and ×733: growth is broad across the token distribution.
+- Per-token final/initial amplification: median ×702, p95 ×946 (median of per-token ratios, not a ratio of medians).
+- Mean growth is not monotonicity of individual tokens: 24.6% of tokens have non-decreasing RMS across all block inputs (pre-attention sites plus pre-final); the median token has 1 decrease(s).
+- The median curve peaks at `pre_mlp.27` (20.7). Sites where individual tokens reach their own maximum: `pre_mlp.27` 75.0%, `pre_final` 24.4%, `pre_mlp.25` 0.6%.
+- Isolated maximum: RMS 222 at `pre_mlp.25`, sample `wikitext2-test-02915`, position 0.
+- Position contrast at the final site: median RMS 20.5 at position 0 vs 18.9 elsewhere. The largest position-0 contrast is at `pre_attn.03`: median 202 at position 0 vs 0.411 elsewhere (×493; 64 position-0 tokens).
+- Mean squared velocity per coordinate, ⟨‖x_(ℓ+1) − x_ℓ‖²⟩/d: 0.0722 for block 0, 346 for block 27; largest at block 27 (346). Relative to the incoming state, ⟨‖Δx‖²/‖x‖²⟩ goes 96.2 → 0.442 (largest at block 2, 828). The MLP update is larger than the attention update in 26 of 28 blocks (`velocity_summary.csv`). Without the position-0 tokens the mean squared velocity goes 0.0719 → 163, largest at block 27 (163); where the two differ, a few first-token updates dominate the all-token mean.
+- Direction change per block, ‖x̂_(ℓ+1) − x̂_ℓ‖ with x̂ = x/‖x‖ (= 2 sin(θ/2)): median 1.37 (θ ≈ 86.6°) at block 0 and 0.655 (θ ≈ 38.2°) at block 27; smallest at block 25 (0.216, θ ≈ 12.4°); after block 0, largest at block 27 (0.655) (`direction_summary.csv`).
+
+## Figures
+
+- [rms_vs_depth](figures/rms_vs_depth.png) ([pdf](figures/rms_vs_depth.pdf)) — mean and median token RMS per block, pre-attention/pre-mixer and pre-MLP series, pre-final at L; p05–p95 token band
+- [l2_vs_depth](figures/l2_vs_depth.png) ([pdf](figures/l2_vs_depth.pdf)) — the same for raw L2 norms (log scale)
+- [amplification](figures/amplification.png) ([pdf](figures/amplification.pdf)) — median and p95 per-token amplification relative to the token's first block input
+- [position_heatmap](figures/position_heatmap.png) ([pdf](figures/position_heatmap.pdf)) — mean RMS by depth and token position, with the number of contributing samples
+- [trajectories](figures/trajectories.png) ([pdf](figures/trajectories.pdf)) — individual token RMS trajectories for a fixed seeded subset plus first/last positions
+- [velocity](figures/velocity.png) ([pdf](figures/velocity.pdf)) — mean squared finite-difference velocity ||x_{l+1} - x_l||^2 / d per block, with the mixer and MLP update components, and the same relative to ||x_l||^2
+- [direction](figures/direction.png) ([pdf](figures/direction.pdf)) — change of each token's unit direction ||x_{l+1}/||x_{l+1}|| - x_l/||x_l|| || per block: quantiles, update components, and the per-layer distribution
+
+## Caveats
+
+- The p05–p95 bands are token distributions, not confidence intervals.
+- Token positions from different tokenizers are not matched tokens; cross-model plots compare RMS at relative depth only. Width, training data, tokenizer and architecture all differ between models.
+- RMSNorm does not remove the coordinate mean (LayerNorm does). The normalization type does not change the definition of the incoming raw norm measured here.
+- A large residual norm does not by itself imply numerical instability, worse language modelling, or separation between token directions.
+
+Statistics: `summary.csv` (groups: all_nonpad, non_special), `position_summary.csv`. Quantiles: linear interpolation between order statistics (NumPy 'linear', Hyndman-Fan type 7), float32.

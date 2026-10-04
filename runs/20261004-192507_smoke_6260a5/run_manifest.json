@@ -1,0 +1,100 @@
+{
+  "schema": "prenorm-probe/results/v1",
+  "run_id": "20261004-192507_smoke_6260a5",
+  "status": "complete",
+  "started_at": "2026-10-04T19:25:07+0200",
+  "config_path": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/configs/smoke.yaml",
+  "resolved_config": {
+    "name": "smoke",
+    "profile": "smoke",
+    "models": [
+      "openai-community/gpt2"
+    ],
+    "revisions": {},
+    "seed": 0,
+    "device": "mps",
+    "model_dtype": "float32",
+    "measurement_dtype": "float32",
+    "batch_size": 1,
+    "max_length": 64,
+    "num_samples": 2,
+    "add_special_tokens": false,
+    "use_cache": false,
+    "attention": "eager",
+    "sites": [
+      "pre_attn",
+      "pre_mlp",
+      "pre_final"
+    ],
+    "ratio_denominator_min": 1e-12,
+    "warmup_tokens": 16,
+    "require_compatibility_report": false,
+    "corpus": {
+      "path": "data/smoke_inputs.jsonl",
+      "source": "local",
+      "dataset": "Salesforce/wikitext",
+      "dataset_config": "wikitext-2-raw-v1",
+      "split": "test",
+      "dataset_revision": "main",
+      "min_chars": 256,
+      "num_rows": 64,
+      "selection_seed": 0
+    },
+    "models_lock": "models.lock.json",
+    "output_root": "runs",
+    "compat_report_dir": "compat_reports",
+    "smaller_fallback_config": null,
+    "trajectory_tokens": 24,
+    "config_path": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/configs/smoke.yaml"
+  },
+  "environment": {
+    "hardware": {
+      "macos_version": "15.7.7",
+      "macos_build": "24G720",
+      "chip": "Apple M4",
+      "machine": "arm64",
+      "unified_memory_bytes": 34359738368,
+      "python_executable": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/.venv/bin/python",
+      "python_version": "3.12.14",
+      "python_implementation": "CPython"
+    },
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "huggingface_hub": "1.33.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.2",
+      "datasets": "5.0.1",
+      "numpy": "2.5.3",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "pytest": "9.1.1",
+      "prenorm-probe": "0.1.0"
+    },
+    "platform": "macOS-15.7.7-arm64-arm-64bit",
+    "cuda": null,
+    "mps_built": true,
+    "mps_available": true,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "0",
+    "accelerated_kernel_packages": {
+      "kernels": "absent",
+      "fla": "absent",
+      "causal_conv1d": "absent",
+      "flash_attn": "absent",
+      "mamba_ssm": "absent"
+    }
+  },
+  "code": {
+    "source_tree_sha256": "46bdb02169f93c43d325e058b67e1b74170838bee2de39907a7bc5fc5572473e",
+    "git_commit": null,
+    "uncommitted_changes": "not a git repository; see source_tree_sha256"
+  },
+  "models": {
+    "openai-community/gpt2": {
+      "dir": "models/openai-community__gpt2",
+      "status": "complete",
+      "returncode": 0
+    }
+  },
+  "finished_at": "2026-10-04T19:25:14+0200"
+}

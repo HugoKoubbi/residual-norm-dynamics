@@ -1,0 +1,19 @@
+# Larger recent dense base models. float32 parameter storage alone is about
+# 6.8 GB (Qwen3-1.7B) and 12 GB (SmolLM3-3B); prefer 24-32 GB+ unified memory.
+# These are planning estimates, not measured peaks. One model per process.
+name: recent_larger
+profile: recent_larger
+models:
+  - Qwen/Qwen3-1.7B-Base
+  - HuggingFaceTB/SmolLM3-3B-Base
+seed: 0
+device: mps
+model_dtype: float32
+measurement_dtype: float32
+batch_size: 1
+max_length: 512
+num_samples: 64
+corpus:
+  path: data/wikitext2_test_64.jsonl
+  source: wikitext
+smaller_fallback_config: configs/recent_larger_256.yaml

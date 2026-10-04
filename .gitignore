@@ -1,0 +1,25 @@
+# Environment and caches
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.DS_Store
+hf_cache/
+*.safetensors
+
+# Build output (recreate with scripts/make_colab_bundle.sh)
+dist/
+
+# Results: only the current runs are versioned, without the raw per-token arrays
+# (token_norms.npz, ~10-50 MB per model; regenerate them with prenorm-run).
+runs/*
+!runs/20261002-180817_ref_gpt2_2eedfe/
+!runs/20261002-181031_ref_smollm2_de5a7d/
+!runs/20261002-181241_ref_qwen2_5_c97ec6/
+!runs/20261002-184102_ref_qwen3_6ee6e3/
+!runs/20261002-184835_ref_qwen3_5_451a9c/
+!runs/20261002-161831_baseline_9930dd/
+!runs/20261002-161920_recent_hybrid_9751ea/
+!runs/20261004-192507_smoke_6260a5/
+token_norms.npz

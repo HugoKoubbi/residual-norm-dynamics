@@ -1,0 +1,238 @@
+{
+  "schema": "prenorm-probe/results/v1",
+  "status": "complete",
+  "model_id": "openai-community/gpt2",
+  "started_at": "2026-10-04T19:25:08+0200",
+  "resolved_config": {
+    "name": "smoke",
+    "profile": "smoke",
+    "models": [
+      "openai-community/gpt2"
+    ],
+    "revisions": {},
+    "seed": 0,
+    "device": "mps",
+    "model_dtype": "float32",
+    "measurement_dtype": "float32",
+    "batch_size": 1,
+    "max_length": 64,
+    "num_samples": 2,
+    "add_special_tokens": false,
+    "use_cache": false,
+    "attention": "eager",
+    "sites": [
+      "pre_attn",
+      "pre_mlp",
+      "pre_final"
+    ],
+    "ratio_denominator_min": 1e-12,
+    "warmup_tokens": 16,
+    "require_compatibility_report": false,
+    "corpus": {
+      "path": "data/smoke_inputs.jsonl",
+      "source": "local",
+      "dataset": "Salesforce/wikitext",
+      "dataset_config": "wikitext-2-raw-v1",
+      "split": "test",
+      "dataset_revision": "main",
+      "min_chars": 256,
+      "num_rows": 64,
+      "selection_seed": 0
+    },
+    "models_lock": "models.lock.json",
+    "output_root": "runs",
+    "compat_report_dir": "compat_reports",
+    "smaller_fallback_config": null,
+    "trajectory_tokens": 24,
+    "config_path": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/configs/smoke.yaml"
+  },
+  "config_overrides_in_file": {
+    "name": "smoke",
+    "profile": "smoke",
+    "models": [
+      "openai-community/gpt2"
+    ],
+    "num_samples": 2,
+    "max_length": 64,
+    "batch_size": 1,
+    "corpus": {
+      "path": "data/smoke_inputs.jsonl",
+      "source": "local"
+    }
+  },
+  "environment": {
+    "hardware": {
+      "macos_version": "15.7.7",
+      "macos_build": "24G720",
+      "chip": "Apple M4",
+      "machine": "arm64",
+      "unified_memory_bytes": 34359738368,
+      "python_executable": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/.venv/bin/python",
+      "python_version": "3.12.14",
+      "python_implementation": "CPython"
+    },
+    "packages": {
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "huggingface_hub": "1.33.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.2",
+      "datasets": "5.0.1",
+      "numpy": "2.5.3",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "pytest": "9.1.1",
+      "prenorm-probe": "0.1.0"
+    },
+    "platform": "macOS-15.7.7-arm64-arm-64bit",
+    "cuda": null,
+    "mps_built": true,
+    "mps_available": true,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "0",
+    "accelerated_kernel_packages": {
+      "kernels": "absent",
+      "fla": "absent",
+      "causal_conv1d": "absent",
+      "flash_attn": "absent",
+      "mamba_ssm": "absent"
+    }
+  },
+  "code": {
+    "source_tree_sha256": "46bdb02169f93c43d325e058b67e1b74170838bee2de39907a7bc5fc5572473e",
+    "git_commit": null,
+    "uncommitted_changes": "not a git repository; see source_tree_sha256"
+  },
+  "seed": 0,
+  "device": "mps",
+  "model_dtype": "float32",
+  "measurement_dtype": "float32",
+  "attention_implementation": "eager",
+  "ratio_denominator_min": 1e-12,
+  "model_revision": {
+    "requested_revision": "main",
+    "resolved_sha": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "snapshot_path": "/Users/hugokoubbi/.cache/huggingface/hub/models--openai-community--gpt2/snapshots/607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "files": [
+      "config.json",
+      "generation_config.json",
+      "merges.txt",
+      "model.safetensors",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "vocab.json"
+    ]
+  },
+  "architecture": {
+    "family": "gpt2",
+    "norm_kind": "LayerNorm",
+    "num_layers": 12,
+    "width": 768,
+    "hybrid": false,
+    "block_types": null,
+    "wrapper_class": "GPT2LMHeadModel",
+    "backbone_class": "GPT2Model",
+    "backbone_path": "transformer",
+    "num_sites": 25,
+    "first_site_type": "pre_attn",
+    "config_model_type": "gpt2"
+  },
+  "model_loading": {
+    "route": "causal_lm",
+    "loading_info": {
+      "missing_keys": [],
+      "mismatched_keys": [],
+      "error_msgs": [],
+      "unexpected_keys_count": 0,
+      "unexpected_keys_preview": [],
+      "problems": []
+    },
+    "device_audit": {
+      "device": "mps",
+      "parameters_checked": 148,
+      "buffers_checked": 0,
+      "parameter_dtypes": {
+        "torch.float32": 148
+      }
+    },
+    "parameter_count_loaded": 124439808,
+    "backbone_parameter_count": 124439808,
+    "load_seconds": 1.247,
+    "training_stage": "base (pretrained, not post-trained)",
+    "model_class": "GPT2LMHeadModel",
+    "attn_implementation": "eager",
+    "dtype_kwarg": "dtype",
+    "checkpoint_stored_dtype": null,
+    "upcast_note": null
+  },
+  "tokenizer": {
+    "class": "GPT2Tokenizer",
+    "add_special_tokens": false,
+    "truncation": "right",
+    "max_length": 64,
+    "padding_side": "right",
+    "pad_token_id_used": 50256,
+    "pad_rule": "eos_token_id reused for padding (no pad token defined)",
+    "eos_token_id": 50256,
+    "bos_token_id": 50256,
+    "special_token_ids": [
+      50256
+    ],
+    "chat_template_applied": false,
+    "snapshot": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+  },
+  "corpus": {
+    "path": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/data/smoke_inputs.jsonl",
+    "sha256": "edaeecb2f418dfa05c94a7233523609d4c29d9b9323c49a53cc4b8ba7f0f4347",
+    "num_records_used": 2,
+    "selected_ids": [
+      "smoke-001",
+      "smoke-002"
+    ],
+    "selected_source_rows": [
+      null,
+      null
+    ],
+    "meta": null
+  },
+  "position_ids": "not passed; each backbone uses its default 0..T-1 (valid for right padding)",
+  "state_isolation": "use_cache=False; no past_key_values / cache_params passed between forwards; each sample starts from an empty (zero) cache and recurrent state",
+  "eligibility": "attention_mask == 1 (never token_id != pad_id)",
+  "velocity": "finite differences along depth computed on MPS inside the hooks from the float32 site inputs: dx2_step[s] = ||h_{s+1} - h_s||^2 for consecutive sites, dx2_block[l] = ||x_{l+1} - x_l||^2 for consecutive block inputs (x_L = pre_final input); unit step per block. du2_step / du2_block: the same for unit directions x/||x|| (= 2(1 - cos theta)); NaN where a norm is <= 1e-12",
+  "finished_at": "2026-10-04T19:25:14+0200",
+  "num_samples": 2,
+  "num_tokens": 54,
+  "hook_audit": {
+    "hook_calls": 50,
+    "expected": 50,
+    "batches": 2
+  },
+  "numerical_status": {
+    "valid": true,
+    "site_token_pairs_with_nonfinite_activations": 0,
+    "site_token_pairs_with_nonfinite_norm": 0,
+    "first_failure": null,
+    "note": "Nonfinite activations and nonfinite norms (e.g. squared-norm overflow) are tracked separately; nothing is clamped or dropped."
+  },
+  "timing": {
+    "load_seconds": 1.247,
+    "warmup_seconds": 0.0995,
+    "measured_forward_seconds_total": 0.085,
+    "measured_forward_seconds_per_batch": [
+      0.04492,
+      0.04007
+    ],
+    "note": "Measured time includes hook work; the device is synchronised before and after each forward."
+  },
+  "memory": {
+    "after_load": {
+      "current_allocated_memory": 498558976,
+      "driver_allocated_memory": 1082605568,
+      "recommended_max_memory": 22906503168
+    },
+    "after_run": {
+      "current_allocated_memory": 498559232,
+      "driver_allocated_memory": 1084964864,
+      "recommended_max_memory": 22906503168
+    }
+  }
+}

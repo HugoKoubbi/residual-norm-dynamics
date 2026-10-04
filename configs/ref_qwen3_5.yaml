@@ -1,0 +1,19 @@
+# Qwen3.5 hybrid base size family (Gated DeltaNet + full attention): 0.8B, 2B, 4B, text backbone.
+# Needs a passing `prenorm-check-model` report for each model first. 4B: ~17 GB float32, near the limit.
+name: ref_qwen3_5
+profile: ref_qwen3_5
+models:
+  - Qwen/Qwen3.5-0.8B-Base
+  - Qwen/Qwen3.5-2B-Base
+  - Qwen/Qwen3.5-4B-Base
+device: mps
+seed: 0
+model_dtype: float32
+measurement_dtype: float32
+batch_size: 1
+max_length: 512
+num_samples: 64
+corpus:
+  path: data/wikitext2_test_64.jsonl
+  source: wikitext
+require_compatibility_report: true

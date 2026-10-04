@@ -1,0 +1,83 @@
+{
+  "model_id": "Qwen/Qwen3.5-2B-Base",
+  "quantile_convention": "linear interpolation between order statistics (NumPy 'linear', Hyndman-Fan type 7), float32",
+  "analysis_device": "mps",
+  "ratio_denominator_min": 1e-12,
+  "findings": {
+    "first_site": "pre_mixer.00",
+    "final_site": "pre_final",
+    "growth_first_to_final": {
+      "rms_p05": 57.54108650227085,
+      "rms_median": 66.54627020413578,
+      "rms_p95": 61.523280665206386,
+      "rms_mean_token_weighted": 63.700111673458785
+    },
+    "final_over_initial_amplification_median": 65.58354187011719,
+    "final_over_initial_amplification_p95": 82.97661590576172,
+    "fraction_tokens_monotone_nondecreasing_block_inputs": 0.03318505338078292,
+    "median_number_of_decreases_along_block_inputs": 2.0,
+    "median_curve_peak_site": "pre_final",
+    "median_curve_peak_value": 0.9838255047798157,
+    "per_token_argmax_site_top3": [
+      {
+        "site_id": "pre_final",
+        "fraction_of_tokens": 0.9935053380782918
+      },
+      {
+        "site_id": "pre_mixer.15",
+        "fraction_of_tokens": 0.0038256227758007117
+      },
+      {
+        "site_id": "pre_mixer.23",
+        "fraction_of_tokens": 0.002224199288256228
+      }
+    ],
+    "global_max": {
+      "site_id": "pre_final",
+      "rms": 1.5401557683944702,
+      "sample_id": "wikitext2-test-03023",
+      "position": 83
+    },
+    "final_site_median_rms_position0": 0.7694474458694458,
+    "final_site_median_rms_other_positions": 0.9841318130493164,
+    "n_position0_tokens": 64,
+    "position0_contrast_max": {
+      "site_id": "pre_mixer.15",
+      "ratio_of_medians": 4.187119960784912,
+      "position0_median_rms": 0.9442909955978394,
+      "other_median_rms": 0.22552278637886047
+    },
+    "num_tokens": 11240,
+    "velocity": {
+      "block_first": 0.0026671248488128185,
+      "block_last": 0.5332942008972168,
+      "block_peak_layer": 23,
+      "block_peak": 0.5332942008972168,
+      "relative_first": 12.290444374084473,
+      "relative_last": 0.9477258324623108,
+      "relative_peak_layer": 0,
+      "relative_peak": 12.290444374084473,
+      "mixer_kind": "mixer_update",
+      "blocks_where_mlp_update_larger": 23,
+      "num_blocks": 24,
+      "excl_pos0_first": 0.002659017452970147,
+      "excl_pos0_last": 0.532863199710846,
+      "excl_pos0_peak_layer": 23,
+      "excl_pos0_peak": 0.532863199710846
+    },
+    "direction": {
+      "first_median": 1.3307102918624878,
+      "first_angle": 83.4191665649414,
+      "last_median": 0.7817699909210205,
+      "last_angle": 46.0191535949707,
+      "min_layer": 21,
+      "min_median": 0.33780384063720703,
+      "min_angle": 19.447961807250977,
+      "max_layer_after_0": 23,
+      "max_median_after_0": 0.7817699909210205,
+      "num_blocks": 24
+    }
+  },
+  "num_tokens": 11240,
+  "num_samples": 64
+}

@@ -1,0 +1,61 @@
+{
+  "hardware": {
+    "macos_version": "15.7.7",
+    "macos_build": "24G720",
+    "chip": "Apple M4",
+    "machine": "arm64",
+    "unified_memory_bytes": 34359738368,
+    "python_executable": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/.venv/bin/python",
+    "python_version": "3.12.14",
+    "python_implementation": "CPython"
+  },
+  "packages": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "huggingface_hub": "1.33.0",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.23.2",
+    "datasets": "5.0.1",
+    "numpy": "2.5.3",
+    "matplotlib": "3.11.2",
+    "PyYAML": "6.0.3",
+    "pytest": "9.1.1",
+    "prenorm-probe": "0.1.0"
+  },
+  "mps_built": true,
+  "mps_available": true,
+  "PYTORCH_ENABLE_MPS_FALLBACK": "0",
+  "accelerated_kernel_packages": {
+    "kernels": "absent",
+    "fla": "absent",
+    "causal_conv1d": "absent",
+    "flash_attn": "absent",
+    "mamba_ssm": "absent"
+  },
+  "mps_smoke_op": {
+    "input": [
+      [
+        0.0,
+        1.0,
+        2.0
+      ],
+      [
+        3.0,
+        4.0,
+        5.0
+      ]
+    ],
+    "row_l2": [
+      2.2360680103302,
+      7.071067810058594
+    ],
+    "device": "mps:0"
+  },
+  "mps_memory": {
+    "current_allocated_memory": 512,
+    "driver_allocated_memory": 8880128,
+    "recommended_max_memory": 22906503168
+  },
+  "problems": [],
+  "status": "ok"
+}
