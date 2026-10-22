@@ -233,7 +233,13 @@ depth.
   power law reaches R² ≈ 0.79.
 - **Regime parameters.** Per-model rates λ1–λ3 and breakpoints τ1, τ2, with bootstrap
   intervals over the 64 texts.
+- **Universality in relative depth.** The test asks whether curves from different models coincide once
+  the layer index is rescaled to s = t/L. A curve built from 19 models predicts the 20th, compared
+  against aligning models by absolute layer number. It also checks which regime parameters are
+  the same in relative depth.
 - **Across models.** Their relation with the model's depth L, with Student t intervals.
+- **Plain-language summary.** The top of `stat/README.md` explains all this, with the main relations
+  written out as formulas.
 
 ## Outputs
 

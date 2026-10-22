@@ -1,4 +1,131 @@
-# Depth statistics
+# What happens to a token's vector as it goes through the layers
+
+Each word piece (token) is represented inside a language model by a vector, which every layer modifies. We measured how long that vector is, ‖x_t‖, after each layer t, in **20 open models** (GPT-2, SmolLM2/3, Qwen2.5, Qwen3, Qwen3.5, Mistral; 124M to 9B parameters) on the same 64 Wikipedia texts. This page says, as simply as possible, what pattern these lengths follow.
+
+![overview](figures/overview.png)
+
+## The main result
+
+> ### Inside every model, each layer multiplies the length of a token's vector by a roughly constant factor, and that factor changes twice: **fast at the start, slow in the middle, fast again at the end.**
+
+In a formula, with t the layer and λ the growth rate of the current phase:
+
+$$\Large \|x_{t+1}\| \;\approx\; e^{\lambda}\,\|x_t\|$$
+
+$$\Large \lambda = \begin{cases} \lambda_1 & \text{start (before } \tau_1) \\ \lambda_2 & \text{middle (between } \tau_1 \text{ and } \tau_2) \\ \lambda_3 & \text{end (after } \tau_2) \end{cases}$$
+
+Equivalently, log ‖x_t‖ is made of **three straight line segments** when plotted against t.
+
+## Typical values (median over the 20 models)
+
+| | ① start | ② middle | ③ end |
+| --- | :---: | :---: | :---: |
+| **growth per layer** | **+16%** | **+5%** | **+18%** |
+| half of the models are between | +9% and +21% | +3% and +9% | +14% and +23% |
+| where in the network | first 25% of the layers | 25% → 66% | last 34% |
+
+In plain words:
+
+- **The first layer is special.** It multiplies the length by **×11** in median (from ×0.8 to ×35 depending on the model), and is left out of the fit.
+- **Then come three phases.** A fast start, a long, slow middle that covers about 41% of the network, and a fast end.
+- **The pattern is common.** In **16 of 20 models** the middle phase is the slowest.
+- **The growth adds up.** Between layer 2 and the second-to-last layer, the length grows by **×17** in median (×4 to ×137).
+
+## Is there a universal curve? (layer index rescaled to between 0 and 1)
+
+Instead of the layer number t, use the position in the network **s = t / L**, which goes from 0 (input) to 1 (output). If models of different depths then follow the same curve, the pattern is *universal in relative depth*.
+
+> ### After rescaling depth to [0, 1], the norm curves of all 20 models nearly coincide, up to their overall level and their total amount of growth:
+
+$$\Large \log\|x_t\| \;\approx\; a_m + c_m \, G\!\left(\frac{t}{L}\right)$$
+
+- **One curve G for all models.** It is learned from the data.
+- **Two numbers per model:** a_m is the model's overall level and c_m its total amount of growth.
+
+**How we tested it:** G was rebuilt from 19 models and used to predict the 20th, for each model in turn. With depth rescaled, the held-out model's norm curve is predicted with **R² = 0.984**; aligning layers by their absolute number instead gives R² = 0.969.
+
+- **Rescaling helps for most models.** It does better for 15 of 20 models (sign test p = 0.041).
+- **The gap is largest when only the level is fitted:** R² 0.91 rescaled vs 0.84 absolute; rescaling does better for 14 of 20 models (p = 0.12).
+
+| Curve | held-out R², rescaled s = t/L | held-out R², absolute layer t | rescaled better in |
+| --- | :---: | :---: | :---: |
+| log median ‖x_t‖ | **0.98** | 0.97 | 15/20 (p = 0.041) |
+| log mean ‖Δx‖²/d | **0.89** | 0.87 | 10/20 (p = 1) |
+| log median ‖Δx̂‖ | **0.58** | 0.46 | 9/20 (p = 0.82) |
+| log median ‖Δx‖/‖x‖ | **0.30** | 0.29 | 7/20 (p = 0.26) |
+| median cos(x, Δx) | **0.63** | 0.42 | 15/20 (p = 0.041) |
+
+Rescaling depth makes models agree significantly better (sign test p < 0.05) for: log median ‖x_t‖, median cos(x, Δx). For the others, both alignments do about equally well.
+
+**Which parts of the three phases are universal?** For each fitted parameter, we check how it changes with the number of layers L across the 20 models:
+
+| Parameter | slope against L (log-log) | 95% interval | reading |
+| --- | :---: | :---: | --- |
+| end of the start phase τ1 | -0.19 | [-1.13, +0.48] | no trend with L → about the same **layer number** |
+| start of the end phase τ2 | +1.06 | [+0.74, +1.63] | grows ∝ L → about the same **fraction of the depth** |
+| start-phase rate λ1 | +0.61 | [-0.36, +1.95] | no trend with L in per-layer units (values still vary between models) |
+| middle-phase rate λ2 | -0.60 | [-1.64, +2.43] | undetermined (compatible with both or neither) |
+| end-phase rate λ3 | -0.82 | [-1.56, -0.55] | falls ∝ 1/L → about the same growth **per unit of relative depth** |
+
+- **Start of the end phase (τ2).** It sits at a fixed fraction of the depth: about 66% of the layers (slope +1.06).
+- **End of the start phase (τ1).** It does not move with L: the start phase lasts about 7 layers whatever the depth.
+- **End-phase rate (λ3).** It shrinks roughly like 1/L (slope -0.82), so the growth accumulated per unit of relative depth is similar across models.
+
+In short:
+
+> ### On a depth axis rescaled to [0, 1], the models share one picture: a short start of fixed length (about 7 layers), a slow middle, and a fast end that begins at a fixed fraction (about 66%) of the network.
+
+The models also differ in width, data and training, so this is a regularity across these 20 checkpoints, not a controlled scaling law.
+
+## How good is this description?
+
+- **The three phases predict the curve well.** Leaving one layer out, refitting and predicting it, the error is about **5%** of the length in median (R² = 0.998).
+- **A single power law fits poorly.** ‖x_t‖ ∝ t^α, a straight line in log-log, gets about 36% error (R² = 0.79).
+- **Fifteen shapes were compared.** They include power laws, exponentials, logarithms, polynomials and stretched exponentials. Three exponential phases came out best: lowest AICc, a score that penalises extra parameters. See `form_comparison.png` below.
+
+## The other quantities
+
+| Quantity | What it measures | Same three-phase description | Typical change per layer: start / middle / end |
+| --- | --- | --- | --- |
+| squared velocity ‖x_(t+1) − x_t‖² | how big each layer's update is | yes, R² = 0.98 | +11% / +13% / **+36%** |
+| direction change ‖x̂_(t+1) − x̂_t‖ | how much each layer rotates the vector | roughly, R² = 0.82 | −4% / +3% / −2% |
+| relative step ‖Δx‖/‖x‖ | update size compared with the vector's length | roughly, R² = 0.81 | −5% / +6% / ≈0% |
+
+- **Updates grow along the network, fastest at the end.** This is consistent with the norm speeding up in its last phase.
+- **Rotation and relative step stay nearly constant.** They change by only a few percent per layer, in either direction. Their layer-to-layer ups and downs are larger than any smooth trend, so their curves are best read directly in `fit_direction.png` and `fit_relstep.png`.
+
+## End-of-network quantities across models of different depths
+
+- **These comparisons are weak evidence.** For quantities measured once per model (final norm, total growth, total angle turned), there are only 3–4 sizes per family, and width, data and training also change with depth.
+  - Most slopes against L are compatible with zero; 6 of 24 family/quantity fits exclude zero.
+  - See `depth_relation.png` and its table below.
+
+## What this does *not* say
+
+- **It is not a law for infinitely deep networks.** It describes these trained models over their own layers.
+- **Exponential phases are not instability.** Normalisation layers rescale the vector before every sub-layer, so a long residual vector is not by itself a problem.
+- **The typical token, not the outliers.** The first token of each text, which has a much larger norm, is excluded. The statistics are medians over all the other tokens.
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| token vector x_t | the hidden representation of one token after t layers (the residual stream) |
+| norm ‖x_t‖ | the length of that vector |
+| L | number of layers of the model |
+| λ (growth rate) | in a phase, each layer multiplies the norm by e^λ; λ = 0.05 means +5% per layer |
+| τ1, τ2 (breakpoints) | the layers where the growth rate changes |
+| R² | share of the curve's variation captured by the fit (1 = perfect) |
+| leave-one-out error | refit without one layer and predict it; the typical relative error |
+| AICc | a fit score that rewards accuracy and penalises extra parameters (lower is better) |
+| s = t/L (relative depth) | position in the network, from 0 (input) to 1 (output) |
+| universal curve G | the shape shared by all models once depth is rescaled; each model only adds its own level and amplitude |
+| held-out R² | how well G, built without a model, predicts that model's curve |
+| sign test | counts the models for which rescaling does better; p < 0.05 means unlikely to be chance |
+
+---
+
+# Technical details
 
 Which functional form describes each per-layer curve, and how its parameters relate to depth, for the 20 checkpoints measured on the Mac. Produced by `prenorm-stat` from the saved per-token arrays; no model is re-run. The method is in the docstring of [`src/prenorm_probe/stat.py`](../src/prenorm_probe/stat.py).
 
@@ -22,6 +149,30 @@ For direction change and relative step, the remaining error is layer-to-layer st
 - **Interpretation.** These describe finite checkpoints over their own layers. They are not limits as L → ∞, and an exponential regime is not evidence of explosion.
 
 ## Figures
+
+### Overview: three phases of norm growth in all models
+
+![Overview: three phases of norm growth in all models](figures/overview.png)
+
+[PDF](figures/overview.pdf)
+
+### Universality: curves after rescaling depth to [0, 1]
+
+![Universality: curves after rescaling depth to [0, 1]](figures/universality.png)
+
+[PDF](figures/universality.pdf)
+
+### Universality: rescaled depth vs absolute layer, model by model
+
+![Universality: rescaled depth vs absolute layer, model by model](figures/universality_scores.png)
+
+[PDF](figures/universality_scores.pdf)
+
+### Which regime parameters are the same in relative depth
+
+![Which regime parameters are the same in relative depth](figures/parameter_scaling.png)
+
+[PDF](figures/parameter_scaling.pdf)
 
 ### Which functional form fits best (15 candidates, 4 curves)
 

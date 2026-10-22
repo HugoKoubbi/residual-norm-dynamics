@@ -49,3 +49,26 @@ def test_form_scores_prefer_the_true_form():
     (cand,), (beta,) = solve_form(FORM_BY_KEY["power"], t, ly_pow[None])
     assert beta[1] == pytest.approx(1.5, abs=0.02) and cand == ()
     assert neighbour_floor(np.arange(10.0)) == pytest.approx(0.0)
+
+
+def test_universality_prefers_the_true_time_axis():
+    """Synthetic models sharing one shape in s = t/L (different depths) collapse better rescaled than by layer t."""
+    from types import SimpleNamespace
+
+    from prenorm_probe.stat import universality
+
+    rng = np.random.default_rng(1)
+    models = []
+    for i, L in enumerate([12, 18, 24, 30, 36, 42, 48]):
+        t = np.arange(1, L + 1)
+        s = t / L
+        shape = np.where(s < 0.6, s, 0.6 + 4 * (s - 0.6))  # slow, then fast, in relative depth
+        y = np.exp(1.0 + 2.5 * shape + rng.normal(0, 0.01, t.size))
+        cur = {c: (t, y[None, :]) for c in ("norm", "velocity", "direction", "relstep")}
+        cur["alignment"] = (t, (0.1 + 0.3 * shape)[None, :])
+        models.append(SimpleNamespace(model_id=f"m{i}", family="GPT-2", L=L, curves=cur))
+    U = universality(models)
+    rel, ab = U["norm"][("relative", False)], U["norm"][("absolute", False)]
+    assert np.nanmedian(rel) > 0.99 and np.nanmedian(rel) > np.nanmedian(ab)
+    k, n, _ = U["norm"][("sign", False)]
+    assert k == n

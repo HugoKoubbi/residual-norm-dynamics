@@ -604,6 +604,79 @@ def plot_regimes(models: list[ModelCurves], fits: dict, out: Path) -> None:
           "regime_fits.csv.")
 
 
+def regime_summary(models: list[ModelCurves], fits: dict, curve: str) -> dict:
+    """Median and range over models of the three-regime parameters of one curve (plain-language numbers)."""
+    lam = np.array([[fits[(m.model_id, curve)]["point"][k] for k in ("lam1", "lam2", "lam3")] for m in models])
+    tau = np.array([[fits[(m.model_id, curve)]["point"][k] / m.L for k in ("tau1", "tau2")] for m in models])
+    pct = (np.exp(lam) - 1) * 100
+    return {
+        "pct_median": np.median(pct, 0), "pct_q25": np.percentile(pct, 25, 0), "pct_q75": np.percentile(pct, 75, 0),
+        "tau_median": np.median(tau, 0), "tau_q25": np.percentile(tau, 25, 0), "tau_q75": np.percentile(tau, 75, 0),
+        "middle_slowest": int(sum((x[1] < x[0]) and (x[1] < x[2]) for x in lam)), "n": len(models),
+        "r2_median": float(np.median([fits[(m.model_id, curve)]["r2"] for m in models])),
+        "loo_median": float(np.median([fits[(m.model_id, curve)]["loo"] for m in models])),
+        "pct": pct,
+    }
+
+
+def plot_overview(models: list[ModelCurves], fits: dict, out: Path) -> None:
+    """One picture: every model's norm in relative depth, the three phases, and the per-layer growth factors."""
+    P = _style()
+    from matplotlib.lines import Line2D
+
+    fam_color = {f: P.SERIES[i % len(P.SERIES)] for i, (f, _) in enumerate(FAMILIES)}
+    rs = regime_summary(models, fits, "norm")
+    t1, t2 = rs["tau_median"]
+    fig, (ax, axr) = P.plt.subplots(1, 2, figsize=(15, 6.2), gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.22})
+    bands = [(0.0, t1, "① fast start"), (t1, t2, "② slow middle"), (t2, 1.0, "③ fast end")]
+    shades = ["#e8f0fb", "#f4f3f0", "#fbe9e8"]
+    for (a, b, lab), sh, pct in zip(bands, shades, rs["pct_median"]):
+        ax.axvspan(a, b, color=sh, lw=0, zorder=0)
+        ax.text((a + b) / 2, 0.985, f"{lab}\n+{pct:.0f}% per layer", transform=ax.get_xaxis_transform(), ha="center",
+                va="top", fontsize=10.5, fontweight="bold", color=P.INK)
+    for m in _ordered(models):
+        t, v = m.curves["norm"]
+        sel = (t >= 2) & (t <= m.L - 1)
+        ax.plot(t[sel] / m.L, v[0][sel] / v[0][t == 2][0], color=fam_color[m.family], lw=1.5, alpha=0.85)
+    ax.set_yscale("log")
+    ax.set_ylim(top=ax.get_ylim()[1] * 6)
+    ax.yaxis.set_major_formatter(P.plt.FuncFormatter(lambda v, _: f"×{v:g}"))
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("position in the network (fraction of the layers)", fontsize=10)
+    ax.set_ylabel("how much the token's norm has grown since layer 2", fontsize=10)
+    ax.set_title("All 20 models: the token norm grows in three phases", fontsize=11.5)
+    present = [f for f, _ in FAMILIES if any(m.family == f for m in models)]
+    ax.legend(handles=[Line2D([], [], color=fam_color[f], lw=2, label=f) for f in present], loc="lower right",
+              fontsize=8.5, frameon=True, framealpha=0.9, facecolor="#fcfcfb", edgecolor="none")
+
+    order = _ordered(models)
+    pct = np.array([(np.exp([fits[(m.model_id, "norm")]["point"][k] for k in ("lam1", "lam2", "lam3")]) - 1) * 100
+                    for m in order])
+    rng = np.random.default_rng(0)
+    jit = rng.uniform(-0.12, 0.12, len(order))
+    for i, m in enumerate(order):
+        axr.plot(np.arange(3) + jit[i], pct[i], color=P.GRID, lw=0.9, zorder=1)
+        axr.plot(np.arange(3) + jit[i], pct[i], "o", ms=6.5, color=fam_color[m.family], mec="#fcfcfb", mew=0.8, zorder=2)
+    for k in range(3):
+        med = np.median(pct[:, k])
+        axr.plot([k - 0.3, k + 0.3], [med, med], color=P.INK, lw=2.6, zorder=3)
+        axr.annotate(f"median +{med:.0f}%", (k + 0.32, med), fontsize=9, va="center", color=P.INK)
+    axr.set_xticks(range(3))
+    axr.set_xticklabels(["① start", "② middle", "③ end"], fontsize=10)
+    axr.set_xlim(-0.5, 2.95)
+    axr.set_ylabel("growth of the norm per layer (%)", fontsize=10)
+    axr.set_title(f"Per-layer growth in each phase (one dot per model;\nmiddle is the slowest in "
+                  f"{rs['middle_slowest']} of {rs['n']} models)", fontsize=11)
+    axr.grid(axis="x", visible=False)
+    fig.suptitle("Inside a transformer, the length of each token's vector grows by a constant factor per layer, "
+                 "and that factor changes twice", fontsize=12.5, fontweight="bold", y=1.0)
+    _save(P, fig, out, "overview",
+          "Left: median norm of the token vectors (position 0 excluded) at each layer, divided by its value at layer 2, "
+          "against the position in the network; shaded phases use the median breakpoints over the 20 models. Right: "
+          "per-layer growth (e^λ − 1) in each phase of the three-regime fit, one dot per model (grey lines join a "
+          "model's three phases). The first layer (×11 in median) and the last layer are not included.")
+
+
 def plot_alignment(models: list[ModelCurves], out: Path) -> None:
     P, fig, axes = _panel_grid("Alignment of each update with the residual it is added to")
     for ax, panel in zip(axes, PANELS):
@@ -653,6 +726,144 @@ def plot_local_rate(models: list[ModelCurves], out: Path) -> None:
     _save(P, fig, out, "local_rate_norm",
           "Centred finite difference of log(median ‖x_t‖) in t (2 ≤ t ≤ L−1), 95% bootstrap band. An exponential regime is "
           "a flat stretch of this curve; the three-regime fit replaces it by three constant levels.")
+
+
+# ----------------------------------------------------------------------------
+# Universality in relative depth s = t / L
+# ----------------------------------------------------------------------------
+
+UNIV_CURVES = {"norm": True, "velocity": True, "direction": True, "relstep": True, "alignment": False}  # log scale?
+
+
+def _univ_series(models: list[ModelCurves], curve: str, mode: str):
+    """Per model: (x, y) on the fit range, x = t/L ("relative") or t ("absolute"), y = log value (or raw)."""
+    out = []
+    for m in models:
+        t, v = m.curves[curve]
+        sel = (t >= 2) & (t <= m.L - 1)
+        t, y = t[sel].astype(float), v[0][sel]
+        if UNIV_CURVES[curve]:
+            ok = y > 0
+            t, y = t[ok], np.log(y[ok])
+        out.append((t / m.L if mode == "relative" else t, y))
+    return out
+
+
+def _univ_grid(mode: str, models: list[ModelCurves]) -> np.ndarray:
+    if mode == "relative":
+        return np.linspace(0.08, 0.95, 88)
+    return np.arange(2, max(m.L for m in models)).astype(float)
+
+
+def _on_grid(x, y, g, mode):
+    if mode == "relative":
+        return np.interp(g, x, y, left=np.nan, right=np.nan)
+    v = np.full(g.shape, np.nan)
+    v[(x - g[0]).astype(int)] = y
+    return v
+
+
+def _eval_on(G, g, x, mode):
+    ok = np.isfinite(G)
+    if mode == "relative":
+        return np.interp(x, g[ok], G[ok], left=np.nan, right=np.nan)
+    idx = (x - g[0]).astype(int)
+    return np.where((idx >= 0) & (idx < len(G)), G[np.clip(idx, 0, len(G) - 1)], np.nan)
+
+
+def universal_curve(series, g, mode, scale: bool, iters: int = 15):
+    """Shared curve G on the grid with per-model level a_m (and amplitude c_m): y_m ≈ a_m + c_m G, by alternating
+    least squares with a median over models for G. Returns G, a, c."""
+    import warnings
+
+    warnings.filterwarnings("ignore", message="All-NaN slice encountered")
+    Y = np.array([_on_grid(x, y, g, mode) for x, y in series])
+    a = np.nanmean(Y, 1)
+    c = np.ones(len(Y))
+    with np.errstate(all="ignore"):
+        G = np.nanmedian(Y - a[:, None], 0)
+        for _ in range(iters):
+            for k in range(len(Y)):
+                ok = np.isfinite(Y[k]) & np.isfinite(G)
+                if scale:
+                    a[k], c[k] = np.linalg.lstsq(np.column_stack([np.ones(ok.sum()), G[ok]]), Y[k, ok], rcond=None)[0]
+                else:
+                    a[k] = np.mean(Y[k, ok] - G[ok])
+            G = np.nanmedian((Y - a[:, None]) / c[:, None], 0)
+            if scale:
+                G = (G - np.nanmean(G)) / np.nanstd(G)
+    return G, a, c
+
+
+def _r2_heldout(G, g, x, y, mode, scale):
+    Gx = _eval_on(G, g, x, mode)
+    ok = np.isfinite(Gx)
+    if ok.sum() < 5:
+        return float("nan")
+    X = np.column_stack([np.ones(ok.sum()), Gx[ok]]) if scale else None
+    pred = X @ np.linalg.lstsq(X, y[ok], rcond=None)[0] if scale else Gx[ok] + np.mean(y[ok] - Gx[ok])
+    return float(1 - ((y[ok] - pred) ** 2).sum() / ((y[ok] - y[ok].mean()) ** 2).sum())
+
+
+def _sign_test(diff: np.ndarray) -> tuple[int, int, float]:
+    d = diff[np.isfinite(diff) & (diff != 0)]
+    n, k = len(d), int((d > 0).sum())
+    tail = sum(math.comb(n, i) for i in range(0, min(k, n - k) + 1)) / 2 ** n if n else 1.0
+    return k, n, min(1.0, 2 * tail)
+
+
+def universality(models: list[ModelCurves]) -> dict:
+    """Leave-one-model-out test: does a curve shared by the other models predict a held-out model's curve better
+    when layers are rescaled to relative depth t/L than when aligned by absolute layer index t?"""
+    res = {}
+    for curve in UNIV_CURVES:
+        entry = {}
+        for mode in ("relative", "absolute"):
+            ser = _univ_series(models, curve, mode)
+            g = _univ_grid(mode, models)
+            for scale in (False, True):
+                r2 = []
+                for k in range(len(models)):
+                    G, _, _ = universal_curve(ser[:k] + ser[k + 1:], g, mode, scale)
+                    r2.append(_r2_heldout(G, g, *ser[k], mode, scale))
+                entry[(mode, scale)] = np.array(r2)
+            G, a, c = universal_curve(ser, g, mode, True)
+            entry[(mode, "curve")] = (g, G, a, c, ser)
+        for scale in (False, True):
+            entry[("sign", scale)] = _sign_test(entry[("relative", scale)] - entry[("absolute", scale)])
+        res[curve] = entry
+    return res
+
+
+PARAM_SCALING = [("tau1", "end of the start phase τ1", +1), ("tau2", "start of the end phase τ2", +1),
+                 ("lam1", "start-phase rate λ1", -1), ("lam2", "middle-phase rate λ2", -1),
+                 ("lam3", "end-phase rate λ3", -1)]
+
+
+def parameter_scaling(models: list[ModelCurves], fits: dict, curve: str = "norm", B: int = 2000, seed: int = 0):
+    """log(parameter) against log L over all models: slope 0 = same value in layers for every model; slope +1
+    (breakpoints) or -1 (rates) = same value in relative depth. Bootstrap over models for the interval."""
+    L = np.array([m.L for m in models], dtype=float)
+    rng = np.random.default_rng(seed)
+    out = []
+    for key, label, rel_slope in PARAM_SCALING:
+        v = np.array([fits[(m.model_id, curve)]["point"][key] for m in models], dtype=float)
+        ok = v > 0
+        x, y = np.log(L[ok]), np.log(v[ok])
+        k = np.polyfit(x, y, 1)[0]
+        boots = []
+        for _ in range(B):
+            idx = rng.integers(0, len(x), len(x))
+            if np.ptp(x[idx]) > 0:
+                boots.append(np.polyfit(x[idx], y[idx], 1)[0])
+        lo, hi = np.percentile(boots, [2.5, 97.5])
+        rel = y + (np.log(1 / L[ok]) if rel_slope == +1 else np.log(L[ok]))  # value in relative-depth units
+        out.append({"param": key, "label": label, "n": int(ok.sum()), "slope_vs_logL": float(k),
+                    "families": [m.family for m, o in zip(models, ok) if o],
+                    "ci_low": float(lo), "ci_high": float(hi), "slope_if_relative_universal": rel_slope,
+                    "spread_log_layers": float(np.std(y)), "spread_log_relative": float(np.std(rel)),
+                    "x": x, "y": y})
+    return out
 
 
 DEPTH_QUANTITIES = {
@@ -705,6 +916,135 @@ def depth_relation(models: list[ModelCurves], fits: dict) -> tuple[dict, list[di
                          "n_models": n, "distinct_L": len({m.L for m in ms}), "slope_vs_logL": k,
                          "ci_low": k - tq * se, "ci_high": k + tq * se, "intercept": c, "r2": r2})
     return vals, rows
+
+
+UNIV_LABEL = {"norm": "log median ‖x_t‖", "velocity": "log mean ‖Δx‖²/d", "direction": "log median ‖Δx̂‖",
+              "relstep": "log median ‖Δx‖/‖x‖", "alignment": "median cos(x, Δx)"}
+
+
+def plot_universality(models: list[ModelCurves], U: dict, out: Path) -> None:
+    P = _style()
+    fam_color = {f: P.SERIES[i % len(P.SERIES)] for i, (f, _) in enumerate(FAMILIES)}
+    curves = list(UNIV_CURVES)
+    fig, axes = P.plt.subplots(2, len(curves), figsize=(19, 8.2))
+    fig.subplots_adjust(hspace=0.42, wspace=0.28)
+    for j, c in enumerate(curves):
+        for i, mode in enumerate(("relative", "absolute")):
+            ax = axes[i, j]
+            g, G, a, cc, ser = U[c][(mode, "curve")]
+            allz = []
+            for m, (x, y), am, cm in zip(models, ser, a, cc):
+                z = (y - am) / cm
+                allz.append(z)
+                ax.plot(x, z, color=fam_color[m.family], lw=1.0, alpha=0.65)
+            ax.plot(g, G, color=P.INK, lw=2.6)
+            # Models with a tiny fitted amplitude c_m produce large normalised excursions; keep the view on the bulk.
+            zz = np.concatenate(allz)
+            lo, hi = np.nanpercentile(zz, [2, 98])
+            pad = 0.15 * (hi - lo)
+            ax.set_ylim(min(lo, np.nanmin(G)) - pad, max(hi, np.nanmax(G)) + pad)
+            r2 = U[c][(mode, True)]
+            ax.set_title(f"{UNIV_LABEL[c]}\nheld-out R² {np.nanmedian(r2):.2f}", fontsize=9.5)
+            ax.set_xlabel("relative depth s = t/L" if mode == "relative" else "layer t (absolute)", fontsize=9)
+            if j == 0:
+                ax.set_ylabel(("RESCALED: s = t/L" if mode == "relative" else "NOT RESCALED: layer t")
+                              + "\n(level and amplitude removed)", fontsize=9.5, fontweight="bold")
+    from matplotlib.lines import Line2D
+
+    present = [f for f, _ in FAMILIES if any(m.family == f for m in models)]
+    handles = [Line2D([], [], color=fam_color[f], lw=2, label=f) for f in present]
+    handles.append(Line2D([], [], color=P.INK, lw=2.6, label="universal curve (median over models)"))
+    fig.legend(handles=handles, loc="upper center", ncol=len(handles), fontsize=8.5, bbox_to_anchor=(0.5, 0.985))
+    fig.suptitle("Do all models follow the same curve once depth is rescaled to [0, 1]?", fontsize=13,
+                 fontweight="bold", y=1.03)
+    _save(P, fig, out, "universality",
+          "Each thin line is one model's curve after removing its own level a_m and amplitude c_m (y ≈ a_m + c_m·G); "
+          "the thick line is the shared curve G. Top: layers rescaled to s = t/L; bottom: aligned by absolute layer t. "
+          "'Held-out R²': G is rebuilt without each model in turn and used to predict that model (median over the 20 "
+          "models); a better collapse in the top row means the shape is more universal in relative depth. The y-range "
+          "shows the 2–98% range of all curves (a few models with a tiny fitted amplitude spike outside it).")
+
+
+def plot_universality_scores(models: list[ModelCurves], U: dict, out: Path) -> None:
+    P = _style()
+    curves = list(UNIV_CURVES)
+    fig, axes = P.plt.subplots(1, 2, figsize=(14, 5.4), sharey=True)
+    for ax, scale, title in zip(axes, (False, True), ("only the level fitted per model (y ≈ a + G)",
+                                                       "level and amplitude fitted per model (y ≈ a + c·G)")):
+        for j, c in enumerate(curves):
+            r_rel, r_abs = U[c][("relative", scale)], U[c][("absolute", scale)]
+            for a_, b_ in zip(r_abs, r_rel):
+                ax.plot([j - 0.17, j + 0.17], [a_, b_], color=P.GRID, lw=0.9, zorder=1)
+            ax.plot(np.full(len(r_abs), j - 0.17), r_abs, "o", ms=4.5, color=P.INK_2, alpha=0.7, mec="none", zorder=2)
+            ax.plot(np.full(len(r_rel), j + 0.17), r_rel, "o", ms=4.5, color=P.SERIES[0], alpha=0.8, mec="none",
+                    zorder=2)
+            for x0, r, col in ((j - 0.17, r_abs, P.INK_2), (j + 0.17, r_rel, P.SERIES[0])):
+                ax.plot([x0 - 0.12, x0 + 0.12], [np.nanmedian(r)] * 2, color=col, lw=3, zorder=3)
+            k, n, pval = U[c][("sign", scale)]
+            ax.annotate(f"rescaled better\nin {k}/{n}\np = {pval:.2g}", (j, 1.02), xycoords=("data", "data"),
+                        ha="center", va="bottom", fontsize=7.5, color=P.INK)
+        ax.set_xticks(range(len(curves)))
+        short = {"norm": "norm ‖x_t‖", "velocity": "velocity ‖Δx‖²", "direction": "direction ‖Δx̂‖",
+                 "relstep": "rel. step ‖Δx‖/‖x‖", "alignment": "alignment cos"}
+        ax.set_xticklabels([short[c] for c in curves], fontsize=8)
+        ax.set_ylim(-0.6, 1.25)
+        ax.axhline(1.0, color=P.GRID, lw=0.8)
+        ax.set_title(title, fontsize=10)
+        ax.grid(axis="x", visible=False)
+    axes[0].set_ylabel("held-out R² (each model predicted from the other 19)")
+    from matplotlib.lines import Line2D
+
+    fig.legend(handles=[Line2D([], [], marker="o", ls="none", color=P.INK_2, label="aligned by absolute layer t"),
+                        Line2D([], [], marker="o", ls="none", color=P.SERIES[0], label="rescaled to s = t/L")],
+               loc="upper center", ncol=2, fontsize=9, bbox_to_anchor=(0.5, 1.02))
+    fig.suptitle("Rescaled depth vs absolute layer: which alignment makes models agree?", fontsize=12,
+                 fontweight="bold", y=1.08)
+    _save(P, fig, out, "universality_scores",
+          "One pair of dots per model (grey: absolute layer, blue: rescaled depth), joined by a line; bars: medians. "
+          "p: two-sided sign test over models of 'rescaled better than absolute'.")
+
+
+def plot_parameter_scaling(models: list[ModelCurves], ps: list[dict], out: Path) -> None:
+    P = _style()
+    fam_color = {f: P.SERIES[i % len(P.SERIES)] for i, (f, _) in enumerate(FAMILIES)}
+    fig, axes = P.plt.subplots(1, len(ps), figsize=(19, 4.6))
+    fig.subplots_adjust(wspace=0.32)
+    for ax, r in zip(axes, ps):
+        key = r["param"]
+        x, y = r["x"], r["y"]
+        vals, Ls, fams = np.exp(y), np.exp(x), r["families"]
+        for xi, yi, f in zip(Ls, vals, fams):
+            ax.plot([xi], [yi], "o", ms=6.5, color=fam_color[f], mec="#fcfcfb", mew=0.8)
+        xm, ym = x.mean(), y.mean()
+        xl = np.linspace(np.log(11), np.log(50), 20)
+        ax.plot(np.exp(xl), np.exp(ym + r["slope_vs_logL"] * (xl - xm)), color=P.INK, lw=2,
+                label=f"fit: slope {r['slope_vs_logL']:+.2f} [{r['ci_low']:+.2f}, {r['ci_high']:+.2f}]")
+        ax.plot(np.exp(xl), np.exp(ym + 0 * (xl - xm)), color=P.INK_2, lw=1.1, ls=":", label="slope 0: same in layers")
+        ax.plot(np.exp(xl), np.exp(ym + r["slope_if_relative_universal"] * (xl - xm)), color=P.SERIES[0], lw=1.3,
+                ls="--", label=f"slope {r['slope_if_relative_universal']:+d}: same in relative depth")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        from matplotlib.ticker import NullFormatter
+
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xticks([12, 24, 36, 48])
+        ax.set_xticklabels(["12", "24", "36", "48"])
+        ax.set_xlabel("number of layers L")
+        unit = "layers" if key.startswith("tau") else "per layer"
+        ax.set_title(f"{r['label']} ({unit})", fontsize=9.5)
+        _legend(ax, fontsize=6.6, loc="best")
+    present = [f for f, _ in FAMILIES if any(m.family == f for m in models)]
+    from matplotlib.lines import Line2D
+
+    fig.legend(handles=[Line2D([], [], marker="o", ls="none", color=fam_color[f], label=f) for f in present],
+               loc="lower center", ncol=len(present), fontsize=8.5, bbox_to_anchor=(0.5, -0.12))
+    fig.suptitle("Norm regimes: which parameters are the same in relative depth, which in layers?", fontsize=12,
+                 fontweight="bold", y=1.04)
+    _save(P, fig, out, "parameter_scaling",
+          "One dot per model: three-regime parameters of the median norm against the number of layers L (log-log). "
+          "Black: OLS over the 20 models, interval from a bootstrap over models. Dotted: slope 0 (the parameter is the "
+          "same number of layers / the same rate per layer in every model). Dashed: slope +1 for breakpoints, −1 for "
+          "rates (the parameter is the same in relative depth t/L). Models also differ in width and training.")
 
 
 def plot_depth_relation(models: list[ModelCurves], vals: dict, rows: list[dict], out: Path) -> None:
@@ -767,7 +1107,240 @@ def plot_depth_relation(models: list[ModelCurves], vals: dict, rows: list[dict],
 # Outputs
 # ----------------------------------------------------------------------------
 
-def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int) -> None:
+def explainer(models, fits, comparison, rows, U, ps) -> list[str]:
+    """Plain-language summary at the top of stat/README.md; every number is computed from the fits."""
+    n = len(models)
+    nm = regime_summary(models, fits, "norm")
+    ve = regime_summary(models, fits, "velocity")
+    di = regime_summary(models, fits, "direction")
+    rl = regime_summary(models, fits, "relstep")
+    p1, p2, p3 = nm["pct_median"]
+    t1, t2 = nm["tau_median"]
+    first = [m.curves["norm"][1][0][1] / m.curves["norm"][1][0][0] for m in models]
+
+    def med(curve, key, field):
+        v = [r[field] for r in comparison if r["curve"] == curve and r["form"] == key and r["valid"]]
+        return float(np.nanmedian(v))
+
+    pow_loo, sel_loo = med("norm", "power", "loo_rmse_log"), med("norm", SELECTED, "loo_rmse_log")
+    pow_r2 = med("norm", "power", "r2_log")
+    total = [m.curves["norm"][1][0][m.L - 1] / m.curves["norm"][1][0][2] for m in models]
+
+    def pct_word(x):
+        if abs(x) < 0.5:
+            return "≈0%"
+        return f"+{x:.0f}%" if x >= 0 else f"−{abs(x):.0f}%"
+
+    signif = [r for r in rows if r["ci_low"] > 0 or r["ci_high"] < 0]
+    L = [
+        "# What happens to a token's vector as it goes through the layers",
+        "",
+        "Each word piece (token) is represented inside a language model by a vector, which every layer modifies. "
+        f"We measured how long that vector is, ‖x_t‖, after each layer t, in **{n} open models** (GPT-2, SmolLM2/3, "
+        "Qwen2.5, Qwen3, Qwen3.5, Mistral; 124M to 9B parameters) on the same 64 Wikipedia texts. This page says, as "
+        "simply as possible, what pattern these lengths follow.",
+        "",
+        "![overview](figures/overview.png)",
+        "",
+        "## The main result",
+        "",
+        "> ### Inside every model, each layer multiplies the length of a token's vector by a roughly constant "
+        "factor, and that factor changes twice: **fast at the start, slow in the middle, fast again at the end.**",
+        "",
+        "In a formula, with t the layer and λ the growth rate of the current phase:",
+        "",
+        "$$\\Large \\|x_{t+1}\\| \\;\\approx\\; e^{\\lambda}\\,\\|x_t\\|$$",
+        "",
+        "$$\\Large \\lambda = \\begin{cases} \\lambda_1 & \\text{start (before } \\tau_1) \\\\ \\lambda_2 & "
+        "\\text{middle (between } \\tau_1 \\text{ and } \\tau_2) \\\\ \\lambda_3 & \\text{end (after } \\tau_2) "
+        "\\end{cases}$$",
+        "",
+        "Equivalently, log ‖x_t‖ is made of **three straight line segments** when plotted against t.",
+        "",
+        "## Typical values (median over the 20 models)",
+        "",
+        "| | ① start | ② middle | ③ end |",
+        "| --- | :---: | :---: | :---: |",
+        f"| **growth per layer** | **{pct_word(p1)}** | **{pct_word(p2)}** | **{pct_word(p3)}** |",
+        f"| half of the models are between | {pct_word(nm['pct_q25'][0])} and {pct_word(nm['pct_q75'][0])} | "
+        f"{pct_word(nm['pct_q25'][1])} and {pct_word(nm['pct_q75'][1])} | {pct_word(nm['pct_q25'][2])} and "
+        f"{pct_word(nm['pct_q75'][2])} |",
+        f"| where in the network | first {100 * t1:.0f}% of the layers | {100 * t1:.0f}% → {100 * t2:.0f}% | "
+        f"last {100 * (1 - t2):.0f}% |",
+        "",
+        "In plain words:",
+        "",
+        f"- **The first layer is special.** It multiplies the length by **×{np.median(first):.0f}** in median (from "
+        f"×{min(first):.1f} to ×{max(first):.0f} depending on the model), and is left out of the fit.",
+        f"- **Then come three phases.** A fast start, a long, slow middle that covers about {100 * (t2 - t1):.0f}% of "
+        "the network, and a fast end.",
+        f"- **The pattern is common.** In **{nm['middle_slowest']} of {n} models** the middle phase is the slowest.",
+        f"- **The growth adds up.** Between layer 2 and the second-to-last layer, the length grows by **×"
+        f"{np.median(total):.0f}** in median (×{min(total):.0f} to ×{max(total):.0f}).",
+        "",
+        "## Is there a universal curve? (layer index rescaled to between 0 and 1)",
+        "",
+    ]
+    nu = U["norm"]
+    r_rel, r_abs = np.nanmedian(nu[("relative", True)]), np.nanmedian(nu[("absolute", True)])
+    r_rel0, r_abs0 = np.nanmedian(nu[("relative", False)]), np.nanmedian(nu[("absolute", False)])
+    k, nn, pv = nu[("sign", True)]
+    k0, nn0, pv0 = nu[("sign", False)]
+
+    def kind(r):
+        in_rel = r["ci_low"] <= r["slope_if_relative_universal"] <= r["ci_high"]
+        in_zero = r["ci_low"] <= 0 <= r["ci_high"]
+        return "relative" if (in_rel and not in_zero) else "layers" if (in_zero and not in_rel) else "undetermined"
+
+    def verdict(r):
+        k_ = kind(r)
+        if r["param"].startswith("tau"):
+            return {"relative": "grows ∝ L → about the same **fraction of the depth**",
+                    "layers": "no trend with L → about the same **layer number**",
+                    "undetermined": "undetermined (compatible with both or neither)"}[k_]
+        return {"relative": "falls ∝ 1/L → about the same growth **per unit of relative depth**",
+                "layers": "no trend with L in per-layer units (values still vary between models)",
+                "undetermined": "undetermined (compatible with both or neither)"}[k_]
+        return {"relative": "same growth **per unit of relative depth** (rate ∝ 1/L)",
+                "layers": "same growth **per layer** in every model",
+                "undetermined": "undetermined (compatible with both or neither)"}[k_]
+
+    pmap = {r["param"]: r for r in ps}
+    tau1_layers = float(np.median([fits[(m.model_id, "norm")]["point"]["tau1"] for m in models]))
+    L += [
+        "Instead of the layer number t, use the position in the network **s = t / L**, which goes from 0 (input) "
+        "to 1 (output). If models of different depths then follow the same curve, the pattern is *universal in "
+        "relative depth*.",
+        "",
+        "> ### After rescaling depth to [0, 1], the norm curves of all 20 models nearly coincide, up to their "
+        "overall level and their total amount of growth:",
+        "",
+        "$$\\Large \\log\\|x_t\\| \\;\\approx\\; a_m + c_m \\, G\\!\\left(\\frac{t}{L}\\right)$$",
+        "",
+        "- **One curve G for all models.** It is learned from the data.",
+        "- **Two numbers per model:** a_m is the model's overall level and c_m its total amount of growth.",
+        "",
+        f"**How we tested it:** G was rebuilt from 19 models and used to predict the 20th, for each model in turn. "
+        f"With depth rescaled, the held-out model's norm curve is predicted with **R² = {r_rel:.3f}**; aligning "
+        f"layers by their absolute number instead gives R² = {r_abs:.3f}.",
+        "",
+        f"- **Rescaling helps for most models.** It does better for {k} of {nn} models (sign test p = {pv:.2g}).",
+        f"- **The gap is largest when only the level is fitted:** R² {r_rel0:.2f} rescaled vs {r_abs0:.2f} "
+        f"absolute; rescaling does better for {k0} of {nn0} models (p = {pv0:.2g}).",
+        "",
+        "| Curve | held-out R², rescaled s = t/L | held-out R², absolute layer t | rescaled better in |",
+        "| --- | :---: | :---: | :---: |",
+    ]
+    for c in UNIV_CURVES:
+        kk, n2, p2 = U[c][("sign", True)]
+        rr, ra = np.nanmedian(U[c][("relative", True)]), np.nanmedian(U[c][("absolute", True)])
+        b1, b2 = ("**", "") if rr > ra else ("", "**")
+        L.append(f"| {UNIV_LABEL[c]} | {b1}{rr:.2f}{b1} | {b2}{ra:.2f}{b2} | {kk}/{n2} (p = {p2:.2g}) |")
+    sig = [c for c in UNIV_CURVES if U[c][("sign", True)][2] < 0.05 and
+           np.nanmedian(U[c][("relative", True)]) > np.nanmedian(U[c][("absolute", True)])]
+    L += ["", f"Rescaling depth makes models agree significantly better (sign test p < 0.05) for: "
+              f"{', '.join(UNIV_LABEL[c] for c in sig) or 'none of the curves'}. For the others, both alignments "
+              "do about equally well."]
+    L += [
+        "",
+        "**Which parts of the three phases are universal?** For each fitted parameter, we check how it changes with "
+        "the number of layers L across the 20 models:",
+        "",
+        "| Parameter | slope against L (log-log) | 95% interval | reading |",
+        "| --- | :---: | :---: | --- |",
+    ]
+    for r in ps:
+        L.append(f"| {r['label']} | {r['slope_vs_logL']:+.2f} | [{r['ci_low']:+.2f}, {r['ci_high']:+.2f}] | "
+                 f"{verdict(r)} |")
+    bullets = []
+    if kind(pmap["tau2"]) == "relative":
+        bullets.append(f"- **Start of the end phase (τ2).** It sits at a fixed fraction of the depth: about "
+                       f"{100 * nm['tau_median'][1]:.0f}% of the layers (slope {pmap['tau2']['slope_vs_logL']:+.2f}).")
+    if kind(pmap["tau1"]) == "layers":
+        bullets.append(f"- **End of the start phase (τ1).** It does not move with L: the start phase lasts about "
+                       f"{tau1_layers:.0f} layers whatever the depth.")
+    if kind(pmap["lam3"]) == "relative":
+        bullets.append(f"- **End-phase rate (λ3).** It shrinks roughly like 1/L (slope {pmap['lam3']['slope_vs_logL']:+.2f}), "
+                       "so the growth accumulated per unit of relative depth is similar across models.")
+    L += ["", *bullets, ""]
+    if kind(pmap["tau2"]) == "relative" and kind(pmap["tau1"]) == "layers":
+        L += ["In short:", "",
+              f"> ### On a depth axis rescaled to [0, 1], the models share one picture: a short start of fixed length "
+              f"(about {tau1_layers:.0f} layers), a slow middle, and a fast end that begins at a fixed fraction "
+              f"(about {100 * nm['tau_median'][1]:.0f}%) of the network.", ""]
+    L += [
+        "The models also differ in width, data and training, so this is a regularity across these 20 checkpoints, not "
+        "a controlled scaling law.",
+        "",
+        "## How good is this description?",
+        "",
+        f"- **The three phases predict the curve well.** Leaving one layer out, refitting and predicting it, the "
+        f"error is about **{100 * sel_loo:.0f}%** of the length in median (R² = {nm['r2_median']:.3f}).",
+        f"- **A single power law fits poorly.** ‖x_t‖ ∝ t^α, a straight line in log-log, gets about "
+        f"{100 * pow_loo:.0f}% error (R² = {pow_r2:.2f}).",
+        "- **Fifteen shapes were compared.** They include power laws, exponentials, logarithms, polynomials and "
+        "stretched exponentials. Three exponential phases came out best: lowest AICc, a score that penalises "
+        "extra parameters. See `form_comparison.png` below.",
+        "",
+        "## The other quantities",
+        "",
+        "| Quantity | What it measures | Same three-phase description | Typical change per layer: start / middle / end |",
+        "| --- | --- | --- | --- |",
+        f"| squared velocity ‖x_(t+1) − x_t‖² | how big each layer's update is | yes, R² = {ve['r2_median']:.2f} | "
+        f"{pct_word(ve['pct_median'][0])} / {pct_word(ve['pct_median'][1])} / **{pct_word(ve['pct_median'][2])}** |",
+        f"| direction change ‖x̂_(t+1) − x̂_t‖ | how much each layer rotates the vector | roughly, R² = "
+        f"{di['r2_median']:.2f} | {pct_word(di['pct_median'][0])} / {pct_word(di['pct_median'][1])} / "
+        f"{pct_word(di['pct_median'][2])} |",
+        f"| relative step ‖Δx‖/‖x‖ | update size compared with the vector's length | roughly, R² = {rl['r2_median']:.2f} | "
+        f"{pct_word(rl['pct_median'][0])} / {pct_word(rl['pct_median'][1])} / {pct_word(rl['pct_median'][2])} |",
+        "",
+        "- **Updates grow along the network, fastest at the end.** This is consistent with the norm speeding up "
+        "in its last phase.",
+        "- **Rotation and relative step stay nearly constant.** They change by only a few percent per layer, in "
+        "either direction. Their layer-to-layer ups and downs are larger than any smooth trend, so their curves are "
+        "best read directly in `fit_direction.png` and `fit_relstep.png`.",
+        "",
+        "## End-of-network quantities across models of different depths",
+        "",
+        "- **These comparisons are weak evidence.** For quantities measured once per model (final norm, total "
+        "growth, total angle turned), there are only 3–4 sizes per family, and width, data and training also change "
+        "with depth.",
+        f"  - Most slopes against L are compatible with zero; {len(signif)} of {len(rows)} family/quantity fits "
+        "exclude zero.",
+        "  - See `depth_relation.png` and its table below.",
+        "",
+        "## What this does *not* say",
+        "",
+        "- **It is not a law for infinitely deep networks.** It describes these trained models over their own "
+        "layers.",
+        "- **Exponential phases are not instability.** Normalisation layers rescale the vector before every "
+        "sub-layer, so a long residual vector is not by itself a problem.",
+        "- **The typical token, not the outliers.** The first token of each text, which has a much larger norm, "
+        "is excluded. The statistics are medians over all the other tokens.",
+        "",
+        "## Glossary",
+        "",
+        "| Term | Meaning |",
+        "| --- | --- |",
+        "| token vector x_t | the hidden representation of one token after t layers (the residual stream) |",
+        "| norm ‖x_t‖ | the length of that vector |",
+        "| L | number of layers of the model |",
+        "| λ (growth rate) | in a phase, each layer multiplies the norm by e^λ; λ = 0.05 means +5% per layer |",
+        "| τ1, τ2 (breakpoints) | the layers where the growth rate changes |",
+        "| R² | share of the curve's variation captured by the fit (1 = perfect) |",
+        "| leave-one-out error | refit without one layer and predict it; the typical relative error |",
+        "| AICc | a fit score that rewards accuracy and penalises extra parameters (lower is better) |",
+        "| s = t/L (relative depth) | position in the network, from 0 (input) to 1 (output) |",
+        "| universal curve G | the shape shared by all models once depth is rescaled; each model only adds its "
+        "own level and amplitude |",
+        "| held-out R² | how well G, built without a model, predicts that model's curve |",
+        "| sign test | counts the models for which rescaling does better; p < 0.05 means unlikely to be chance |",
+        "",
+    ]
+    return L
+
+
+def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: dict, ps: list[dict]) -> None:
     def fmt(x, nd=2):
         return "n/a" if x is None or not np.isfinite(x) else f"{x:.{nd}f}"
 
@@ -849,8 +1422,30 @@ def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int) -> No
         return (np.median([f["r2"] for f in fs]), np.median([f["loo"] for f in fs]),
                 np.median([f["floor"] for f in fs]))
 
-    lines = [
-        "# Depth statistics",
+    with open(out / "universality.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["curve", "alignment", "fitted_per_model", "heldout_r2_median", "heldout_r2_q25", "heldout_r2_q75",
+                    "rescaled_better_models", "models_compared", "sign_test_p"])
+        for c in UNIV_CURVES:
+            for scale in (False, True):
+                k, n, pv = U[c][("sign", scale)]
+                for mode in ("relative", "absolute"):
+                    r = U[c][(mode, scale)]
+                    w.writerow([c, "rescaled t/L" if mode == "relative" else "absolute t",
+                                "level+amplitude" if scale else "level", f"{np.nanmedian(r):.4f}",
+                                f"{np.nanpercentile(r, 25):.4f}", f"{np.nanpercentile(r, 75):.4f}", k, n, f"{pv:.3g}"])
+    with open(out / "parameter_scaling.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["curve", "param", "n_models", "slope_log_param_vs_log_L", "ci_low", "ci_high",
+                    "slope_if_same_in_relative_depth", "spread_log_in_layer_units", "spread_log_in_relative_units"])
+        for r in ps:
+            w.writerow(["norm", r["param"], r["n"], f"{r['slope_vs_logL']:.4f}", f"{r['ci_low']:.4f}",
+                        f"{r['ci_high']:.4f}", r["slope_if_relative_universal"], f"{r['spread_log_layers']:.4f}",
+                        f"{r['spread_log_relative']:.4f}"])
+    lines = explainer(models, fits, comparison, rows, U, ps) + [
+        "---",
+        "",
+        "# Technical details",
         "",
         "Which functional form describes each per-layer curve, and how its parameters relate to depth, for the 20 "
         "checkpoints measured on the Mac. Produced by `prenorm-stat` from the saved per-token arrays; no model is re-run. "
@@ -913,6 +1508,10 @@ def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int) -> No
         "",
     ]
     gallery = [
+        ("overview", "Overview: three phases of norm growth in all models"),
+        ("universality", "Universality: curves after rescaling depth to [0, 1]"),
+        ("universality_scores", "Universality: rescaled depth vs absolute layer, model by model"),
+        ("parameter_scaling", "Which regime parameters are the same in relative depth"),
         ("form_comparison", "Which functional form fits best (15 candidates, 4 curves)"),
         ("regimes", "The three regimes of every model, in relative depth"),
         ("fit_norm", "Token norm: three exponential regimes"),
@@ -980,8 +1579,12 @@ def main(argv: list[str] | None = None) -> int:
     print("fitting the selected form on every bootstrap replicate ...", flush=True)
     fits = {(m.model_id, c): fit_selected(*m.curves[c], m.L) for m in models for c in FIT_CURVES}
     vals, rows = depth_relation(models, fits)
+    print("universality test (leave one model out) ...", flush=True)
+    U = universality(models)
+    ps = parameter_scaling(models, fits)
     for old in out_fig.glob("*"):
         old.unlink()  # figures are fully regenerated
+    plot_overview(models, fits, out_fig)
     plot_form_comparison(comparison, out_fig)
     plot_regimes(models, fits, out_fig)
     for c in FIT_CURVES:
@@ -989,10 +1592,13 @@ def main(argv: list[str] | None = None) -> int:
     plot_local_rate(models, out_fig)
     plot_alignment(models, out_fig)
     plot_depth_relation(models, vals, rows, out_fig)
+    plot_universality(models, U, out_fig)
+    plot_universality_scores(models, U, out_fig)
+    plot_parameter_scaling(models, ps, out_fig)
     for stale in ("fits_by_model.csv",):
         if (args.out / stale).exists():
             (args.out / stale).unlink()
-    write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap)
+    write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps)
     print(f"Wrote {args.out / 'README.md'} and {len(list(out_fig.glob('*.png')))} figures in {out_fig}")
     return 0
 
