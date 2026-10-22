@@ -73,6 +73,11 @@ CURVES = {
     "direction": ("γ", "median ‖x̂_t − x̂_(t−1)‖", "step"),
     "relstep": ("δ", "median ‖x_t − x_(t−1)‖ / ‖x_(t−1)‖", "step"),
     "alignment": (None, "median cos(x_(t−1), x_t − x_(t−1))", "step"),
+    "angle_cum": (None, "median total angle turned since layer 2, Σθ (degrees)", "step"),
+    "relstep_cum": (None, "median accumulated relative step since layer 2, Σ‖Δx‖/‖x‖", "step"),
+    "path_over_norm": (None, "median path length since layer 2 / current norm, Σ‖Δx‖/‖x_t‖", "step"),
+    "angle_mean": (None, "mean angle per layer θ (degrees)", "step"),
+    "relstep_mean": (None, "mean ‖x_t − x_(t−1)‖ / ‖x_(t−1)‖", "step"),
 }
 FAMILIES = [
     ("GPT-2", "openai-community/gpt2"),
@@ -203,6 +208,17 @@ def model_curves(mdir: Path, B: int, seed: int, device) -> ModelCurves:
     mc.curves["direction"] = (t_st, wmedian(excl(du2.clamp(min=0).sqrt()), w).cpu().numpy())
     mc.curves["relstep"] = (t_st, wmedian(excl(dxn / n0), w).cpu().numpy())
     mc.curves["alignment"] = (t_st, wmedian(excl(cos), w).cpu().numpy())
+    # Accumulated along depth from step 2 (the first block's jump is excluded, as in every fit): per token, then
+    # median over tokens. Summing removes most of the layer-to-layer jitter of the per-step quantities.
+    theta_deg = torch.rad2deg(2 * torch.asin((du2.clamp(min=0).sqrt() / 2).clamp(max=1.0)))   # [L, N], step t
+    rel = dxn / n0
+    from_2 = torch.ones_like(theta_deg)
+    from_2[0] = 0.0
+    mc.curves["angle_cum"] = (t_st, wmedian(excl((theta_deg * from_2).cumsum(0)), w).cpu().numpy())
+    mc.curves["relstep_cum"] = (t_st, wmedian(excl((rel * from_2).cumsum(0)), w).cpu().numpy())
+    mc.curves["path_over_norm"] = (t_st, wmedian(excl((dxn * from_2).cumsum(0) / n1), w).cpu().numpy())
+    mc.curves["angle_mean"] = (t_st, wmean(excl(theta_deg), w).cpu().numpy())
+    mc.curves["relstep_mean"] = (t_st, wmean(excl(rel), w).cpu().numpy())
 
     # Per-token scalars along the whole depth, then weighted medians over tokens.
     theta = 2 * torch.asin((du2.clamp(min=0).sqrt() / 2).clamp(max=1.0))
@@ -735,17 +751,18 @@ def plot_local_rate(models: list[ModelCurves], out: Path) -> None:
 UNIV_CURVES = {"norm": True, "velocity": True, "direction": True, "relstep": True, "alignment": False}  # log scale?
 
 
-def _univ_series(models: list[ModelCurves], curve: str, mode: str):
+def _univ_series(models: list[ModelCurves], curve: str, mode: str, use_log: bool | None = None):
     """Per model: (x, y) on the fit range, x = t/L ("relative") or t ("absolute"), y = log value (or raw)."""
+    use_log = UNIV_CURVES[curve] if use_log is None else use_log
     out = []
     for m in models:
         t, v = m.curves[curve]
         sel = (t >= 2) & (t <= m.L - 1)
         t, y = t[sel].astype(float), v[0][sel]
-        if UNIV_CURVES[curve]:
+        if use_log:
             ok = y > 0
             t, y = t[ok], np.log(y[ok])
-        out.append((t / m.L if mode == "relative" else t, y))
+        out.append((t / m.L if mode == "relative" else t, y, t))
     return out
 
 
@@ -777,7 +794,7 @@ def universal_curve(series, g, mode, scale: bool, iters: int = 15):
     import warnings
 
     warnings.filterwarnings("ignore", message="All-NaN slice encountered")
-    Y = np.array([_on_grid(x, y, g, mode) for x, y in series])
+    Y = np.array([_on_grid(x, y, g, mode) for x, y, *_ in series])
     a = np.nanmean(Y, 1)
     c = np.ones(len(Y))
     with np.errstate(all="ignore"):
@@ -795,14 +812,23 @@ def universal_curve(series, g, mode, scale: bool, iters: int = 15):
     return G, a, c
 
 
-def _r2_heldout(G, g, x, y, mode, scale):
+def _r2_heldout(G, g, x, y, t, mode, scale, beyond_line: bool = False, null: str = "line"):
+    """Held-out R² of y ≈ a + G (or a + c·G). With beyond_line, the share of the residual variance of the simplest
+    trend (same number of parameters as a + c·G) that the shared curve explains: 1 − SS(G) / SS(null).
+    null "line": a + b·x; null "steady": a + b·log(t − 1), i.e. a steady accumulation Σ ∝ (t − 1)^b."""
     Gx = _eval_on(G, g, x, mode)
     ok = np.isfinite(Gx)
     if ok.sum() < 5:
         return float("nan")
     X = np.column_stack([np.ones(ok.sum()), Gx[ok]]) if scale else None
     pred = X @ np.linalg.lstsq(X, y[ok], rcond=None)[0] if scale else Gx[ok] + np.mean(y[ok] - Gx[ok])
-    return float(1 - ((y[ok] - pred) ** 2).sum() / ((y[ok] - y[ok].mean()) ** 2).sum())
+    ss = ((y[ok] - pred) ** 2).sum()
+    if beyond_line:
+        reg = x[ok] if null == "line" else np.log(np.maximum(t[ok] - 1, 1e-9))
+        XL = np.column_stack([np.ones(ok.sum()), reg])
+        ss_line = ((y[ok] - XL @ np.linalg.lstsq(XL, y[ok], rcond=None)[0]) ** 2).sum()
+        return float(1 - ss / ss_line) if ss_line > 0 else float("nan")
+    return float(1 - ss / ((y[ok] - y[ok].mean()) ** 2).sum())
 
 
 def _sign_test(diff: np.ndarray) -> tuple[int, int, float]:
@@ -812,26 +838,33 @@ def _sign_test(diff: np.ndarray) -> tuple[int, int, float]:
     return k, n, min(1.0, 2 * tail)
 
 
-def universality(models: list[ModelCurves]) -> dict:
+def universality(models: list[ModelCurves], spec: dict | None = None) -> dict:
     """Leave-one-model-out test: does a curve shared by the other models predict a held-out model's curve better
-    when layers are rescaled to relative depth t/L than when aligned by absolute layer index t?"""
+    when layers are rescaled to relative depth t/L than when aligned by absolute layer index t?
+    spec: {curve key: use log scale}; default UNIV_CURVES."""
+    spec = spec or UNIV_CURVES
     res = {}
-    for curve in UNIV_CURVES:
+    for name, val in spec.items():
+        curve, use_log, null = (name, val, "line") if isinstance(val, bool) else (val + ("line",))[:3]
         entry = {}
         for mode in ("relative", "absolute"):
-            ser = _univ_series(models, curve, mode)
+            ser = _univ_series(models, curve, mode, use_log)
             g = _univ_grid(mode, models)
             for scale in (False, True):
-                r2 = []
+                r2, r2b = [], []
                 for k in range(len(models)):
                     G, _, _ = universal_curve(ser[:k] + ser[k + 1:], g, mode, scale)
                     r2.append(_r2_heldout(G, g, *ser[k], mode, scale))
+                    if scale:
+                        r2b.append(_r2_heldout(G, g, *ser[k], mode, scale, beyond_line=True, null=null))
                 entry[(mode, scale)] = np.array(r2)
+                if scale:
+                    entry[(mode, "beyond_line")] = np.array(r2b)
             G, a, c = universal_curve(ser, g, mode, True)
             entry[(mode, "curve")] = (g, G, a, c, ser)
         for scale in (False, True):
             entry[("sign", scale)] = _sign_test(entry[("relative", scale)] - entry[("absolute", scale)])
-        res[curve] = entry
+        res[name] = entry
     return res
 
 
@@ -1072,16 +1105,41 @@ def depth_relation(models: list[ModelCurves], fits: dict) -> tuple[dict, list[di
     return vals, rows
 
 
+# Alternatives to the two noisy per-step curves (direction change, relative step). Every variant tried is scored
+# and listed in the README; the figure shows the originals next to the accumulated versions (log scale).
+ALT_SPEC_ALL = {
+    "direction": ("direction", True), "angle_mean": ("angle_mean", True),
+    "angle_cum": ("angle_cum", True, "steady"), "angle_cum_raw": ("angle_cum", False),
+    "relstep": ("relstep", True), "relstep_mean": ("relstep_mean", True),
+    "relstep_cum": ("relstep_cum", True, "steady"), "relstep_cum_raw": ("relstep_cum", False),
+    "path_over_norm": ("path_over_norm", True), "path_over_norm_raw": ("path_over_norm", False),
+}
+ALT_SHOWN = ["direction", "angle_cum", "relstep", "relstep_cum", "path_over_norm"]
+ALT_LABEL = {
+    "direction": "log median ‖Δx̂‖ per layer\n(original)", "angle_mean": "log mean angle per layer",
+    "angle_cum": "log total angle turned since layer 2\nΣθ (median over tokens)",
+    "angle_cum_raw": "total angle turned Σθ (linear)",
+    "relstep": "log median ‖Δx‖/‖x‖ per layer\n(original)", "relstep_mean": "log mean ‖Δx‖/‖x‖",
+    "relstep_cum": "log accumulated relative step\nΣ‖Δx‖/‖x‖ since layer 2",
+    "relstep_cum_raw": "accumulated relative step (linear)",
+    "path_over_norm": "log path length / current norm\nΣ‖Δx‖ / ‖x_t‖",
+    "path_over_norm_raw": "path length / current norm (linear)",
+}
+
 UNIV_LABEL = {"norm": "log median ‖x_t‖", "velocity": "log mean ‖Δx‖²/d", "direction": "log median ‖Δx̂‖",
               "relstep": "log median ‖Δx‖/‖x‖", "alignment": "median cos(x, Δx)"}
 
 
-def plot_universality(models: list[ModelCurves], U: dict, out: Path) -> None:
+def plot_universality(models: list[ModelCurves], U: dict, out: Path, keys: list | None = None,
+                      labels: dict | None = None, name: str = "universality",
+                      title: str = "Do all models follow the same curve once depth is rescaled to [0, 1]?",
+                      extra_caption: str = "") -> None:
     P = _style()
     fam_color = {f: P.SERIES[i % len(P.SERIES)] for i, (f, _) in enumerate(FAMILIES)}
-    curves = list(UNIV_CURVES)
-    fig, axes = P.plt.subplots(2, len(curves), figsize=(19, 8.2))
-    fig.subplots_adjust(hspace=0.42, wspace=0.28)
+    curves = keys or list(UNIV_CURVES)
+    labels = labels or UNIV_LABEL
+    fig, axes = P.plt.subplots(2, len(curves), figsize=(19 if not keys else 22, 8.2 if not keys else 8.8))
+    fig.subplots_adjust(hspace=0.48 if keys else 0.42, wspace=0.28)
     for j, c in enumerate(curves):
         for i, mode in enumerate(("relative", "absolute")):
             ax = axes[i, j]
@@ -1090,7 +1148,7 @@ def plot_universality(models: list[ModelCurves], U: dict, out: Path) -> None:
             g_lo, g_hi = np.nanmin(G), np.nanmax(G)
             span = g_hi - g_lo if g_hi > g_lo else 1.0
             allz = []
-            for m, (x, y), am, cm in zip(models, ser, a, cc):
+            for m, (x, y, *_), am, cm in zip(models, ser, a, cc):
                 z = ((y - am) / cm - g_lo) / span
                 allz.append(z)
                 ax.plot(x, z, color=fam_color[m.family], lw=1.0, alpha=0.65)
@@ -1102,7 +1160,9 @@ def plot_universality(models: list[ModelCurves], U: dict, out: Path) -> None:
             pad = 0.15 * (hi - lo)
             ax.set_ylim(min(lo, np.nanmin(G)) - pad, max(hi, np.nanmax(G)) + pad)
             r2 = U[c][(mode, True)]
-            ax.set_title(f"{UNIV_LABEL[c]}\nheld-out R² {np.nanmedian(r2):.2f}", fontsize=9.5)
+            beyond = U[c].get((mode, "beyond_line"))
+            extra = f"\nbeyond the simplest trend {np.nanmedian(beyond):.2f}" if beyond is not None and keys else ""
+            ax.set_title(f"{labels[c]}\nheld-out R² {np.nanmedian(r2):.3f}{extra}", fontsize=8.6 if keys else 9)
             ax.set_xlabel("relative depth s = t/L" if mode == "relative" else "layer t (absolute)", fontsize=9)
             if j == 0:
                 ax.set_ylabel(("RESCALED: s = t/L" if mode == "relative" else "NOT RESCALED: layer t")
@@ -1114,9 +1174,8 @@ def plot_universality(models: list[ModelCurves], U: dict, out: Path) -> None:
     handles = [Line2D([], [], color=fam_color[f], lw=2, label=f) for f in present]
     handles.append(Line2D([], [], color=P.INK, lw=2.6, label="universal curve (median over models)"))
     fig.legend(handles=handles, loc="upper center", ncol=len(handles), fontsize=8.5, bbox_to_anchor=(0.5, 0.985))
-    fig.suptitle("Do all models follow the same curve once depth is rescaled to [0, 1]?", fontsize=13,
-                 fontweight="bold", y=1.03)
-    _save(P, fig, out, "universality",
+    fig.suptitle(title, fontsize=13, fontweight="bold", y=1.03)
+    _save(P, fig, out, name, extra_caption +
           "How to read the y-axis: each model's curve (log scale, except cos) is shifted and stretched, with only those "
           "two adjustments, to best match the shared curve G (thick line); the axis then puts every model on G's scale, "
           "0 = G's lowest value and 1 = its highest. For the norm, 0 is the start and 1 the end of the growth, so "
@@ -1127,9 +1186,10 @@ def plot_universality(models: list[ModelCurves], U: dict, out: Path) -> None:
           "shows the 2–98% range of all curves (a few models with a tiny fitted amplitude spike outside it).")
 
 
-def plot_universality_scores(models: list[ModelCurves], U: dict, out: Path) -> None:
+def plot_universality_scores(models: list[ModelCurves], U: dict, out: Path, keys: list | None = None,
+                             short: dict | None = None, name: str = "universality_scores") -> None:
     P = _style()
-    curves = list(UNIV_CURVES)
+    curves = keys or list(UNIV_CURVES)
     fig, axes = P.plt.subplots(1, 2, figsize=(14, 5.4), sharey=True)
     for ax, scale, title in zip(axes, (False, True), ("only the level fitted per model (y ≈ a + G)",
                                                        "level and amplitude fitted per model (y ≈ a + c·G)")):
@@ -1146,9 +1206,9 @@ def plot_universality_scores(models: list[ModelCurves], U: dict, out: Path) -> N
             ax.annotate(f"rescaled better\nin {k}/{n}\np = {pval:.2g}", (j, 1.02), xycoords=("data", "data"),
                         ha="center", va="bottom", fontsize=7.5, color=P.INK)
         ax.set_xticks(range(len(curves)))
-        short = {"norm": "norm ‖x_t‖", "velocity": "velocity ‖Δx‖²", "direction": "direction ‖Δx̂‖",
-                 "relstep": "rel. step ‖Δx‖/‖x‖", "alignment": "alignment cos"}
-        ax.set_xticklabels([short[c] for c in curves], fontsize=8)
+        sh = short or {"norm": "norm ‖x_t‖", "velocity": "velocity ‖Δx‖²", "direction": "direction ‖Δx̂‖",
+                       "relstep": "rel. step ‖Δx‖/‖x‖", "alignment": "alignment cos"}
+        ax.set_xticklabels([sh[c] for c in curves], fontsize=8)
         ax.set_ylim(-0.6, 1.25)
         ax.axhline(1.0, color=P.GRID, lw=0.8)
         ax.set_title(title, fontsize=10)
@@ -1161,7 +1221,7 @@ def plot_universality_scores(models: list[ModelCurves], U: dict, out: Path) -> N
                loc="upper center", ncol=2, fontsize=9, bbox_to_anchor=(0.5, 1.02))
     fig.suptitle("Rescaled depth vs absolute layer: which alignment makes models agree?", fontsize=12,
                  fontweight="bold", y=1.08)
-    _save(P, fig, out, "universality_scores",
+    _save(P, fig, out, name,
           "One pair of dots per model (grey: absolute layer, blue: rescaled depth), joined by a line; bars: medians. "
           "p: two-sided sign test over models of 'rescaled better than absolute'.")
 
@@ -1393,7 +1453,7 @@ def plot_depth_relation(models: list[ModelCurves], vals: dict, rows: list[dict],
 # Outputs
 # ----------------------------------------------------------------------------
 
-def explainer(models, fits, comparison, rows, U, ps, FA, AS) -> list[str]:
+def explainer(models, fits, comparison, rows, U, ps, FA, AS, UA) -> list[str]:
     """Plain-language summary at the top of stat/README.md; every number is computed from the fits."""
     n = len(models)
     nm = regime_summary(models, fits, "norm")
@@ -1641,6 +1701,72 @@ def explainer(models, fits, comparison, rows, U, ps, FA, AS) -> list[str]:
         "The models also differ in width, data and training, so this is a regularity across these 20 checkpoints, not "
         "a controlled scaling law.",
         "",
+    ]
+
+    def ua(k, key):
+        return float(np.nanmedian(UA[k][key]))
+
+    L += [
+        "### Direction change and relative step: accumulate them along depth",
+        "",
+        f"Per layer, the rotation ‖Δx̂‖ and the relative step ‖Δx‖/‖x‖ jump up and down from one layer to the "
+        f"next, differently in every model, so no shared curve predicts them well (held-out R² "
+        f"{ua('direction', ('relative', True)):.2f} and {ua('relstep', ('relative', True)):.2f}). Adding them up "
+        "along depth keeps the trend and averages out the jumps:",
+        "",
+        "> ### Accumulated along depth, the total angle a token's vector has turned and the total relative change it "
+        "has accumulated follow one shared trend in relative depth. Part of this agreement is mechanical; see the "
+        "last column of the table.",
+        "",
+        "$$\\Large \\log \\sum_{k=2}^{t} \\theta_k \\;\\approx\\; a_m + c_m\\, G_\\theta\\!\\left(\\frac{t}{L}\\right), "
+        "\\qquad \\log \\sum_{k=2}^{t} \\frac{\\|\\Delta x_k\\|}{\\|x_{k-1}\\|} \\;\\approx\\; a'_m + c'_m\\, "
+        "G_{\\mathrm{rel}}\\!\\left(\\frac{t}{L}\\right)$$",
+        "",
+        "Here θ_k is the angle between x_(k−1) and x_k, computed per token and then taken as the median over tokens.",
+        "",
+        "| Quantity | held-out R², rescaled | held-out R², absolute layer | beyond the simplest trend (rescaled) | "
+        "rescaled better in |",
+        "| --- | :---: | :---: | :---: | :---: |",
+    ]
+    for k in ALT_SPEC_ALL:
+        kk, nn, pv = UA[k][("sign", True)]
+        L.append(f"| {ALT_LABEL[k].replace(chr(10), ' ')} | {ua(k, ('relative', True)):.3f} | "
+                 f"{ua(k, ('absolute', True)):.3f} | {ua(k, ('relative', 'beyond_line')):.2f} | {kk}/{nn} "
+                 f"(p = {pv:.2g}) |")
+    sig_alt = [k for k in ALT_SHOWN if UA[k][("sign", True)][2] < 0.05 and
+               ua(k, ("relative", True)) > ua(k, ("absolute", True))]
+    L += [
+        "",
+        f"- **Accumulating reveals a shared trend.** The total angle Σθ (log) reaches held-out R² "
+        f"**{ua('angle_cum', ('relative', True)):.3f}** and the accumulated relative step "
+        f"**{ua('relstep_cum', ('relative', True)):.3f}**, against {ua('direction', ('relative', True)):.2f} and "
+        f"{ua('relstep', ('relative', True)):.2f} per layer.",
+        f"- **How much of the shape is really shared?** Beyond a steady accumulation, the shared curve explains "
+        f"{100 * ua('angle_cum', ('relative', 'beyond_line')):.0f}% of what is left for the total angle and "
+        f"{100 * ua('relstep_cum', ('relative', 'beyond_line')):.0f}% for the accumulated relative step: the rate "
+        f"of rotation does change along depth in a common way, but only partly."
+        + (f" Aligned by absolute layer instead, the shared curve explains nothing beyond steady accumulation "
+           f"({ua('angle_cum', ('absolute', 'beyond_line')):+.2f} and {ua('relstep_cum', ('absolute', 'beyond_line')):+.2f}), "
+           f"so this shared curvature only exists on the relative-depth axis."
+           if max(ua('angle_cum', ('absolute', 'beyond_line')), ua('relstep_cum', ('absolute', 'beyond_line'))) < 0.05
+           else ""),
+        f"- **The most genuinely shared shape is path length divided by the current norm,** Σ‖Δx‖/‖x_t‖. It "
+        f"would stay near 1 if all updates pointed the same way, and grows when they zigzag. Its shared curve "
+        f"explains {100 * ua('path_over_norm', ('relative', 'beyond_line')):.0f}% of what a straight line misses "
+        f"(held-out R² {ua('path_over_norm', ('relative', True)):.3f})."
+        + (" Rescaled depth is not significantly better than absolute layers for it." if
+           UA["path_over_norm"][("sign", True)][2] >= 0.05 else " Rescaled depth is significantly better for it."),
+        f"- **Relative depth matters here too.** Rescaling depth makes models agree significantly better for: "
+        f"{', '.join(ALT_LABEL[k].split(chr(10))[0] for k in sig_alt) or 'none'}.",
+        "- **Part of that R² is mechanical.** Adding up roughly constant steps gives smooth curves that are easy to match "
+        "once level and amplitude are fitted. The 'beyond the simplest trend' column is the honest test: the share of "
+        "what the simplest trend misses that the shared curve explains (1 = all of it, 0 = nothing). The simplest "
+        "trend is a straight line for per-layer and linear-scale quantities, and a steady accumulation Σ ∝ (t − 1)^c "
+        "for the log-scale accumulated ones.",
+        "- **Means do not help.** Mean instead of median per layer is about as noisy as the original.",
+        "",
+        "![universality_alt](figures/universality_alt.png)",
+        "",
         "## How good is this description?",
         "",
         f"- **The three phases predict the curve well.** Leaving one layer out, refitting and predicting it, the "
@@ -1710,7 +1836,7 @@ def explainer(models, fits, comparison, rows, U, ps, FA, AS) -> list[str]:
 
 
 def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: dict, ps: list[dict], FA: dict,
-                  AS: dict) -> None:
+                  AS: dict, UA: dict) -> None:
     def fmt(x, nd=2):
         return "n/a" if x is None or not np.isfinite(x) else f"{x:.{nd}f}"
 
@@ -1827,7 +1953,19 @@ def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: di
                              " ".join(f"{x:.4f}" for x in np.cumsum(v["beta"])),
                              " ".join(m.size for m, *_ in r["series"]), " ".join(str(L) for _, L, *_ in r["series"]),
                              " ".join(f"{c:.4f}" for c in v["c"])])
-    lines = explainer(models, fits, comparison, rows, U, ps, FA, AS) + [
+    with open(out / "universality_alternatives.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["quantity", "curve", "log_scale", "heldout_r2_rescaled", "heldout_r2_absolute",
+                    "beyond_line_rescaled", "beyond_line_absolute", "level_only_heldout_r2_rescaled",
+                    "rescaled_better_models", "models_compared", "sign_test_p"])
+        for k, (curve, lg, *_) in ALT_SPEC_ALL.items():
+            kk, nn, pv = UA[k][("sign", True)]
+            w.writerow([k, curve, lg, f"{np.nanmedian(UA[k][('relative', True)]):.4f}",
+                        f"{np.nanmedian(UA[k][('absolute', True)]):.4f}",
+                        f"{np.nanmedian(UA[k][('relative', 'beyond_line')]):.4f}",
+                        f"{np.nanmedian(UA[k][('absolute', 'beyond_line')]):.4f}",
+                        f"{np.nanmedian(UA[k][('relative', False)]):.4f}", kk, nn, f"{pv:.3g}"])
+    lines = explainer(models, fits, comparison, rows, U, ps, FA, AS, UA) + [
         "---",
         "",
         "# Technical details",
@@ -1900,6 +2038,8 @@ def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: di
         ("family_fits_velocity", "Within each family: one shared shape in relative depth (squared velocity)"),
         ("universality", "Universality across all models: curves after rescaling depth to [0, 1]"),
         ("universality_scores", "Universality: rescaled depth vs absolute layer, model by model"),
+        ("universality_alt", "Universality of accumulated direction change and relative step"),
+        ("universality_alt_scores", "Accumulated quantities: rescaled depth vs absolute layer, model by model"),
         ("parameter_scaling", "Which regime parameters are the same in relative depth"),
         ("form_comparison", "Which functional form fits best (15 candidates, 4 curves)"),
         ("regimes", "The three regimes of every model, in relative depth"),
@@ -1970,6 +2110,8 @@ def main(argv: list[str] | None = None) -> int:
     vals, rows = depth_relation(models, fits)
     print("universality test (leave one model out) ...", flush=True)
     U = universality(models)
+    print("alternative quantities for direction change and relative step ...", flush=True)
+    UA = universality(models, ALT_SPEC_ALL)
     ps = parameter_scaling(models, fits)
     print("within-family shared shapes ...", flush=True)
     FA = family_analysis(models)
@@ -1986,6 +2128,18 @@ def main(argv: list[str] | None = None) -> int:
     plot_depth_relation(models, vals, rows, out_fig)
     plot_universality(models, U, out_fig)
     plot_universality_scores(models, U, out_fig)
+    plot_universality(models, UA, out_fig, keys=ALT_SHOWN, labels=ALT_LABEL, name="universality_alt",
+                      title="Direction change and relative step: per layer (columns 1, 3) and accumulated along depth",
+                      extra_caption="Columns 1 and 3 are the original per-layer curves; the others accumulate them "
+                                    "per token from layer 2 (or divide the accumulated path by the current norm). "
+                                    "'Beyond simplest trend': share of what the simplest trend misses that the shared "
+                                    "curve explains (straight line for per-layer curves; steady accumulation "
+                                    "Σ ∝ (t − 1)^c for the accumulated ones), because accumulating gives smooth "
+                                    "curves and the plain R² is partly mechanical. ")
+    plot_universality_scores(models, UA, out_fig, keys=ALT_SHOWN, name="universality_alt_scores",
+                             short={"direction": "‖Δx̂‖ (original)", "angle_cum": "total angle Σθ",
+                                    "relstep": "‖Δx‖/‖x‖ (original)", "relstep_cum": "Σ‖Δx‖/‖x‖",
+                                    "path_over_norm": "Σ‖Δx‖/‖x_t‖"})
     plot_parameter_scaling(models, ps, out_fig)
     for c in FAMILY_CURVES:
         plot_family_fits(FA, out_fig, c)
@@ -1994,7 +2148,7 @@ def main(argv: list[str] | None = None) -> int:
     for stale in ("fits_by_model.csv",):
         if (args.out / stale).exists():
             (args.out / stale).unlink()
-    write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps, FA, AS)
+    write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps, FA, AS, UA)
     print(f"Wrote {args.out / 'README.md'} and {len(list(out_fig.glob('*.png')))} figures in {out_fig}")
     return 0
 

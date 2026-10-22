@@ -108,6 +108,38 @@ In short:
 
 The models also differ in width, data and training, so this is a regularity across these 20 checkpoints, not a controlled scaling law.
 
+### Direction change and relative step: accumulate them along depth
+
+Per layer, the rotation ‖Δx̂‖ and the relative step ‖Δx‖/‖x‖ jump up and down from one layer to the next, differently in every model, so no shared curve predicts them well (held-out R² 0.58 and 0.30). Adding them up along depth keeps the trend and averages out the jumps:
+
+> ### Accumulated along depth, the total angle a token's vector has turned and the total relative change it has accumulated follow one shared trend in relative depth. Part of this agreement is mechanical; see the last column of the table.
+
+$$\Large \log \sum_{k=2}^{t} \theta_k \;\approx\; a_m + c_m\, G_\theta\!\left(\frac{t}{L}\right), \qquad \log \sum_{k=2}^{t} \frac{\|\Delta x_k\|}{\|x_{k-1}\|} \;\approx\; a'_m + c'_m\, G_{\mathrm{rel}}\!\left(\frac{t}{L}\right)$$
+
+Here θ_k is the angle between x_(k−1) and x_k, computed per token and then taken as the median over tokens.
+
+| Quantity | held-out R², rescaled | held-out R², absolute layer | beyond the simplest trend (rescaled) | rescaled better in |
+| --- | :---: | :---: | :---: | :---: |
+| log median ‖Δx̂‖ per layer (original) | 0.576 | 0.461 | 0.00 | 9/20 (p = 0.82) |
+| log mean angle per layer | 0.548 | 0.490 | 0.02 | 9/20 (p = 0.82) |
+| log total angle turned since layer 2 Σθ (median over tokens) | 0.999 | 0.997 | 0.40 | 15/20 (p = 0.041) |
+| total angle turned Σθ (linear) | 0.998 | 0.998 | 0.39 | 11/20 (p = 0.82) |
+| log median ‖Δx‖/‖x‖ per layer (original) | 0.304 | 0.291 | 0.12 | 7/20 (p = 0.26) |
+| log mean ‖Δx‖/‖x‖ | 0.327 | 0.378 | 0.15 | 8/20 (p = 0.5) |
+| log accumulated relative step Σ‖Δx‖/‖x‖ since layer 2 | 0.997 | 0.993 | 0.29 | 17/20 (p = 0.0026) |
+| accumulated relative step (linear) | 0.998 | 0.998 | 0.25 | 12/20 (p = 0.5) |
+| log path length / current norm Σ‖Δx‖ / ‖x_t‖ | 0.956 | 0.918 | 0.89 | 12/20 (p = 0.5) |
+| path length / current norm (linear) | 0.913 | 0.798 | 0.79 | 14/20 (p = 0.12) |
+
+- **Accumulating reveals a shared trend.** The total angle Σθ (log) reaches held-out R² **0.999** and the accumulated relative step **0.997**, against 0.58 and 0.30 per layer.
+- **How much of the shape is really shared?** Beyond a steady accumulation, the shared curve explains 40% of what is left for the total angle and 29% for the accumulated relative step: the rate of rotation does change along depth in a common way, but only partly. Aligned by absolute layer instead, the shared curve explains nothing beyond steady accumulation (-0.06 and -0.11), so this shared curvature only exists on the relative-depth axis.
+- **The most genuinely shared shape is path length divided by the current norm,** Σ‖Δx‖/‖x_t‖. It would stay near 1 if all updates pointed the same way, and grows when they zigzag. Its shared curve explains 89% of what a straight line misses (held-out R² 0.956). Rescaled depth is not significantly better than absolute layers for it.
+- **Relative depth matters here too.** Rescaling depth makes models agree significantly better for: log total angle turned since layer 2, log accumulated relative step.
+- **Part of that R² is mechanical.** Adding up roughly constant steps gives smooth curves that are easy to match once level and amplitude are fitted. The 'beyond the simplest trend' column is the honest test: the share of what the simplest trend misses that the shared curve explains (1 = all of it, 0 = nothing). The simplest trend is a straight line for per-layer and linear-scale quantities, and a steady accumulation Σ ∝ (t − 1)^c for the log-scale accumulated ones.
+- **Means do not help.** Mean instead of median per layer is about as noisy as the original.
+
+![universality_alt](figures/universality_alt.png)
+
 ## How good is this description?
 
 - **The three phases predict the curve well.** Leaving one layer out, refitting and predicting it, the error is about **5%** of the length in median (R² = 0.998).
@@ -222,6 +254,18 @@ For direction change and relative step, the remaining error is layer-to-layer st
 ![Universality: rescaled depth vs absolute layer, model by model](figures/universality_scores.png)
 
 [PDF](figures/universality_scores.pdf)
+
+### Universality of accumulated direction change and relative step
+
+![Universality of accumulated direction change and relative step](figures/universality_alt.png)
+
+[PDF](figures/universality_alt.pdf)
+
+### Accumulated quantities: rescaled depth vs absolute layer, model by model
+
+![Accumulated quantities: rescaled depth vs absolute layer, model by model](figures/universality_alt_scores.png)
+
+[PDF](figures/universality_alt_scores.pdf)
 
 ### Which regime parameters are the same in relative depth
 
