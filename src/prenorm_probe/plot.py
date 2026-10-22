@@ -459,7 +459,7 @@ def cross_model(run_dir: Path, mdirs: list[Path]) -> None:
     ax.set_title("Median residual RMS before normalization, across models")
     ax.legend(fontsize=7, loc="upper left")
     _caption(fig, "Per-model medians over each model's own tokens (tokenizers differ; tokens are not matched). "
-             "Width, training, tokenizer and architecture all differ: descriptive only. float32 on MPS. "
+             "Width, training, tokenizer and architecture all differ: descriptive only. " + _exec_note(mdirs)
              + "; ".join(captions))
     fig.savefig(fig_dir / "cross_model_rms.png", dpi=180, bbox_inches="tight")
     fig.savefig(fig_dir / "cross_model_rms.pdf", bbox_inches="tight")
@@ -493,7 +493,7 @@ def cross_model_velocity(run_dir: Path, mdirs: list[Path], group: str = "all_non
     ax.legend(fontsize=7, loc="upper left")
     _caption(fig, "Block-step finite differences, token means over each model's own tokens (tokenizers differ; "
              "tokens are not matched). Width, training, tokenizer and architecture all differ: descriptive only. "
-             "float32 on MPS. " + "; ".join(captions))
+             + _exec_note(mdirs) + "; ".join(captions))
     name = "cross_model_velocity" + ("_excl_pos0" if group == "excl_position0" else "")
     fig.savefig(run_dir / "figures" / f"{name}.png", dpi=180, bbox_inches="tight")
     fig.savefig(run_dir / "figures" / f"{name}.pdf", bbox_inches="tight")
@@ -522,10 +522,20 @@ def cross_model_direction(run_dir: Path, mdirs: list[Path]) -> None:
     ax.legend(fontsize=7, loc="upper right")
     _caption(fig, "Median over each model's own tokens of the change of the unit vector x/‖x‖ across one block "
              "(= 2 sin(θ/2)). Tokenizers differ (tokens not matched); width, training and architecture differ: "
-             "descriptive only. float32 on MPS. " + "; ".join(captions))
+             "descriptive only. " + _exec_note(mdirs) + "; ".join(captions))
     fig.savefig(run_dir / "figures" / "cross_model_direction.png", dpi=180, bbox_inches="tight")
     fig.savefig(run_dir / "figures" / "cross_model_direction.pdf", bbox_inches="tight")
     plt.close(fig)
+
+
+def _exec_note(mdirs: list[Path]) -> str:
+    """Execution dtype/device actually used, from the manifests (never assumed)."""
+    combos = sorted({(read_json(d / "manifest.json").get("model_dtype", "float32"),
+                      read_json(d / "manifest.json").get("device", "mps")) for d in mdirs})
+    if len(combos) == 1:
+        return f"Executed in {combos[0][0]} on {combos[0][1].upper()}; measured in float32. "
+    return ("Execution dtype/device differ between models (marked in the legend when not float32 on MPS); "
+            "all measurements in float32. ")
 
 
 def _legend_label(m: dict) -> str:

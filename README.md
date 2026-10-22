@@ -268,20 +268,32 @@ Validated on this Mac (2026-10-02; float32 on MPS, 64 WikiText-2 samples, `preno
 | Qwen3 | 0.6B, 1.7B, 4B-Base (4B: ~16.6 GB on MPS) | `runs/20261002-184102_ref_qwen3_6ee6e3` |
 | Qwen3.5 (hybrid) | 0.8B, 2B, 4B-Base (4B: ~17.6 GB on MPS) | `runs/20261002-184835_ref_qwen3_5_451a9c` |
 
-Status of the remaining models:
-
 Also added on the Mac (2026-10-22):
 
 - every run listed above was re-analysed with the norm-evolution figures;
 - float32-vs-bf16 validation reports for 4 proxies are in `dtype_reports/`.
 
-The 7–9B downloads (about 72 GB) are waiting for a fast network: `bash scripts/run_large_mac.sh`.
+Larger models run on the Mac (2026-10-22, with `scripts/run_large_mac.sh`). Every run passed
+its audit and has valid numerics.
 
-- **SmolLM3-3B-Base:** not run. Its download stalled: the Hub's Xet transfer stayed at
-  0 bytes, and plain HTTP reached only about 0.5 MB/s. To retry later, run
-  `HF_HUB_DISABLE_XET=1 prenorm-download --config configs/recent_larger.yaml`.
-- **`colab_7b` and `colab_14b`:** implemented, but not executed here (no CUDA GPU on the
-  Mac).
+| Model | Dtype | MPS memory | Run directory |
+| --- | --- | --- | --- |
+| SmolLM3-3B-Base | float32 | 12.9 GB | `runs/20261022-110812_recent_larger_380a43` (with Qwen3-1.7B) |
+| Qwen2.5-7B | bfloat16 (proxy Qwen2.5-3B passed) | 16.2 GB | `runs/20261022-111535_mac_bf16_large_f391de` |
+| Mistral-7B-v0.3 | bfloat16 (proxy SmolLM2-1.7B passed) | 15.1 GB | same run |
+| Qwen3.5-9B-Base | bfloat16 (proxy Qwen3.5-4B passed) | 18.1 GB | same run |
+
+Size-family comparisons that include the bf16 models:
+
+- Qwen2.5 0.5B → 7B: `runs/compare_qwen2_5_20261022-112043`
+- Qwen3.5 0.8B → 9B: `runs/compare_qwen3_5_20261022-112043`
+
+Status of the remaining models:
+
+- **Qwen3-8B-Base:** not run on the Mac, because its proxy failed the bf16 gate. It runs in
+  float32 on Colab (`colab_7b`).
+- **`colab_7b`, `colab_14b` and `colab_bf16_xl`:** implemented, but not executed here (no
+  CUDA GPU on the Mac).
 
 ## Interpretation and limitations
 
