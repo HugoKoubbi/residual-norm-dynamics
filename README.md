@@ -233,6 +233,10 @@ depth.
   power law reaches R² ≈ 0.79.
 - **Regime parameters.** Per-model rates λ1–λ3 and breakpoints τ1, τ2, with bootstrap
   intervals over the 64 texts.
+- **Within each model family.** All sizes share one three-phase shape on the relative-depth axis, and
+  each size only adds its own level and amplitude. The test predicts a held-out size from the other
+  sizes, and checks whether the phase boundaries sit at fixed fractions of the depth or at fixed
+  layer numbers.
 - **Universality in relative depth.** The test asks whether curves from different models coincide once
   the layer index is rescaled to s = t/L. A curve built from 19 models predicts the 20th, compared
   against aligning models by absolute layer number. It also checks which regime parameters are

@@ -72,3 +72,22 @@ def test_universality_prefers_the_true_time_axis():
     assert np.nanmedian(rel) > 0.99 and np.nanmedian(rel) > np.nanmedian(ab)
     k, n, _ = U["norm"][("sign", False)]
     assert k == n
+
+
+def test_family_shape_recovers_relative_breakpoints():
+    """Sizes sharing one three-segment shape in s = t/L (breaks at 30% and 70%) with their own level/amplitude."""
+    from types import SimpleNamespace
+
+    from prenorm_probe.stat import _fam_series, fit_family_shape
+
+    ms = []
+    for i, (L, a, c) in enumerate([(20, 1.0, 3.0), (30, 2.0, 4.0), (40, 0.5, 5.0)]):
+        t = np.arange(1, L + 1)
+        s = t / L
+        g = s + 2.0 * np.maximum(0, s - 0.3) * -0.8 + 3.0 * np.maximum(0, s - 0.7)
+        ms.append(SimpleNamespace(model_id=f"m{i}", L=L, n_params=i, curves={"norm": (t, np.exp(a + c * g)[None, :])}))
+    ser = _fam_series(ms, "norm")
+    rss_rel, b_rel, *_ = fit_family_shape(ser, ("rel", "rel"))
+    rss_abs, *_ = fit_family_shape(ser, ("abs", "abs"))
+    assert b_rel == pytest.approx((0.3, 0.7), abs=1e-9)
+    assert rss_rel < 1e-12 < rss_abs

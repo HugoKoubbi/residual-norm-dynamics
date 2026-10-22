@@ -835,6 +835,160 @@ def universality(models: list[ModelCurves]) -> dict:
     return res
 
 
+# ----------------------------------------------------------------------------
+# Within-family analysis: one shared shape per family, each size adds its level and amplitude
+# ----------------------------------------------------------------------------
+
+FAMILY_CURVES = ["norm", "velocity"]
+BREAK_MODES = [("rel", "rel"), ("abs", "rel"), ("rel", "abs"), ("abs", "abs")]
+BREAK_MODE_LABEL = {("rel", "rel"): "both at fixed fractions of depth",
+                    ("abs", "rel"): "τ1 at a fixed layer, τ2 at a fixed fraction",
+                    ("rel", "abs"): "τ1 at a fixed fraction, τ2 at a fixed layer",
+                    ("abs", "abs"): "both at fixed layers"}
+
+
+def _fam_series(ms: list[ModelCurves], curve: str):
+    out = []
+    for m in ms:
+        t, v = m.curves[curve]
+        sel = (t >= 2) & (t <= m.L - 1) & (v[0] > 0)
+        out.append((m, m.L, t[sel].astype(float), np.log(v[0][sel])))
+    return out
+
+
+def _fam_bpos(b, L, modes):
+    return [b[i] * L if modes[i] == "rel" else b[i] for i in range(2)]
+
+
+def _fam_basis(t, L, b, modes):
+    b1, b2 = _fam_bpos(b, L, modes)
+    return np.column_stack([t / L, np.maximum(0, t - b1) / L, np.maximum(0, t - b2) / L])
+
+
+def _fam_grid(series, mode):
+    if mode == "rel":
+        return [float(x) for x in np.round(np.arange(0.10, 0.92, 0.02), 2)]
+    return [float(x) for x in np.arange(3, min(L for _, L, _, _ in series) - 2)]
+
+
+def fit_family_shape(series, modes, iters: int = 20):
+    """Shared three-regime shape in relative depth s = t/L, with breakpoints at fixed fractions ("rel") or fixed
+    layers ("abs"); each model m has its own level a_m and amplitude c_m:  log y_m(t) ≈ a_m + c_m · g(t; β, τ).
+    Breakpoints by exhaustive search (each regime keeps >= 2 layers in every model); β, a, c by alternating least
+    squares. Returns rss, breakpoints, β (normalised to sum|β| = 1), a, c."""
+    best = None
+    for b1 in _fam_grid(series, modes[0]):
+        for b2 in _fam_grid(series, modes[1]):
+            pos = [_fam_bpos((b1, b2), L, modes) for _, L, _, _ in series]
+            if not all(p2 - p1 >= 2 and p1 >= 3 and p2 <= L - 3 for (p1, p2), (_, L, _, _) in zip(pos, series)):
+                continue
+            Xs = [_fam_basis(t, L, (b1, b2), modes) for _, L, t, _ in series]
+            # Initialise from free per-model fits y_m ≈ a_m + X_m γ_m and the best rank-1 approximation γ_m ≈ c_m β
+            # (SVD); the alternating least squares below then only refines it.
+            gam = np.array([np.linalg.lstsq(np.column_stack([np.ones(len(y)), X]), y, rcond=None)[0][1:]
+                            for X, (*_, y) in zip(Xs, series)]).T                      # [3, M]
+            U_, S_, Vt = np.linalg.svd(gam, full_matrices=False)
+            beta, c = U_[:, 0], S_[0] * Vt[0]
+            a = np.array([np.mean(y - c[k] * (Xs[k] @ beta)) for k, (*_, y) in enumerate(series)])
+            for _ in range(iters):
+                A = np.vstack([c[k] * Xs[k] for k in range(len(series))])
+                Y = np.concatenate([y - a[k] for k, (*_, y) in enumerate(series)])
+                beta = np.linalg.lstsq(A, Y, rcond=None)[0]
+                for k, (*_, y) in enumerate(series):
+                    gk = Xs[k] @ beta
+                    a[k], c[k] = np.linalg.lstsq(np.column_stack([np.ones_like(gk), gk]), y, rcond=None)[0]
+                nrm = np.abs(beta).sum()
+                beta, c = beta / nrm, c * nrm
+            rss = float(sum(((y - a[k] - c[k] * (Xs[k] @ beta)) ** 2).sum() for k, (*_, y) in enumerate(series)))
+            if best is None or rss < best[0]:
+                best = (rss, (b1, b2), beta.copy(), a.copy(), c.copy())
+    return best
+
+
+def _fam_heldout(series, k, modes):
+    fit = fit_family_shape(series[:k] + series[k + 1:], modes)
+    if fit is None:
+        return float("nan"), None
+    rss, b, beta, a, c = fit
+    _, L, t, y = series[k]
+    g = _fam_basis(t, L, b, modes) @ beta
+    D = np.column_stack([np.ones_like(g), g])
+    pred = D @ np.linalg.lstsq(D, y, rcond=None)[0]
+    return float(1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum()), b
+
+
+def family_analysis(models: list[ModelCurves]) -> dict:
+    """For every family with >= 2 sizes and curve: the four breakpoint scalings compared by AICc and by predicting
+    each size from the others (leave-one-size-out), plus the per-size amplitudes of the best description."""
+    out = {}
+    fams = [(f, [m for m in models if m.family == f]) for f, _ in FAMILIES]
+    for curve in FAMILY_CURVES:
+        for fam, ms in fams:
+            if len(ms) < 2:
+                continue
+            ser = _fam_series(sorted(ms, key=lambda m: m.n_params), curve)
+            n = sum(len(t) for _, _, t, _ in ser)
+            M = len(ser)
+            variants = {}
+            for modes in BREAK_MODES:
+                fit = fit_family_shape(ser, modes)
+                if fit is None:
+                    # Impossible for this family's range of depths (e.g. a fixed fraction of 48 layers lies beyond
+                    # every admissible fixed layer of the 12-layer model): not applicable.
+                    variants[modes] = {"aicc": np.inf, "feasible": False, "heldout_r2": np.array([np.nan])}
+                    continue
+                rss, b, beta, a, c = fit
+                p = 2 * M + 3 + 2
+                aicc = n * math.log(rss / n) + 2 * p + (2 * p * (p + 1) / (n - p - 1) if n - p - 1 > 0 else np.inf)
+                ho = [_fam_heldout(ser, k, modes) for k in range(M)]
+                variants[modes] = {"rss": rss, "aicc": aicc, "breaks": b, "beta": beta, "a": a, "c": c,
+                                   "heldout_r2": np.array([h[0] for h in ho]), "fold_breaks": [h[1] for h in ho],
+                                   "feasible": True}
+            best = min(variants, key=lambda k: variants[k]["aicc"])
+            for v in variants.values():
+                v["delta_aicc"] = v["aicc"] - variants[best]["aicc"]
+            out[(curve, fam)] = {"series": ser, "variants": variants, "best": best, "n_points": n}
+    return out
+
+
+def amplitude_scaling(FA: dict, curve: str = "norm", B: int = 2000, seed: int = 0) -> dict:
+    """Within-family (fixed-effects) slope of log c_m on log L for the best shared shape of each family:
+    0 = the same growth per unit of relative depth for every size; 1 = the same growth per layer."""
+    rows = []
+    for (c_, fam), r in FA.items():
+        if c_ != curve:
+            continue
+        v = r["variants"][r["best"]]
+        for (m, L, _, _), cm in zip(r["series"], v["c"]):
+            rows.append((fam, float(L), float(cm), m))
+    fams = sorted({f for f, *_ in rows})
+    keep = [f for f in fams if len({L for g, L, *_ in rows if g == f}) >= 2]
+
+    def slope(rs):
+        x, y = [], []
+        for f in keep:
+            rf = [(math.log(L), math.log(c)) for g, L, c, _ in rs if g == f and c > 0]
+            if len(rf) < 2:
+                continue
+            xf, yf = np.array(rf).T
+            x += list(xf - xf.mean())
+            y += list(yf - yf.mean())
+        x, y = np.array(x), np.array(y)
+        return float((x * y).sum() / (x * x).sum()) if (x * x).sum() > 0 else float("nan")
+
+    k = slope(rows)
+    rng = np.random.default_rng(seed)
+    boots = []
+    for _ in range(B):
+        rs = []
+        for f in keep:
+            rf = [r for r in rows if r[0] == f]
+            rs += [rf[i] for i in rng.integers(0, len(rf), len(rf))]
+        boots.append(slope(rs))
+    lo, hi = np.nanpercentile(boots, [2.5, 97.5])
+    return {"rows": rows, "families": keep, "slope": k, "ci_low": float(lo), "ci_high": float(hi)}
+
+
 PARAM_SCALING = [("tau1", "end of the start phase τ1", +1), ("tau2", "start of the end phase τ2", +1),
                  ("lam1", "start-phase rate λ1", -1), ("lam2", "middle-phase rate λ2", -1),
                  ("lam3", "end-phase rate λ3", -1)]
@@ -932,11 +1086,15 @@ def plot_universality(models: list[ModelCurves], U: dict, out: Path) -> None:
         for i, mode in enumerate(("relative", "absolute")):
             ax = axes[i, j]
             g, G, a, cc, ser = U[c][(mode, "curve")]
+            # Common, readable scale: 0 = lowest and 1 = highest value of the shared curve G.
+            g_lo, g_hi = np.nanmin(G), np.nanmax(G)
+            span = g_hi - g_lo if g_hi > g_lo else 1.0
             allz = []
             for m, (x, y), am, cm in zip(models, ser, a, cc):
-                z = (y - am) / cm
+                z = ((y - am) / cm - g_lo) / span
                 allz.append(z)
                 ax.plot(x, z, color=fam_color[m.family], lw=1.0, alpha=0.65)
+            G = (G - g_lo) / span
             ax.plot(g, G, color=P.INK, lw=2.6)
             # Models with a tiny fitted amplitude c_m produce large normalised excursions; keep the view on the bulk.
             zz = np.concatenate(allz)
@@ -948,7 +1106,8 @@ def plot_universality(models: list[ModelCurves], U: dict, out: Path) -> None:
             ax.set_xlabel("relative depth s = t/L" if mode == "relative" else "layer t (absolute)", fontsize=9)
             if j == 0:
                 ax.set_ylabel(("RESCALED: s = t/L" if mode == "relative" else "NOT RESCALED: layer t")
-                              + "\n(level and amplitude removed)", fontsize=9.5, fontweight="bold")
+                              + "\nposition on the shared curve\n(0 = its lowest value, 1 = its highest)",
+                              fontsize=9, fontweight="bold")
     from matplotlib.lines import Line2D
 
     present = [f for f, _ in FAMILIES if any(m.family == f for m in models)]
@@ -958,8 +1117,11 @@ def plot_universality(models: list[ModelCurves], U: dict, out: Path) -> None:
     fig.suptitle("Do all models follow the same curve once depth is rescaled to [0, 1]?", fontsize=13,
                  fontweight="bold", y=1.03)
     _save(P, fig, out, "universality",
-          "Each thin line is one model's curve after removing its own level a_m and amplitude c_m (y ≈ a_m + c_m·G); "
-          "the thick line is the shared curve G. Top: layers rescaled to s = t/L; bottom: aligned by absolute layer t. "
+          "How to read the y-axis: each model's curve (log scale, except cos) is shifted and stretched, with only those "
+          "two adjustments, to best match the shared curve G (thick line); the axis then puts every model on G's scale, "
+          "0 = G's lowest value and 1 = its highest. For the norm, 0 is the start and 1 the end of the growth, so "
+          "0.5 means half of the total (log) growth has happened. Top: layers rescaled to s = t/L; bottom: aligned by "
+          "absolute layer t. "
           "'Held-out R²': G is rebuilt without each model in turn and used to predict that model (median over the 20 "
           "models); a better collapse in the top row means the shape is more universal in relative depth. The y-range "
           "shows the 2–98% range of all curves (a few models with a tiny fitted amplitude spike outside it).")
@@ -1002,6 +1164,130 @@ def plot_universality_scores(models: list[ModelCurves], U: dict, out: Path) -> N
     _save(P, fig, out, "universality_scores",
           "One pair of dots per model (grey: absolute layer, blue: rescaled depth), joined by a line; bars: medians. "
           "p: two-sided sign test over models of 'rescaled better than absolute'.")
+
+
+def plot_family_fits(FA: dict, out: Path, curve: str = "norm") -> None:
+    P = _style()
+    fams = [f for f, _ in FAMILIES if (curve, f) in FA]
+    fig, axes = P.plt.subplots(2, 3, figsize=(15.5, 9.4))
+    fig.subplots_adjust(hspace=0.36, wspace=0.24)
+    axes = axes.flatten()
+    for ax, fam in zip(axes, fams):
+        r = FA[(curve, fam)]
+        modes = r["best"]
+        v = r["variants"][modes]
+        for i, ((m, L, t, y), am, cm, ho) in enumerate(zip(r["series"], v["a"], v["c"], v["heldout_r2"])):
+            col = P.SERIES[i % len(P.SERIES)]
+            s_ = t / L
+            ax.plot(s_, np.exp(y), "o", ms=3.3, color=col, mec="none", alpha=0.85)
+            tf = np.linspace(t.min(), t.max(), 200)
+            ax.plot(tf / L, np.exp(am + cm * (_fam_basis(tf, L, v["breaks"], modes) @ v["beta"])), color=col, lw=1.8,
+                    label=f"{m.size} (L={L}): held-out R² {ho:.3f}")
+            for j, bm in enumerate(modes):
+                if bm == "abs":
+                    xb = v["breaks"][j] / L
+                    ax.plot([xb], [np.exp(am + cm * (_fam_basis(np.array([v['breaks'][j]]), L, v['breaks'], modes) @ v['beta'])[0])],
+                            marker="|", ms=14, mew=2, color=col)
+        for j, bm in enumerate(modes):
+            if bm == "rel":
+                ax.axvline(v["breaks"][j], color=P.INK_2, lw=1.0, ls="--")
+                ax.annotate(f"τ{j + 1} = {100 * v['breaks'][j]:.0f}%", (v["breaks"][j], 0.02),
+                            xycoords=("data", "axes fraction"), fontsize=8, color=P.INK_2, xytext=(3, 0),
+                            textcoords="offset points")
+            else:
+                ax.annotate(f"τ{j + 1} = layer {v['breaks'][j]:.0f} (ticks)", (0.02, 0.02 + 0.06 * j),
+                            xycoords="axes fraction", fontsize=8, color=P.INK_2)
+        ax.set_yscale("log")
+        ax.set_xlim(0, 1)
+        ax.set_xlabel("relative depth s = t/L")
+        ax.set_ylabel(CURVES[curve][1], fontsize=8.5)
+        ax.set_title(f"{fam}: {BREAK_MODE_LABEL[modes]}", fontsize=10)
+        _legend(ax, fontsize=7, loc="upper left")
+    for ax in axes[len(fams):]:
+        ax.axis("off")
+    axes[-1].text(0.0, 0.95, "How to read", fontsize=10.5, fontweight="bold", va="top", transform=axes[-1].transAxes)
+    axes[-1].text(0.0, 0.85, "Within a family, all sizes share ONE three-phase\nshape on the relative-depth axis. "
+                  "Each size only\nadds its own level (vertical shift) and amplitude\n(how much it grows in total).\n\n"
+                  "Dots: measured median norm per layer.\nLines: the shared-shape fit for that size.\n"
+                  "Dashed lines: breakpoints at fixed fractions of depth.\n\n"
+                  "Held-out R²: the shape is refitted WITHOUT that size\nand then used to predict it (only its level and\n"
+                  "amplitude are adjusted). 1 = perfect prediction.", fontsize=8.6, va="top", color=P.INK_2,
+                  transform=axes[-1].transAxes)
+    fig.suptitle(f"Within each family: one shared shape in relative depth ({CURVES[curve][1]})", fontsize=12.5,
+                 fontweight="bold", y=0.995)
+    _save(P, fig, out, f"family_fits_{curve}",
+          "Families with ≥ 2 sizes. Model: log y_m(t) = a_m + c_m·g(t/L), g three straight segments; the breakpoint "
+          "scaling shown is the best of four by AICc (both breakpoints at fixed fractions of depth, both at fixed "
+          "layers, or one of each). Fit range 2 ≤ t ≤ L−1, position-0 tokens excluded.")
+
+
+def plot_family_variants(FA: dict, out: Path) -> None:
+    P = _style()
+    from matplotlib.colors import LinearSegmentedColormap
+
+    cmap = LinearSegmentedColormap.from_list("best", ["#104281", "#3987e5", "#9ec5f4", "#e6eef9", "#fcfcfb"])
+    fig, axes = P.plt.subplots(1, len(FAMILY_CURVES), figsize=(15, 4.4))
+    for ax, curve in zip(axes, FAMILY_CURVES):
+        fams = [f for f, _ in FAMILIES if (curve, f) in FA]
+        Z = np.array([[min(FA[(curve, f)]["variants"][mo]["delta_aicc"], 60) for mo in BREAK_MODES] for f in fams])
+        Z = np.where(np.isfinite(Z), Z, 60)
+        ax.imshow(Z, cmap=cmap, vmin=0, vmax=60, aspect="auto")
+        for i, f in enumerate(fams):
+            for j, mo in enumerate(BREAK_MODES):
+                v = FA[(curve, f)]["variants"][mo]
+                best = FA[(curve, f)]["best"] == mo
+                if not v["feasible"]:
+                    ax.text(j, i, "not possible\nfor these depths", ha="center", va="center", fontsize=7.2,
+                            color=P.INK_2)
+                    continue
+                ax.text(j, i, f"{'BEST' if best else 'ΔAICc ' + format(v['delta_aicc'], '.0f')}\nheld-out R² "
+                              f"{np.median(v['heldout_r2']):.3f}", ha="center", va="center", fontsize=7.6,
+                        color="#fcfcfb" if Z[i, j] < 15 else P.INK, fontweight="bold" if best else "normal")
+        ax.set_xticks(range(len(BREAK_MODES)))
+        two_lines = {("rel", "rel"): "both at fixed\nfractions of depth", ("abs", "rel"): "τ1 at a fixed layer,\nτ2 at a fixed fraction",
+                     ("rel", "abs"): "τ1 at a fixed fraction,\nτ2 at a fixed layer", ("abs", "abs"): "both at\nfixed layers"}
+        ax.set_xticklabels([two_lines[mo] for mo in BREAK_MODES], fontsize=7.5)
+        ax.set_yticks(range(len(fams)))
+        ax.set_yticklabels(fams, fontsize=9)
+        ax.set_title(CURVES[curve][1], fontsize=10)
+        ax.grid(False)
+    fig.suptitle("Within each family: do the phase boundaries sit at fixed fractions of depth or at fixed layers?",
+                 fontsize=12, fontweight="bold", y=1.03)
+    _save(P, fig, out, "family_variants",
+          "Each cell: one way of placing the two breakpoints, shared by all sizes of the family (each size keeps its "
+          "own level and amplitude). ΔAICc: difference to the best description of that family (0 = best; > 10 = "
+          "clearly worse). Held-out R²: median over sizes when each size is predicted from the others. 'Not possible': "
+          "the depths in the family are too different for that combination (each phase must keep ≥ 2 layers).")
+
+
+def plot_family_amplitude(AS: dict, out: Path) -> None:
+    P = _style()
+    fam_color = {f: P.SERIES[i % len(P.SERIES)] for i, (f, _) in enumerate(FAMILIES)}
+    fig, ax = P.plt.subplots(figsize=(7.6, 5.4))
+    for f in AS["families"]:
+        rf = sorted([(L, c, m) for g, L, c, m in AS["rows"] if g == f])
+        Ls = np.array([r[0] for r in rf])
+        cs = np.array([r[1] for r in rf])
+        ax.plot(Ls, cs, "-o", color=fam_color[f], lw=1.5, ms=6, mec="#fcfcfb", label=f)
+        for L, c, m in rf:
+            ax.annotate(m.size, (L, c), fontsize=6.5, color=P.INK_2, xytext=(4, 2), textcoords="offset points")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    from matplotlib.ticker import NullFormatter
+
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xticks([12, 24, 36, 48])
+    ax.set_xticklabels(["12", "24", "36", "48"])
+    ax.set_xlabel("number of layers L")
+    ax.set_ylabel("amplitude c_m: total log-growth of the norm\nper unit of relative depth")
+    ax.set_title(f"Within families, total growth vs depth: slope {AS['slope']:+.2f} "
+                 f"[{AS['ci_low']:+.2f}, {AS['ci_high']:+.2f}]\n(0 = same growth per unit of relative depth, "
+                 f"1 = same growth per layer)", fontsize=10)
+    _legend(ax, fontsize=8, loc="upper left")
+    _save(P, fig, out, "family_amplitude",
+          "Amplitude c_m of each size in its family's shared-shape fit of the median norm. The slope is the common "
+          "within-family slope of log c_m on log L (family-specific intercepts; 95% bootstrap over sizes within "
+          "families); families with ≥ 2 distinct depths. Sizes with equal L differ in width.")
 
 
 def plot_parameter_scaling(models: list[ModelCurves], ps: list[dict], out: Path) -> None:
@@ -1107,7 +1393,7 @@ def plot_depth_relation(models: list[ModelCurves], vals: dict, rows: list[dict],
 # Outputs
 # ----------------------------------------------------------------------------
 
-def explainer(models, fits, comparison, rows, U, ps) -> list[str]:
+def explainer(models, fits, comparison, rows, U, ps, FA, AS) -> list[str]:
     """Plain-language summary at the top of stat/README.md; every number is computed from the fits."""
     n = len(models)
     nm = regime_summary(models, fits, "norm")
@@ -1178,7 +1464,81 @@ def explainer(models, fits, comparison, rows, U, ps) -> list[str]:
         f"- **The growth adds up.** Between layer 2 and the second-to-last layer, the length grows by **×"
         f"{np.median(total):.0f}** in median (×{min(total):.0f} to ×{max(total):.0f}).",
         "",
-        "## Is there a universal curve? (layer index rescaled to between 0 and 1)",
+        "## Within each model family: one shared shape",
+        "",
+    ]
+    fam_keys = [f for f, _ in FAMILIES if ("norm", f) in FA]
+    best_fr = [FA[("norm", f)] for f in fam_keys]
+    ho_all = np.concatenate([r["variants"][r["best"]]["heldout_r2"] for r in best_fr])
+    n_tau2_rel = sum(r["best"][1] == "rel" for r in best_fr)
+    n_tau1_rel = sum(r["best"][0] == "rel" for r in best_fr)
+    # Same models, same level+amplitude freedom, but the shared curve taken from all other models (any family).
+    in_fam = {m.model_id for f in fam_keys for m in models if m.family == f}
+    glob = np.array([r2 for m, r2 in zip(models, U["norm"][("relative", True)]) if m.model_id in in_fam])
+    L += [
+        "Implementations differ between families (normalisation details, attention variants, training data), so a "
+        "single law for all models is a lot to ask. Within a family only the size changes, which makes it possible to "
+        "ask a sharper question: how does the shape change when the same recipe is made deeper?",
+        "",
+        "> ### Within a family, every size follows the same three-phase shape on the relative-depth axis s = t/L. A "
+        "size only adds its own level and its own amount of growth:",
+        "",
+        "$$\\Large \\log\\|x_t\\| \\;\\approx\\; a_m + c_m \\, g_{\\text{family}}\\!\\left(\\frac{t}{L}\\right)$$",
+        "",
+        "Here g_family is made of three straight segments (the three phases), with its breakpoints shared by all sizes "
+        "of the family.",
+        "",
+        f"**The test:** for each family, the shape was refitted without one size and used to predict that size, "
+        f"adjusting only its level and amplitude. Over the {len(ho_all)} sizes in {len(fam_keys)} families, the "
+        f"held-out R² is **{np.median(ho_all):.3f}** in median (worst size: {np.min(ho_all):.3f})."
+        + (f" This is better than using the curve shared by all other models of any family ({np.median(glob):.3f})."
+           if np.median(ho_all) > np.median(glob) + 0.005 else
+           f" This is about as good as using the curve shared by all other models of any family "
+           f"({np.median(glob):.3f}), so the family description is not more accurate. Its value is that it is "
+           f"simple (three segments with shared breakpoints) and shows how the phases scale with depth."),
+        "",
+        "| Family | sizes (layers L) | where the phases change | held-out R² (median, worst size) |",
+        "| --- | --- | --- | :---: |",
+    ]
+    for f in fam_keys:
+        r = FA[("norm", f)]
+        v = r["variants"][r["best"]]
+        where = ", ".join((f"{100 * b:.0f}% of the depth" if mo == "rel" else f"layer {b:.0f}")
+                          for b, mo in zip(v["breaks"], r["best"]))
+        sizes = ", ".join(f"{m.size} ({L_})" for m, L_, *_ in r["series"])
+        L.append(f"| {f} | {sizes} | {where} | **{np.median(v['heldout_r2']):.3f}**, {np.min(v['heldout_r2']):.3f} |")
+    kA, loA, hiA = AS["slope"], AS["ci_low"], AS["ci_high"]
+    amp_txt = ("the **same growth per unit of relative depth** for every size (slope 0)" if loA <= 0 <= hiA and not loA <= 1 <= hiA
+               else "the **same growth per layer** (slope 1)" if loA <= 1 <= hiA and not loA <= 0 <= hiA
+               else ("something in between the two simple cases: deeper sizes grow somewhat more in total, but much "
+                     "less than in proportion to their number of layers (slope 0 would be the same growth per unit of "
+                     "relative depth, slope 1 the same growth per layer)") if loA >= -0.01 and hiA < 1
+               else "neither of the two simple cases (slope 0: same growth per unit of relative depth; slope 1: same growth per layer)")
+    ve_fr = [FA[("velocity", f)] for f in fam_keys if ("velocity", f) in FA]
+    ho_v = np.concatenate([r["variants"][r["best"]]["heldout_r2"] for r in ve_fr]) if ve_fr else np.array([np.nan])
+    def margin_tau2_layer(r):
+        """How much worse (ΔAICc) the best description with τ2 at a fixed layer is, for one family."""
+        vals = [v["delta_aicc"] for mo, v in r["variants"].items() if mo[1] == "abs" and v["feasible"]]
+        return min(vals) if vals else float("inf")
+
+    margins = [margin_tau2_layer(r) for r in best_fr if r["best"][1] == "rel"]
+    L += [
+        "",
+        "What the families agree on:",
+        "",
+        f"- **The fast end phase starts at a fixed fraction of the depth** in **{n_tau2_rel} of {len(fam_keys)} "
+        f"families**. Putting it at a fixed layer number instead is clearly worse in every one of them (ΔAICc ≥ "
+        f"{min(margins):.0f}; above 10 counts as strong evidence). The fraction differs between families, but within "
+        f"a family it does not change with size (`family_variants.png`).",
+        f"- **The end of the fast start phase is less regular.** It sits at a fixed fraction of the depth in "
+        f"{n_tau1_rel} families and at a fixed layer number in the other {len(fam_keys) - n_tau1_rel}.",
+        f"- **Total growth against depth.** Across sizes of the same family, the amplitude c_m grows with depth with a "
+        f"slope of {kA:+.2f} [{loA:+.2f}, {hiA:+.2f}] (log-log). This is consistent with {amp_txt}. See "
+        "`family_amplitude.png`.",
+        f"- **The squared velocity (update size) behaves the same way.** One shared shape per family predicts each "
+        f"held-out size with R² = {np.nanmedian(ho_v):.3f} in median.",
+        "",
+        "## Across all families: a universal curve? (layer index rescaled to between 0 and 1)",
         "",
     ]
     nu = U["norm"]
@@ -1243,7 +1603,16 @@ def explainer(models, fits, comparison, rows, U, ps) -> list[str]:
               "do about equally well."]
     L += [
         "",
-        "**Which parts of the three phases are universal?** For each fitted parameter, we check how it changes with "
+        "**How to read the y-axis of the universality figure.** Each model's curve is shifted and stretched, and only "
+        "that, so that it best matches the shared curve G (the thick black line). All models then sit on G's scale: "
+        "**0 is G's lowest value and 1 its highest**. For the norm this reads as the *fraction of the total "
+        "(log-)growth already done*: 0.5 means half of the growth between the start and the end of the network has "
+        "happened. If a model's thin line lies on the thick line, that model follows the shared shape.",
+        "",
+        "![universality](figures/universality.png)",
+        "",
+        "**Which parts of the three phases are universal across families?** For each fitted parameter, we check how "
+        "it changes with "
         "the number of layers L across the 20 models:",
         "",
         "| Parameter | slope against L (log-log) | 95% interval | reading |",
@@ -1340,7 +1709,8 @@ def explainer(models, fits, comparison, rows, U, ps) -> list[str]:
     return L
 
 
-def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: dict, ps: list[dict]) -> None:
+def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: dict, ps: list[dict], FA: dict,
+                  AS: dict) -> None:
     def fmt(x, nd=2):
         return "n/a" if x is None or not np.isfinite(x) else f"{x:.{nd}f}"
 
@@ -1442,7 +1812,22 @@ def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: di
             w.writerow(["norm", r["param"], r["n"], f"{r['slope_vs_logL']:.4f}", f"{r['ci_low']:.4f}",
                         f"{r['ci_high']:.4f}", r["slope_if_relative_universal"], f"{r['spread_log_layers']:.4f}",
                         f"{r['spread_log_relative']:.4f}"])
-    lines = explainer(models, fits, comparison, rows, U, ps) + [
+    with open(out / "family_fits.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["curve", "family", "breakpoints", "is_best", "delta_aicc", "heldout_r2_median", "heldout_r2_min",
+                    "tau1", "tau2", "tau_units", "rates_per_unit_relative_depth_normalised", "sizes", "L", "amplitudes"])
+        for (curve, fam), r in FA.items():
+            for mo, v in r["variants"].items():
+                if not v["feasible"]:
+                    w.writerow([curve, fam, BREAK_MODE_LABEL[mo], False, "not possible for these depths"] + [""] * 9)
+                    continue
+                w.writerow([curve, fam, BREAK_MODE_LABEL[mo], mo == r["best"], f"{v['delta_aicc']:.2f}",
+                             f"{np.median(v['heldout_r2']):.4f}", f"{np.min(v['heldout_r2']):.4f}",
+                             v["breaks"][0], v["breaks"][1], "/".join("fraction" if x == "rel" else "layer" for x in mo),
+                             " ".join(f"{x:.4f}" for x in np.cumsum(v["beta"])),
+                             " ".join(m.size for m, *_ in r["series"]), " ".join(str(L) for _, L, *_ in r["series"]),
+                             " ".join(f"{c:.4f}" for c in v["c"])])
+    lines = explainer(models, fits, comparison, rows, U, ps, FA, AS) + [
         "---",
         "",
         "# Technical details",
@@ -1509,7 +1894,11 @@ def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: di
     ]
     gallery = [
         ("overview", "Overview: three phases of norm growth in all models"),
-        ("universality", "Universality: curves after rescaling depth to [0, 1]"),
+        ("family_fits_norm", "Within each family: one shared shape in relative depth (norm)"),
+        ("family_variants", "Within each family: fixed fractions of depth or fixed layers?"),
+        ("family_amplitude", "Within each family: total growth against depth"),
+        ("family_fits_velocity", "Within each family: one shared shape in relative depth (squared velocity)"),
+        ("universality", "Universality across all models: curves after rescaling depth to [0, 1]"),
         ("universality_scores", "Universality: rescaled depth vs absolute layer, model by model"),
         ("parameter_scaling", "Which regime parameters are the same in relative depth"),
         ("form_comparison", "Which functional form fits best (15 candidates, 4 curves)"),
@@ -1582,6 +1971,9 @@ def main(argv: list[str] | None = None) -> int:
     print("universality test (leave one model out) ...", flush=True)
     U = universality(models)
     ps = parameter_scaling(models, fits)
+    print("within-family shared shapes ...", flush=True)
+    FA = family_analysis(models)
+    AS = amplitude_scaling(FA)
     for old in out_fig.glob("*"):
         old.unlink()  # figures are fully regenerated
     plot_overview(models, fits, out_fig)
@@ -1595,10 +1987,14 @@ def main(argv: list[str] | None = None) -> int:
     plot_universality(models, U, out_fig)
     plot_universality_scores(models, U, out_fig)
     plot_parameter_scaling(models, ps, out_fig)
+    for c in FAMILY_CURVES:
+        plot_family_fits(FA, out_fig, c)
+    plot_family_variants(FA, out_fig)
+    plot_family_amplitude(AS, out_fig)
     for stale in ("fits_by_model.csv",):
         if (args.out / stale).exists():
             (args.out / stale).unlink()
-    write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps)
+    write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps, FA, AS)
     print(f"Wrote {args.out / 'README.md'} and {len(list(out_fig.glob('*.png')))} figures in {out_fig}")
     return 0
 

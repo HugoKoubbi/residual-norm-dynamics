@@ -31,7 +31,34 @@ In plain words:
 - **The pattern is common.** In **16 of 20 models** the middle phase is the slowest.
 - **The growth adds up.** Between layer 2 and the second-to-last layer, the length grows by **×17** in median (×4 to ×137).
 
-## Is there a universal curve? (layer index rescaled to between 0 and 1)
+## Within each model family: one shared shape
+
+Implementations differ between families (normalisation details, attention variants, training data), so a single law for all models is a lot to ask. Within a family only the size changes, which makes it possible to ask a sharper question: how does the shape change when the same recipe is made deeper?
+
+> ### Within a family, every size follows the same three-phase shape on the relative-depth axis s = t/L. A size only adds its own level and its own amount of growth:
+
+$$\Large \log\|x_t\| \;\approx\; a_m + c_m \, g_{\text{family}}\!\left(\frac{t}{L}\right)$$
+
+Here g_family is made of three straight segments (the three phases), with its breakpoints shared by all sizes of the family.
+
+**The test:** for each family, the shape was refitted without one size and used to predict that size, adjusting only its level and amplitude. Over the 18 sizes in 5 families, the held-out R² is **0.985** in median (worst size: 0.924). This is about as good as using the curve shared by all other models of any family (0.984), so the family description is not more accurate. Its value is that it is simple (three segments with shared breakpoints) and shows how the phases scale with depth.
+
+| Family | sizes (layers L) | where the phases change | held-out R² (median, worst size) |
+| --- | --- | --- | :---: |
+| GPT-2 | 124M (12), 355M (24), 774M (36), 1.6B (48) | 26% of the depth, 74% of the depth | **0.971**, 0.924 |
+| SmolLM2 | 135M (30), 362M (32), 1.7B (24) | layer 6, 66% of the depth | **0.993**, 0.985 |
+| Qwen2.5 | 494M (24), 1.5B (28), 3.1B (36), 7.6B (28) | 28% of the depth, 70% of the depth | **0.985**, 0.980 |
+| Qwen3 | 596M (28), 1.7B (28), 4B (36) | layer 13, 54% of the depth | **0.985**, 0.941 |
+| Qwen3.5 | 752M (24), 1.9B (24), 4.2B (32), 9B (32) | 20% of the depth, 52% of the depth | **0.984**, 0.944 |
+
+What the families agree on:
+
+- **The fast end phase starts at a fixed fraction of the depth** in **5 of 5 families**. Putting it at a fixed layer number instead is clearly worse in every one of them (ΔAICc ≥ 33; above 10 counts as strong evidence). The fraction differs between families, but within a family it does not change with size (`family_variants.png`).
+- **The end of the fast start phase is less regular.** It sits at a fixed fraction of the depth in 3 families and at a fixed layer number in the other 2.
+- **Total growth against depth.** Across sizes of the same family, the amplitude c_m grows with depth with a slope of +0.29 [+0.00, +0.73] (log-log). This is consistent with something in between the two simple cases: deeper sizes grow somewhat more in total, but much less than in proportion to their number of layers (slope 0 would be the same growth per unit of relative depth, slope 1 the same growth per layer). See `family_amplitude.png`.
+- **The squared velocity (update size) behaves the same way.** One shared shape per family predicts each held-out size with R² = 0.940 in median.
+
+## Across all families: a universal curve? (layer index rescaled to between 0 and 1)
 
 Instead of the layer number t, use the position in the network **s = t / L**, which goes from 0 (input) to 1 (output). If models of different depths then follow the same curve, the pattern is *universal in relative depth*.
 
@@ -57,7 +84,11 @@ $$\Large \log\|x_t\| \;\approx\; a_m + c_m \, G\!\left(\frac{t}{L}\right)$$
 
 Rescaling depth makes models agree significantly better (sign test p < 0.05) for: log median ‖x_t‖, median cos(x, Δx). For the others, both alignments do about equally well.
 
-**Which parts of the three phases are universal?** For each fitted parameter, we check how it changes with the number of layers L across the 20 models:
+**How to read the y-axis of the universality figure.** Each model's curve is shifted and stretched, and only that, so that it best matches the shared curve G (the thick black line). All models then sit on G's scale: **0 is G's lowest value and 1 its highest**. For the norm this reads as the *fraction of the total (log-)growth already done*: 0.5 means half of the growth between the start and the end of the network has happened. If a model's thin line lies on the thick line, that model follows the shared shape.
+
+![universality](figures/universality.png)
+
+**Which parts of the three phases are universal across families?** For each fitted parameter, we check how it changes with the number of layers L across the 20 models:
 
 | Parameter | slope against L (log-log) | 95% interval | reading |
 | --- | :---: | :---: | --- |
@@ -156,9 +187,33 @@ For direction change and relative step, the remaining error is layer-to-layer st
 
 [PDF](figures/overview.pdf)
 
-### Universality: curves after rescaling depth to [0, 1]
+### Within each family: one shared shape in relative depth (norm)
 
-![Universality: curves after rescaling depth to [0, 1]](figures/universality.png)
+![Within each family: one shared shape in relative depth (norm)](figures/family_fits_norm.png)
+
+[PDF](figures/family_fits_norm.pdf)
+
+### Within each family: fixed fractions of depth or fixed layers?
+
+![Within each family: fixed fractions of depth or fixed layers?](figures/family_variants.png)
+
+[PDF](figures/family_variants.pdf)
+
+### Within each family: total growth against depth
+
+![Within each family: total growth against depth](figures/family_amplitude.png)
+
+[PDF](figures/family_amplitude.pdf)
+
+### Within each family: one shared shape in relative depth (squared velocity)
+
+![Within each family: one shared shape in relative depth (squared velocity)](figures/family_fits_velocity.png)
+
+[PDF](figures/family_fits_velocity.pdf)
+
+### Universality across all models: curves after rescaling depth to [0, 1]
+
+![Universality across all models: curves after rescaling depth to [0, 1]](figures/universality.png)
 
 [PDF](figures/universality.pdf)
 
