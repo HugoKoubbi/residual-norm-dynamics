@@ -23,3 +23,7 @@ runs/*
 !runs/20261002-161920_recent_hybrid_9751ea/
 !runs/20261004-192507_smoke_6260a5/
 token_norms.npz
+!runs/20261022-110812_recent_larger_380a43/
+!runs/20261022-111535_mac_bf16_large_f391de/
+!runs/compare_qwen2_5_20261022-112043/
+!runs/compare_qwen3_5_20261022-112043/

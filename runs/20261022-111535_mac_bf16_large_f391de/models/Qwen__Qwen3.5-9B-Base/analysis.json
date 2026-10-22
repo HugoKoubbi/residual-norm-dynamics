@@ -1,0 +1,104 @@
+{
+  "model_id": "Qwen/Qwen3.5-9B-Base",
+  "quantile_convention": "linear interpolation between order statistics (NumPy 'linear', Hyndman-Fan type 7), float32",
+  "analysis_device": "mps",
+  "ratio_denominator_min": 1e-12,
+  "findings": {
+    "first_site": "pre_mixer.00",
+    "final_site": "pre_final",
+    "growth_first_to_final": {
+      "rms_p05": 323.5059725252092,
+      "rms_median": 328.54484843397154,
+      "rms_p95": 377.33374759645795,
+      "rms_mean_token_weighted": 341.02650329635946
+    },
+    "final_over_initial_amplification_median": 336.3384094238281,
+    "final_over_initial_amplification_p95": 521.9692993164062,
+    "fraction_tokens_monotone_nondecreasing_block_inputs": 0.06841637010676156,
+    "median_number_of_decreases_along_block_inputs": 2.0,
+    "median_curve_peak_site": "pre_final",
+    "median_curve_peak_value": 4.3885040283203125,
+    "per_token_argmax_site_top3": [
+      {
+        "site_id": "pre_final",
+        "fraction_of_tokens": 0.9931494661921708
+      },
+      {
+        "site_id": "pre_mlp.31",
+        "fraction_of_tokens": 0.004537366548042704
+      },
+      {
+        "site_id": "pre_mixer.27",
+        "fraction_of_tokens": 0.0018683274021352313
+      }
+    ],
+    "global_max": {
+      "site_id": "pre_final",
+      "rms": 9.130433082580566,
+      "sample_id": "wikitext2-test-02700",
+      "position": 111
+    },
+    "final_site_median_rms_position0": 3.8822169303894043,
+    "final_site_median_rms_other_positions": 4.3886919021606445,
+    "n_position0_tokens": 64,
+    "position0_contrast_max": {
+      "site_id": "pre_mixer.07",
+      "ratio_of_medians": 2.9540510177612305,
+      "position0_median_rms": 1.010442852973938,
+      "other_median_rms": 0.34205329418182373
+    },
+    "num_tokens": 11240,
+    "velocity": {
+      "block_first": 0.01229074690490961,
+      "block_last": 9.070387840270996,
+      "block_peak_layer": 31,
+      "block_peak": 9.070387840270996,
+      "relative_first": 71.01512145996094,
+      "relative_last": 0.8058931827545166,
+      "relative_peak_layer": 0,
+      "relative_peak": 71.01512145996094,
+      "mixer_kind": "mixer_update",
+      "blocks_where_mlp_update_larger": 29,
+      "num_blocks": 32,
+      "excl_pos0_first": 0.01224152185022831,
+      "excl_pos0_last": 9.046116828918457,
+      "excl_pos0_peak_layer": 31,
+      "excl_pos0_peak": 9.046116828918457
+    },
+    "norm_evolution": {
+      "num_blocks": 32,
+      "growth_median_first": 2.130556583404541,
+      "growth_median_last": 0.26165252923965454,
+      "growth_median_max_layer": 0,
+      "growth_median_max": 2.130556583404541,
+      "growth_median_min_layer": 2,
+      "growth_median_min": -0.03293244540691376,
+      "blocks_with_negative_median_growth": 1,
+      "fraction_decreasing_max": 0.7050711743772242,
+      "fraction_decreasing_max_layer": 2,
+      "radial_share_excl_pos0_first": 0.7969331741333008,
+      "radial_share_excl_pos0_last": 0.1793089061975479,
+      "radial_share_excl_pos0_median_over_layers": 0.12660785391926765,
+      "radial_fraction_median_first": 0.7943193912506104,
+      "radial_fraction_median_last": 0.12373878061771393,
+      "radial_fraction_median_over_layers": 0.1114489771425724,
+      "radial_share_excl_pos0_max": 0.7969331741333008,
+      "radial_share_excl_pos0_max_layer": 0,
+      "identity_max_rel_residual": 7.926958005555207e-07
+    },
+    "direction": {
+      "first_median": 1.3046447038650513,
+      "first_angle": 81.43385314941406,
+      "last_median": 0.6951655149459839,
+      "last_angle": 40.679073333740234,
+      "min_layer": 1,
+      "min_median": 0.19569671154022217,
+      "min_angle": 11.230566024780273,
+      "max_layer_after_0": 31,
+      "max_median_after_0": 0.6951655149459839,
+      "num_blocks": 32
+    }
+  },
+  "num_tokens": 11240,
+  "num_samples": 64
+}

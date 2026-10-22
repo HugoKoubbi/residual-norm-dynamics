@@ -297,6 +297,89 @@
       "gated": false,
       "download_seconds": 750.35,
       "resolved_at": "2026-10-02T18:35:19+0200"
+    },
+    "HuggingFaceTB/SmolLM3-3B-Base": {
+      "model_id": "HuggingFaceTB/SmolLM3-3B-Base",
+      "requested_revision": "main",
+      "resolved_sha": "d78a42f79198603e614095753484a04c10c2b940",
+      "snapshot_path": "/Users/hugokoubbi/.cache/huggingface/hub/models--HuggingFaceTB--SmolLM3-3B-Base/snapshots/d78a42f79198603e614095753484a04c10c2b940",
+      "files": [
+        "config.json",
+        "generation_config.json",
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "gated": false,
+      "download_seconds": 229.22,
+      "resolved_at": "2026-10-22T10:33:01+0200"
+    },
+    "Qwen/Qwen2.5-7B": {
+      "model_id": "Qwen/Qwen2.5-7B",
+      "requested_revision": "main",
+      "resolved_sha": "d149729398750b98c0af14eb82c78cfe92750796",
+      "snapshot_path": "/Users/hugokoubbi/.cache/huggingface/hub/models--Qwen--Qwen2.5-7B/snapshots/d149729398750b98c0af14eb82c78cfe92750796",
+      "files": [
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00004.safetensors",
+        "model-00002-of-00004.safetensors",
+        "model-00003-of-00004.safetensors",
+        "model-00004-of-00004.safetensors",
+        "model.safetensors.index.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "gated": false,
+      "download_seconds": 569.1,
+      "resolved_at": "2026-10-22T10:42:30+0200"
+    },
+    "mistralai/Mistral-7B-v0.3": {
+      "model_id": "mistralai/Mistral-7B-v0.3",
+      "requested_revision": "main",
+      "resolved_sha": "caa1feb0e54d415e2df31207e5f4e273e33509b1",
+      "snapshot_path": "/Users/hugokoubbi/.cache/huggingface/hub/models--mistralai--Mistral-7B-v0.3/snapshots/caa1feb0e54d415e2df31207e5f4e273e33509b1",
+      "files": [
+        "config.json",
+        "generation_config.json",
+        "model-00001-of-00003.safetensors",
+        "model-00002-of-00003.safetensors",
+        "model-00003-of-00003.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer.model",
+        "tokenizer_config.json"
+      ],
+      "gated": false,
+      "download_seconds": 598.08,
+      "resolved_at": "2026-10-22T10:52:29+0200"
+    },
+    "Qwen/Qwen3.5-9B-Base": {
+      "model_id": "Qwen/Qwen3.5-9B-Base",
+      "requested_revision": "main",
+      "resolved_sha": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+      "snapshot_path": "/Users/hugokoubbi/.cache/huggingface/hub/models--Qwen--Qwen3.5-9B-Base/snapshots/68c46c4b3498877f3ef123c856ecfde50c39f404",
+      "files": [
+        "config.json",
+        "merges.txt",
+        "model.safetensors-00001-of-00004.safetensors",
+        "model.safetensors-00002-of-00004.safetensors",
+        "model.safetensors-00003-of-00004.safetensors",
+        "model.safetensors-00004-of-00004.safetensors",
+        "model.safetensors.index.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "gated": false,
+      "download_seconds": 897.33,
+      "resolved_at": "2026-10-22T11:07:26+0200"
     }
   }
 }
