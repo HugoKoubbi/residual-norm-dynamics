@@ -131,3 +131,35 @@ def test_phase_slopes_piecewise_line():
     vals = np.where(s < 0.25, 0.0, np.where(s < 0.75, s - 0.25, 0.5 + 3 * (s - 0.75)))
     sl = phase_slopes(m, vals, (0.25, 0.75))
     assert np.allclose(sl, [0.0, 0.1, 0.3], atol=1e-9)                          # per 10% of the depth
+
+
+@pytest.mark.mps
+@requires_mps
+def test_grad_recorder_matches_autograd(mps):
+    """Gradients captured at the norm inputs equal autograd's gradient of the residual stream (skip + branch)."""
+    from prenorm_probe.backward import GradRecorder
+
+    torch.manual_seed(0)
+    d, T = 8, 5
+    norms = [nn.LayerNorm(d).to(mps) for _ in range(3)]
+    lins = [nn.Linear(d, d).to(mps) for _ in range(2)]
+    rec = GradRecorder(make_sites(norms, types=["pre_attn", "pre_mlp", "pre_final"]), mps)
+    x0 = torch.randn(1, T, d, device=mps, requires_grad=True)
+    with rec:
+        rec.begin(T)
+        x1 = x0 + lins[0](torch.tanh(norms[0](x0)))
+        x2 = x1 + lins[1](torch.tanh(norms[1](x1)))
+        loss = norms[2](x2).pow(3).sum()
+        x1.retain_grad()
+        x2.retain_grad()
+        loss.backward()
+    for s, x in enumerate((x0, x1, x2)):
+        g = x.grad[0]
+        assert torch.allclose(rec.cur["g_l2"][s], g.norm(dim=-1), rtol=1e-5)
+        xhat = x[0].detach() / x[0].detach().norm(dim=-1, keepdim=True)
+        assert torch.allclose(rec.cur["g_radial"][s], (g * xhat).sum(-1), rtol=1e-4, atol=1e-6)
+        assert torch.allclose(rec.cur["x_l2"][s], x[0].detach().norm(dim=-1))
+    cos01 = torch.nn.functional.cosine_similarity(x0.grad[0], x1.grad[0], dim=-1)
+    assert torch.allclose(rec.cur["g_cos_step"][0], cos01, atol=1e-5)
+    assert torch.isnan(rec.cur["g_cos_step"][2]).all() and rec.order_breaks == 0
+    assert rec.calls_fwd == 3 and rec.calls_bwd == 3

@@ -37,6 +37,10 @@ prenorm-compare = "prenorm_probe.plot:main_compare"
 prenorm-stat = "prenorm_probe.stat:main"
 prenorm-collapse = "prenorm_probe.collapse:main"
 prenorm-collapse-report = "prenorm_probe.collapse_report:main"
+prenorm-backward = "prenorm_probe.backward:main"
+prenorm-prepare-corpora = "prenorm_probe.corpora:main"
+prenorm-backward-report = "prenorm_probe.backward_report:main"
+prenorm-corpora-report = "prenorm_probe.corpora_report:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

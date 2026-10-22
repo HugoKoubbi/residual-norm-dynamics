@@ -27,3 +27,8 @@ token_norms.npz
 !runs/20261022-111535_mac_bf16_large_f391de/
 !runs/compare_qwen2_5_20261022-112043/
 !runs/compare_qwen3_5_20261022-112043/
+# Per-token gradient arrays of the backward dtype validation (regenerate with prenorm-backward --validate-dtype).
+backward.npz
+# Large per-corpus stat tables (regenerate with prenorm-stat --corpus <name> --tables-only).
+corpora/tables/*/curves.csv
+corpora/tables/*/form_comparison.csv

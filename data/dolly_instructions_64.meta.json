@@ -1,0 +1,16 @@
+{
+  "name": "instructions",
+  "length_matching": "text i cut to len(WikiText text i) characters (data/wikitext2_test_64.jsonl)",
+  "seed": 0,
+  "repo": "databricks/databricks-dolly-15k",
+  "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+  "file": "databricks-dolly-15k.jsonl",
+  "attribution": "databricks-dolly-15k (Databricks, 2023), human-written instruction/response pairs; CC BY-SA 3.0.",
+  "rule": "each record formatted as '### Instruction:' / '### Input:' (if any) / '### Response:'; a text starts at a random record and continues with the next records",
+  "eligible_documents": 15011,
+  "corpus_path": "data/dolly_instructions_64.jsonl",
+  "sha256": "80c5d21055b6c3c2551f29180cf71e41fabd96edc542fd0b0616583f58911226",
+  "n_texts": 64,
+  "chars_total": 49344,
+  "chars_vs_reference": 0.9962447001817081
+}

@@ -1,0 +1,14 @@
+{
+  "name": "code",
+  "length_matching": "text i cut to len(WikiText text i) characters (data/wikitext2_test_64.jsonl)",
+  "seed": 0,
+  "source": "CPython 3.12.14 standard library (/Users/hugokoubbi/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12)",
+  "rule": "top-level *.py files whose text from the first top-level 'def '/'class ' line is long enough; 64 files drawn without replacement; each text starts at that line",
+  "attribution": "CPython standard library, Python Software Foundation License.",
+  "eligible_documents": 144,
+  "corpus_path": "data/python_stdlib_64.jsonl",
+  "sha256": "335decaa5dab224ddb84c2cd7fa2f19105c32b0342a1258c62fc1ed7a5a87fd7",
+  "n_texts": 64,
+  "chars_total": 49099,
+  "chars_vs_reference": 0.9912982031092268
+}

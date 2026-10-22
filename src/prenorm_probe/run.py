@@ -317,13 +317,14 @@ def run_model_worker(cfg: dict, model_id: str, model_dir: Path, validation_run: 
 # Orchestrator
 # ----------------------------------------------------------------------------
 
-def orchestrate(cfg_path: str) -> int:
+def orchestrate(cfg_path: str, corpus: str | None = None) -> int:
+    from .corpora import apply_corpus
     from .device import enforce_fallback_policy, environment_report, require_device
 
     enforce_fallback_policy()
-    cfg = load_config(cfg_path)
+    cfg, tag = apply_corpus(load_config(cfg_path), corpus)
     require_device(cfg["device"])  # fail before creating anything if the device is unavailable
-    run_dir = new_run_dir(resolve_path(cfg["output_root"]), cfg["name"])
+    run_dir = new_run_dir(resolve_path(cfg["output_root"]), cfg["name"] + (f"_{tag}" if tag else ""))
     run_manifest = {
         "schema": SCHEMA_VERSION, "run_id": run_dir.name, "status": "running", "started_at": now_iso(),
         "config_path": cfg["config_path"], "resolved_config": {k: v for k, v in cfg.items() if k != "config_raw"},
@@ -338,7 +339,7 @@ def orchestrate(cfg_path: str) -> int:
         print(f"== {model_id} (fresh worker process)", flush=True)
         proc = subprocess.run(
             [sys.executable, "-m", "prenorm_probe.run", "--worker", "--config", cfg["config_path"],
-             "--model-id", model_id, "--model-dir", str(model_dir)],
+             "--model-id", model_id, "--model-dir", str(model_dir)] + (["--corpus", corpus] if tag else []),
             env=env,
         )
         status = read_json(model_dir / "manifest.json")["status"] if (model_dir / "manifest.json").exists() else "not started"
@@ -361,6 +362,8 @@ def orchestrate(cfg_path: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Measure pre-normalization residual norms on MPS.")
     parser.add_argument("--config", required=True)
+    parser.add_argument("--corpus", help="Corpus name (see prenorm_probe.corpora.CORPORA) or JSONL path replacing the "
+                                         "configuration's corpus; the run directory is named after it.")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--model-id", help=argparse.SUPPRESS)
     parser.add_argument("--model-dir", help=argparse.SUPPRESS)
@@ -372,13 +375,15 @@ def main(argv: list[str] | None = None) -> int:
         from .device import enforce_fallback_policy
 
         enforce_fallback_policy()
-        cfg = load_config(args.config)
+        from .corpora import apply_corpus
+
+        cfg, _ = apply_corpus(load_config(args.config), args.corpus)
         if args.dtype_override:
             cfg = dict(cfg, model_dtype=args.dtype_override)
         if args.num_samples_override:
             cfg = dict(cfg, num_samples=args.num_samples_override)
         return run_model_worker(cfg, args.model_id, Path(args.model_dir), validation_run=args.validation_run)
-    return orchestrate(args.config)
+    return orchestrate(args.config, args.corpus)
 
 
 if __name__ == "__main__":

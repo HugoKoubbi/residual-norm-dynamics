@@ -1,0 +1,12 @@
+{
+  "name": "shuffled",
+  "length_matching": "text i cut to len(WikiText text i) characters (data/wikitext2_test_64.jsonl)",
+  "seed": 0,
+  "source": "data/wikitext2_test_64.jsonl",
+  "rule": "words of each WikiText text (split on whitespace) in a random order (numpy default_rng(0).permutation, one draw per text), joined by single spaces",
+  "corpus_path": "data/wikitext2_shuffled_64.jsonl",
+  "sha256": "7149ddaecfb2ffc79d6b7f009368d168ef9131227b8d284624a999521b74dbe4",
+  "n_texts": 64,
+  "chars_total": 49530,
+  "chars_vs_reference": 1.0
+}

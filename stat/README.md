@@ -140,6 +140,56 @@ Here θ_k is the angle between x_(k−1) and x_k, computed per token and then ta
 
 ![universality_alt](figures/universality_alt.png)
 
+### The same comparison in plain units
+
+The figures above put every model on the scale of the shared curve, which requires fitting a level and an amplitude for each model. The next two figures fit **nothing**: each curve is the measured quantity, in units that can be read directly.
+
+![universality_readable](figures/universality_readable.png)
+
+**How to read the y-axes.**
+
+- **Norm:** the share of the model's total norm growth already done at that depth (in log, between block 2 and block L−1). 50% means half of the growth has happened. This is the idea of 'position on the shared curve', but computed from each model alone.
+- **Squared speed:** the size of the update ‖Δx‖²/d divided by its typical value in the same model; 2 means twice as large as usual for that model. Log scale.
+- **Angle:** how many degrees a typical token turns in one layer.
+- **Update size:** the length of one layer's update as a percentage of the token's own length.
+- **Direction of the update:** cos(x, Δx). At 0 the update is perpendicular to the token, so it only rotates it; when positive, the update also makes it longer.
+- **Thick line and grey band:** the median and the middle half of the models at each depth.
+- **The panel title** gives the 'gap to the other models', in the units of the axis. For each model, it is the median distance between its curve and the median of the other models at the same depth; the title shows the median of that gap over the models. The smaller it is, the more the models agree.
+
+![universality_alt_readable](figures/universality_alt_readable.png)
+
+**How to read the y-axes.**
+
+- **Total angle:** in degrees, since block 2, and as a share of the model's own total (100% at block L−1).
+- **All the updates added up:** relative to the token's length (1 = updates totalling one token length), and as a share of the total.
+- **Distance travelled:** divided by the token's current length.
+
+**How much do the models agree?** Typical gap between a model and the other models, in the units of each axis (×: a factor, for the log-scale quantity):
+
+| Quantity | Rescaled depth s = t/L | Absolute layer t | Models agree better in |
+| --- | --- | --- | --- |
+| Norm: share of the total growth already done | 5.9 points | 5.5 points | about the same |
+| Squared speed of the update ‖Δx‖²/d | ×1.36 | ×1.83 | rescaled depth |
+| Angle turned in one layer | 4.2° | 4.4° | about the same |
+| Size of one layer's update | 8.1 points | 6.9 points | absolute layer |
+| Direction of the update | 0.112 | 0.119 | about the same |
+| Total angle turned since block 2 | 71.4° | 46.6° | absolute layer |
+| Share of the total turning already done | 1.3 points | 7.0 points | rescaled depth |
+| All the updates added up, relative to the token | 0.888 | 1.010 | rescaled depth |
+| Share of all the updates already done | 2.8 points | 5.7 points | rescaled depth |
+| Distance travelled / current length | 0.582 | 0.555 | about the same |
+
+**What the table says.**
+
+- **Better in rescaled depth:** squared speed of the update ‖Δx‖²/d; share of the total turning already done; all the updates added up, relative to the token; share of all the updates already done.
+- **Better in absolute layers:** size of one layer's update; total angle turned since block 2.
+- **About the same (within 10%):** norm: share of the total growth already done; angle turned in one layer; direction of the update; distance travelled / current length.
+- **Neither alignment wins across the board without fitting.**
+- **One clear case: the total angle turned.** It agrees better by absolute layer (46.6° vs 71.4°). A layer turns a typical token by a similar number of degrees in models of different depths (typical gap 4.2° around a median of about 20° per layer; lower in GPT-2, about 10°, for all its sizes). So the total depends on how many layers have been applied, not on the fraction of the depth.
+- **Shape versus level.** These raw comparisons mix the *shape* of a curve with its *level*, which differs between families (for example, GPT-2 turns tokens by fewer degrees per layer than the other families). The fitted comparison above removes each model's level and amplitude, so it is the test of whether the *shapes* are universal.
+
+**Read the 'share' rows mainly for their shape.** Shares end at 100% at each model's own last block, so in absolute layers the end points of models of different depths differ by construction. The informative part of those rows is the *shape* in the top row: where along the relative depth the growth or the turning happens.
+
 ## How good is this description?
 
 - **The three phases predict the curve well.** Leaving one layer out, refitting and predicting it, the error is about **5%** of the length in median (R² = 0.998).

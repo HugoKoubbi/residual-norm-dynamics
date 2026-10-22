@@ -273,6 +273,42 @@ excluded. Every figure has a "How to read it" and a "What we see" section.
 everything with matrix products on MPS (`eigh`/`svd` would fall back to the CPU and are not used).
 It writes `runs/<ts>_collapse_<config>_<hex>/models/<org>__<name>/collapse.npz`.
 
+### Backward pass (`backward/`)
+
+```bash
+bash scripts/run_mps.sh prenorm-backward --config configs/ref_gpt2.yaml        # seconds to ~2 min per model
+bash scripts/run_mps.sh prenorm-backward --config configs/mac_bf16_large.yaml --validate-dtype   # bf16 gate
+bash scripts/run_mps.sh prenorm-backward-report
+```
+
+[`backward/README.md`](backward/README.md) measures the gradient of the next-token loss with respect to
+every token vector, g = ∂loss/∂x, at the same 2L+1 sites as the forward norms. It records per token:
+
+- the size of the error signal ‖g‖;
+- its component along the token's own vector;
+- how much each sublayer amplifies and turns the gradient going backward;
+- how ‖g‖ relates to ‖x‖.
+
+The parameters are frozen and the gradient flows only to the activations. The loss is the summed
+next-token cross-entropy of each text. bfloat16 models need a passing *backward* comparison on a float32
+proxy, with thresholds fixed in `prenorm_probe.backward.THRESHOLDS`.
+
+### Other kinds of text (`corpora/`)
+
+```bash
+prenorm-prepare-corpora                         # builds data/*_64.jsonl (+ provenance in *.meta.json)
+bash scripts/run_all_experiments.sh             # forward, collapse and backward on every corpus (~hours)
+prenorm-stat --corpus code --tables-only --out corpora/tables/code    # for each corpus
+prenorm-corpora-report
+```
+
+Every measurement command accepts `--corpus <name>`. The names are `wikitext` (the reference),
+`wikitext_fr`, `code`, `stories`, `instructions` and `shuffled` (WikiText with its words in random order, a
+control). Text i of every corpus has the same number of characters as WikiText text i.
+[`corpora/README.md`](corpora/README.md) checks, finding by finding, which results of the other pages hold on
+every kind of text. `prenorm-stat` and the reports select runs by the corpus hash recorded in each
+manifest, so runs on different texts are never mixed.
+
 ## Outputs
 
 Each invocation creates `runs/<timestamp>_<name>_<hex>/`. Directories are never reused or

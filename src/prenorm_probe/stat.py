@@ -106,13 +106,18 @@ def size_label(n_params: int) -> str:
 # Run selection
 # ----------------------------------------------------------------------------
 
-def select_model_dirs(runs_root: Path) -> dict[str, Path]:
-    """Latest complete 64-sample run per model that has the finite-difference arrays."""
+def select_model_dirs(runs_root: Path, corpus: str = "wikitext") -> dict[str, Path]:
+    """Latest complete 64-sample run per model on the given corpus that has the finite-difference arrays."""
+    from .corpora import corpus_sha
+
+    sha = corpus_sha(corpus)
     best: dict[str, Path] = {}
     for m in sorted(glob.glob(str(runs_root / "*" / "models" / "*" / "manifest.json"))):
         p = Path(m).parent
         man = read_json(p / "manifest.json")
         if man.get("status") != "complete" or man.get("num_samples") != 64 or not (p / "token_norms.npz").exists():
+            continue
+        if (man.get("corpus") or {}).get("sha256") != sha:
             continue
         with np.load(p / "token_norms.npz", allow_pickle=False) as z:
             if "du2_block" not in z.files:
@@ -1226,6 +1231,182 @@ def plot_universality_scores(models: list[ModelCurves], U: dict, out: Path, keys
           "p: two-sided sign test over models of 'rescaled better than absolute'.")
 
 
+# ----------------------------------------------------------------------------
+# Universality in plain units: no fitted level or amplitude, y-axes with a direct meaning
+# ----------------------------------------------------------------------------
+
+def _fit_range(m: ModelCurves, curve: str):
+    t, v = m.curves[curve]
+    sel = (t >= 2) & (t <= m.L - 1)
+    return t[sel].astype(float), v[0][sel].astype(float)
+
+
+def _norm_share(m):
+    t, v = _fit_range(m, "norm")
+    lv = np.log(v)
+    return t, 100 * (lv - lv[0]) / (lv[-1] - lv[0])
+
+
+def _velocity_rel(m):
+    t, v = _fit_range(m, "velocity")
+    return t, v / np.exp(np.mean(np.log(v)))
+
+
+def _angle_deg(m):
+    t, v = _fit_range(m, "direction")
+    return t, np.degrees(2 * np.arcsin(np.clip(v / 2, 0, 1)))
+
+
+def _share(curve):
+    def f(m):
+        t, v = _fit_range(m, curve)
+        return t, 100 * v / v[-1]
+    return f
+
+
+READABLE = {
+    "norm_share": ("Norm: share of the total growth already done",
+                   "% of the total norm growth\n(0% at block 2, 100% at block L−1)", _norm_share, False, "points"),
+    "velocity_rel": ("Squared speed of the update ‖Δx‖²/d",
+                     "× the model's own average over its layers", _velocity_rel, True, "×"),
+    "angle": ("Angle turned in one layer",
+              "degrees (typical token)", _angle_deg, False, "°"),
+    "relstep_pct": ("Size of one layer's update",
+                    "% of the token's own length", lambda m: (lambda t, v: (t, 100 * v))(*_fit_range(m, "relstep")),
+                    False, "points"),
+    "alignment": ("Direction of the update",
+                  "cos(x, Δx)\n(0: perpendicular to the token, > 0: lengthens it)", lambda m: _fit_range(m, "alignment"),
+                  False, ""),
+    "angle_total": ("Total angle turned since block 2",
+                    "degrees (typical token)", lambda m: _fit_range(m, "angle_cum"), False, "°"),
+    "angle_share": ("Share of the total turning already done",
+                    "% of the total angle\n(100% at block L−1)", _share("angle_cum"), False, "points"),
+    "relstep_total": ("All the updates added up, relative to the token",
+                      "Σ ‖Δx‖/‖x‖ since block 2\n(1 = one token length in total)",
+                      lambda m: _fit_range(m, "relstep_cum"), False, ""),
+    "relstep_share": ("Share of all the updates already done",
+                      "% of Σ ‖Δx‖/‖x‖\n(100% at block L−1)", _share("relstep_cum"), False, "points"),
+    "path_over_norm": ("Distance travelled / current length",
+                       "Σ‖Δx‖ / ‖x_t‖ (path since block 2,\nin units of the current length)",
+                       lambda m: _fit_range(m, "path_over_norm"), False, ""),
+}
+READABLE_MAIN = ["norm_share", "velocity_rel", "angle", "relstep_pct", "alignment"]
+READABLE_ACC = ["angle_total", "angle_share", "relstep_total", "relstep_share", "path_over_norm"]
+
+
+def readable_spread(models: list[ModelCurves], key: str, mode: str, log: bool):
+    """Grid, per-model values on it, median and IQR across models (for the band, where at least half the models are
+    present), and the typical gap between a model and the others: for each model, the median over its own points of
+    |its value − median of the other models there| (points where at least 3 other models are present), then the
+    median over models. In log10 units for log-scale quantities, reported back as a factor."""
+    f = READABLE[key][2]
+    g = _univ_grid(mode, models)
+    vals = []
+    for m in models:
+        t, y = f(m)
+        x = t / m.L if mode == "relative" else t
+        vals.append(_on_grid(x, np.log10(y) if log else y, g, mode))
+    V = np.array(vals)
+    enough = np.isfinite(V).sum(0) >= max(3, len(models) // 2)
+    import warnings
+
+    with np.errstate(all="ignore"):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            q25, q50, q75 = (np.nanpercentile(V, q, axis=0) for q in (25, 50, 75))
+    for q in (q25, q50, q75):
+        q[~enough] = np.nan
+    gaps = []
+    for k in range(len(V)):
+        others = np.delete(V, k, axis=0)
+        ok = np.isfinite(V[k]) & (np.isfinite(others).sum(0) >= 3)
+        if ok.any():
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                gaps.append(np.median(np.abs(V[k, ok] - np.nanmedian(others[:, ok], axis=0))))
+    gap = float(np.median(gaps))
+    return g, V, q25, q50, q75, (10 ** gap if log else gap)
+
+
+def fmt_spread(key: str, s: float) -> str:
+    unit = READABLE[key][4]
+    if unit == "×":
+        return f"×{s:.2f}"
+    if unit == "°":
+        return f"{s:.1f}°"
+    if unit == "points":
+        return f"{s:.1f} points"
+    return f"{s:.3f}"
+
+
+def plot_universality_readable(models: list[ModelCurves], out: Path, keys: list[str], name: str, title: str,
+                               caption: str) -> dict:
+    P = _style()
+    fam_color = {f: P.SERIES[i % len(P.SERIES)] for i, (f, _) in enumerate(FAMILIES)}
+    fig, axes = P.plt.subplots(2, len(keys), figsize=(4.5 * len(keys), 9.0))
+    fig.subplots_adjust(hspace=0.5, wspace=0.5)
+    spreads = {}
+    for j, key in enumerate(keys):
+        head, ylab, f, log, _ = READABLE[key]
+        ylims = []
+        for i, mode in enumerate(("relative", "absolute")):
+            ax = axes[i, j]
+            g, V, q25, q50, q75, s = readable_spread(models, key, mode, log)
+            spreads[(key, mode)] = s
+            for m in models:
+                t, y = f(m)
+                ax.plot(t / m.L if mode == "relative" else t, y, color=fam_color[m.family], lw=1.0, alpha=0.6)
+            tr = (lambda a: 10 ** a) if log else (lambda a: a)
+            ax.fill_between(g, tr(q25), tr(q75), color=P.INK, alpha=0.12, lw=0)
+            ax.plot(g, tr(q50), color=P.INK, lw=2.4)
+            if log:
+                ax.set_yscale("log")
+                from matplotlib.ticker import FuncFormatter, NullFormatter
+
+                ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+                ax.yaxis.set_minor_formatter(NullFormatter())
+            ylims.append(ax.get_ylim())
+            ax.set_title(f"{head}\ngap to the other models: {fmt_spread(key, s)}", fontsize=8.8)
+            ax.set_xlabel("relative depth s = t/L" if mode == "relative" else "layer t (absolute)", fontsize=9)
+            ax.set_ylabel(ylab, fontsize=8.3)
+        lo, hi = min(a for a, _ in ylims), max(b for _, b in ylims)
+        for i in range(2):
+            axes[i, j].set_ylim(lo, hi)
+    for i, txt in enumerate(("RESCALED DEPTH  s = t/L", "ABSOLUTE LAYER  t")):
+        fig.text(0.004, 0.73 - 0.44 * i, txt, rotation=90, fontsize=11, fontweight="bold", va="center")
+    from matplotlib.lines import Line2D
+
+    present = [f for f, _ in FAMILIES if any(m.family == f for m in models)]
+    handles = [Line2D([], [], color=fam_color[f], lw=2, label=f) for f in present]
+    handles.append(Line2D([], [], color=P.INK, lw=2.4, label="median over models (band: middle half of the models)"))
+    fig.legend(handles=handles, loc="upper center", ncol=len(handles), fontsize=8.5, bbox_to_anchor=(0.5, 0.975))
+    fig.suptitle(title, fontsize=13, fontweight="bold", y=1.01)
+    _save(P, fig, out, name, caption)
+    return spreads
+
+
+def plot_readable_figures(models: list[ModelCurves], out: Path) -> dict:
+    common = ("Nothing is fitted: every curve is the measured median over tokens (position 0 excluded), on blocks 2 "
+              "to L−1, in the units written on the axis. Thin lines: the 20 models (colour = family); thick line and "
+              "grey band: median and middle half of the models at each depth. Top: layers rescaled to s = t/L; "
+              "bottom: aligned by absolute layer t (same y-range in both rows). 'Typical gap': for each model, the median "
+              "over its own layers of the distance between its value and the median of the other models at the same "
+              "depth (where at least 3 others are present), then the median over models; smaller in the top row = the "
+              "models agree better in relative depth.")
+    S = plot_universality_readable(
+        models, out, READABLE_MAIN, "universality_readable",
+        "Universality in plain units: what each quantity looks like when depth is rescaled to [0, 1]",
+        common + " Norm: share of the log-growth between block 2 and block L−1 already done. Squared speed: divided "
+                 "by the model's own geometric mean over its layers (1 = its typical value). Angle: 2·arcsin(‖Δx̂‖/2) "
+                 "of the median direction change.")
+    S.update(plot_universality_readable(
+        models, out, READABLE_ACC, "universality_alt_readable",
+        "Accumulated rotation and change, in plain units",
+        common + " Accumulated quantities start at block 2 (the first block's jump is excluded). Shares divide each "
+                 "model's curve by its own value at block L−1."))
+    return S
+
+
 def plot_family_fits(FA: dict, out: Path, curve: str = "norm") -> None:
     P = _style()
     fams = [f for f, _ in FAMILIES if (curve, f) in FA]
@@ -1452,6 +1633,86 @@ def plot_depth_relation(models: list[ModelCurves], vals: dict, rows: list[dict],
 # ----------------------------------------------------------------------------
 # Outputs
 # ----------------------------------------------------------------------------
+
+def readable_section(models) -> list[str]:
+    """README text for the plain-unit universality figures; every number computed here."""
+    rows, verdict, gaps = [], {"rescaled depth": [], "absolute layer": [], "about the same": []}, {}
+    for key in READABLE_MAIN + READABLE_ACC:
+        log = READABLE[key][3]
+        rel = readable_spread(models, key, "relative", log)[-1]
+        ab = readable_spread(models, key, "absolute", log)[-1]
+        r = np.log(rel) / np.log(ab) if log else rel / ab        # log-scale gaps are factors: compare their logs
+        better = "about the same" if 0.9 <= r <= 1.1 else ("rescaled depth" if r < 1 else "absolute layer")
+        verdict[better].append(READABLE[key][0][0].lower() + READABLE[key][0][1:])
+        gaps[key] = (rel, ab)
+        rows.append(f"| {READABLE[key][0]} | {fmt_spread(key, rel)} | {fmt_spread(key, ab)} | {better} |")
+    return [
+        "### The same comparison in plain units",
+        "",
+        "The figures above put every model on the scale of the shared curve, which requires fitting a level and an "
+        "amplitude for each model. The next two figures fit **nothing**: each curve is the measured quantity, in "
+        "units that can be read directly.",
+        "",
+        "![universality_readable](figures/universality_readable.png)",
+        "",
+        "**How to read the y-axes.**",
+        "",
+        "- **Norm:** the share of the model's total norm growth already done at that depth (in log, between block 2 "
+        "and block L−1). 50% means half of the growth has happened. This is the idea of 'position on the shared "
+        "curve', but computed from each model alone.",
+        "- **Squared speed:** the size of the update ‖Δx‖²/d divided by its typical value in the same model; 2 means "
+        "twice as large as usual for that model. Log scale.",
+        "- **Angle:** how many degrees a typical token turns in one layer.",
+        "- **Update size:** the length of one layer's update as a percentage of the token's own length.",
+        "- **Direction of the update:** cos(x, Δx). At 0 the update is perpendicular to the token, so it only rotates "
+        "it; when positive, the update also makes it longer.",
+        "- **Thick line and grey band:** the median and the middle half of the models at each depth.",
+        "- **The panel title** gives the 'gap to the other models', in the units of the axis. For each model, it is "
+        "the median distance between its curve and the median of the other models at the same depth; the title shows "
+        "the median of that gap over the models. The smaller it is, the more the models agree.",
+        "",
+        "![universality_alt_readable](figures/universality_alt_readable.png)",
+        "",
+        "**How to read the y-axes.**",
+        "",
+        "- **Total angle:** in degrees, since block 2, and as a share of the model's own total (100% at block L−1).",
+        "- **All the updates added up:** relative to the token's length (1 = updates totalling one token length), and "
+        "as a share of the total.",
+        "- **Distance travelled:** divided by the token's current length.",
+        "",
+        "**How much do the models agree?** Typical gap between a model and the other models, in the units of each "
+        "axis (×: a factor, for the log-scale quantity):",
+        "",
+        "| Quantity | Rescaled depth s = t/L | Absolute layer t | Models agree better in |",
+        "| --- | --- | --- | --- |",
+        *rows,
+        "",
+        "**What the table says.**",
+        "",
+        f"- **Better in rescaled depth:** {'; '.join(verdict['rescaled depth']) or 'none'}.",
+        f"- **Better in absolute layers:** {'; '.join(verdict['absolute layer']) or 'none'}.",
+        f"- **About the same (within 10%):** {'; '.join(verdict['about the same']) or 'none'}.",
+        "- **Neither alignment wins across the board without fitting.**",
+        f"- **One clear case: the total angle turned.** It agrees better by absolute layer "
+        f"({fmt_spread('angle_total', gaps['angle_total'][1])} vs {fmt_spread('angle_total', gaps['angle_total'][0])}). "
+        f"A layer turns a typical token by a similar number of degrees in models of different depths (typical "
+        f"gap {fmt_spread('angle', gaps['angle'][0])} around a median of about "
+        f"{np.median([np.median(_angle_deg(m)[1]) for m in models]):.0f}° per layer; lower in GPT-2, about "
+        f"{np.median([np.median(_angle_deg(m)[1]) for m in models if m.family == 'GPT-2'] or [np.nan]):.0f}°, for "
+        "all its sizes). So the total depends on how many layers have been applied, not on the fraction of the "
+        "depth.",
+        "- **Shape versus level.** These raw comparisons mix the *shape* of a curve with its *level*, which differs "
+        "between families (for example, GPT-2 turns tokens by fewer degrees per layer than the other families). The "
+        "fitted comparison above removes each model's level and amplitude, so it is the test of whether the "
+        "*shapes* are universal.",
+        "",
+        "**Read the 'share' rows mainly for their shape.** Shares end at 100% at each model's own last block, so in "
+        "absolute layers the end points of models of different depths differ by construction. The informative part "
+        "of those rows is the *shape* in the top row: where along the relative depth the growth or the turning "
+        "happens.",
+        "",
+    ]
+
 
 def explainer(models, fits, comparison, rows, U, ps, FA, AS, UA) -> list[str]:
     """Plain-language summary at the top of stat/README.md; every number is computed from the fits."""
@@ -1767,6 +2028,7 @@ def explainer(models, fits, comparison, rows, U, ps, FA, AS, UA) -> list[str]:
         "",
         "![universality_alt](figures/universality_alt.png)",
         "",
+        *readable_section(models),
         "## How good is this description?",
         "",
         f"- **The three phases predict the curve well.** Leaving one layer out, refitting and predicting it, the "
@@ -1836,7 +2098,7 @@ def explainer(models, fits, comparison, rows, U, ps, FA, AS, UA) -> list[str]:
 
 
 def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: dict, ps: list[dict], FA: dict,
-                  AS: dict, UA: dict) -> None:
+                  AS: dict, UA: dict, readme: bool = True) -> None:
     def fmt(x, nd=2):
         return "n/a" if x is None or not np.isfinite(x) else f"{x:.{nd}f}"
 
@@ -2080,7 +2342,8 @@ def write_outputs(models, fits, comparison, vals, rows, out: Path, B: int, U: di
               "- `depth_relation.csv`, `depth_relation_fits.csv`: per-model end-of-depth quantities, and their "
               "slopes against log L.",
               "- `sources.csv`: the run directory used for each model.", ""]
-    (out / "README.md").write_text("\n".join(lines))
+    if readme:
+        (out / "README.md").write_text("\n".join(lines))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2092,13 +2355,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bootstrap", type=int, default=400)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default="mps", choices=["mps", "cuda"])
+    parser.add_argument("--corpus", default="wikitext",
+                        help="Use the runs on this corpus (name in prenorm_probe.corpora.CORPORA or JSONL path).")
+    parser.add_argument("--tables-only", action="store_true", help="Write the CSV tables only (no figures, no README).")
     args = parser.parse_args(argv)
     device = require_device(args.device)
-    dirs = select_model_dirs(args.runs_root)
+    dirs = select_model_dirs(args.runs_root, args.corpus)
     if not dirs:
         raise SystemExit("No complete 64-sample runs with finite-difference arrays found.")
     out_fig = args.out / "figures"
-    out_fig.mkdir(parents=True, exist_ok=True)
+    if not args.tables_only:
+        out_fig.mkdir(parents=True, exist_ok=True)
+    args.out.mkdir(parents=True, exist_ok=True)
     models = []
     for mid, p in dirs.items():
         print(f"  {mid:40s} <- {p.parent.parent.name}", flush=True)
@@ -2116,6 +2384,10 @@ def main(argv: list[str] | None = None) -> int:
     print("within-family shared shapes ...", flush=True)
     FA = family_analysis(models)
     AS = amplitude_scaling(FA)
+    if args.tables_only:
+        write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps, FA, AS, UA, readme=False)
+        print(f"Wrote the tables in {args.out}")
+        return 0
     for old in out_fig.glob("*"):
         old.unlink()  # figures are fully regenerated
     plot_overview(models, fits, out_fig)
@@ -2140,6 +2412,7 @@ def main(argv: list[str] | None = None) -> int:
                              short={"direction": "‖Δx̂‖ (original)", "angle_cum": "total angle Σθ",
                                     "relstep": "‖Δx‖/‖x‖ (original)", "relstep_cum": "Σ‖Δx‖/‖x‖",
                                     "path_over_norm": "Σ‖Δx‖/‖x_t‖"})
+    plot_readable_figures(models, out_fig)
     plot_parameter_scaling(models, ps, out_fig)
     for c in FAMILY_CURVES:
         plot_family_fits(FA, out_fig, c)

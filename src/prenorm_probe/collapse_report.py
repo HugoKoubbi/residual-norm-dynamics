@@ -41,11 +41,14 @@ class ModelCollapse:
     block_types: list | None = None              # hybrid only: linear_attention | full_attention per layer
 
 
-def load_collapse(runs_root: Path) -> list[ModelCollapse]:
+def load_collapse(runs_root: Path, corpus: str = "wikitext") -> list[ModelCollapse]:
+    from .corpora import corpus_sha
+
+    sha = corpus_sha(corpus)
     best: dict[str, Path] = {}
     for m in sorted(glob.glob(str(runs_root / "*_collapse_*" / "models" / "*" / "manifest.json"))):
         man = read_json(m)
-        if man.get("status") == "complete" and man.get("n_sequences", 0) >= 64:
+        if man.get("status") == "complete" and man.get("n_sequences", 0) >= 64 and man.get("corpus_sha256") == sha:
             best[man["model_id"]] = Path(m).parent
     out = []
     for mid, p in best.items():

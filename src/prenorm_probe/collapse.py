@@ -342,23 +342,28 @@ def main(argv: list[str] | None = None) -> int:
     enforce_fallback_policy()
     parser = argparse.ArgumentParser(description="Collapse geometry of the residual stream at every site.")
     parser.add_argument("--config", required=True)
+    parser.add_argument("--corpus", help="Corpus name (see prenorm_probe.corpora.CORPORA) or JSONL path replacing the "
+                                         "configuration's corpus.")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--model-id", help=argparse.SUPPRESS)
     parser.add_argument("--model-dir", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    cfg = load_config(args.config)
+    from .corpora import apply_corpus
+
+    cfg, tag = apply_corpus(load_config(args.config), args.corpus)
     if args.worker:
         return collapse_worker(cfg, args.model_id, Path(args.model_dir))
     require_device(cfg["device"])
-    run_dir = new_run_dir(resolve_path(cfg["output_root"]), f"collapse_{cfg['name']}")
+    run_dir = new_run_dir(resolve_path(cfg["output_root"]), f"collapse_{cfg['name']}" + (f"_{tag}" if tag else ""))
     write_json(run_dir / "run_manifest.json", {"kind": "collapse", "config": cfg["config_path"], "started_at": now_iso(),
-                                               "models": cfg["models"]})
+                                               "models": cfg["models"], "corpus": cfg["corpus"]["path"]})
     print(f"Run directory: {run_dir}", flush=True)
     env = dict(os.environ, PYTORCH_ENABLE_MPS_FALLBACK="0", HF_HUB_OFFLINE="1")
     ok = True
     for mid in cfg["models"]:
         proc = subprocess.run([sys.executable, "-m", "prenorm_probe.collapse", "--worker", "--config", cfg["config_path"],
-                               "--model-id", mid, "--model-dir", str(run_dir / "models" / safe_model_dirname(mid))],
+                               "--model-id", mid, "--model-dir", str(run_dir / "models" / safe_model_dirname(mid))]
+                              + (["--corpus", args.corpus] if tag else []),
                               env=env)
         ok = ok and proc.returncode == 0
     print(f"Run {'complete' if ok else 'incomplete'}: {run_dir}")

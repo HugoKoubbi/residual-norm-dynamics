@@ -1,0 +1,17 @@
+{
+  "name": "wikitext_fr",
+  "length_matching": "text i cut to len(WikiText text i) characters (data/wikitext2_test_64.jsonl)",
+  "seed": 0,
+  "repo": "asi/wikitext_fr",
+  "revision": "813f30b157f1b66b44b224fa33c116cb493d27cc",
+  "file": "wikitext_35/wiki.zip",
+  "member": "wiki.test.tokens",
+  "attribution": "WikiText-fr (Antoine Simoulin), French Wikipedia 'articles de qualité' and 'bons articles'; CC BY-SA 4.0.",
+  "rule": "paragraphs of the test split (empty and '= Title =' heading lines removed); a text starts at a random paragraph of at least 256 characters and continues with the next paragraphs",
+  "eligible_documents": 4910,
+  "corpus_path": "data/wikitext_fr_test_64.jsonl",
+  "sha256": "d9641d827c16454e910d8a89e3572152a0595855fc6ec6dd0aea4b7750ddc4df",
+  "n_texts": 64,
+  "chars_total": 49284,
+  "chars_vs_reference": 0.9950333131435494
+}
