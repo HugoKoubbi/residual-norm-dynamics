@@ -22,6 +22,7 @@ All numbers below are measured on this checkpoint's actual layers. A finite chec
 - Isolated maximum: RMS 2.91 at `pre_final`, sample `wikitext2-test-02705`, position 285.
 - Position contrast at the final site: median RMS 1.36 at position 0 vs 1.49 elsewhere. The largest position-0 contrast is at `pre_mixer.07`: median 0.571 at position 0 vs 0.153 elsewhere (×3.74; 64 position-0 tokens).
 - Mean squared velocity per coordinate, ⟨‖x_(ℓ+1) − x_ℓ‖²⟩/d: 0.00269 for block 0, 1.25 for block 31; largest at block 31 (1.25). Relative to the incoming state, ⟨‖Δx‖²/‖x‖²⟩ goes 15.7 → 0.947 (largest at block 0, 15.7). The MLP update is larger than the mixer update in 30 of 32 blocks (`velocity_summary.csv`). Without the position-0 tokens the mean squared velocity goes 0.00268 → 1.25, largest at block 31 (1.25); where the two differ, a few first-token updates dominate the all-token mean.
+- Norm evolution per block, g_ℓ = log(‖x_(ℓ+1)‖/‖x_ℓ‖): median 1.34 at block 0 (×3.8), 0.248 at block 31; largest at block 0 (1.34), smallest at block 11 (0.0115). The median token's norm decreases in 0 of 32 blocks; at most 43% of tokens shrink in one block (block 2). Split of ‖Δx‖² into length change (‖x_(ℓ+1)‖ − ‖x_ℓ‖)² and rotation: for the median token the radial fraction is 55% at block 0, 9% at the last block, and a median 7% over blocks. As a ratio of sums over tokens other than position 0 (dominated by the largest moves) it peaks at 55% at block 0. Identity residual ≤ 7.6e-07. (`norm_evolution_*.csv`)
 - Direction change per block, ‖x̂_(ℓ+1) − x̂_ℓ‖ with x̂ = x/‖x‖ (= 2 sin(θ/2)): median 1.31 (θ ≈ 82.0°) at block 0 and 0.776 (θ ≈ 45.7°) at block 31; smallest at block 25 (0.307, θ ≈ 17.7°); after block 0, largest at block 31 (0.776) (`direction_summary.csv`).
 
 ## Figures
@@ -32,6 +33,7 @@ All numbers below are measured on this checkpoint's actual layers. A finite chec
 - [position_heatmap](figures/position_heatmap.png) ([pdf](figures/position_heatmap.pdf)) — mean RMS by depth and token position, with the number of contributing samples
 - [trajectories](figures/trajectories.png) ([pdf](figures/trajectories.pdf)) — individual token RMS trajectories for a fixed seeded subset plus first/last positions
 - [velocity](figures/velocity.png) ([pdf](figures/velocity.pdf)) — mean squared finite-difference velocity ||x_{l+1} - x_l||^2 / d per block, with the mixer and MLP update components, and the same relative to ||x_l||^2
+- [norm_evolution](figures/norm_evolution.png) ([pdf](figures/norm_evolution.pdf)) — each token's norm ||x_l|| across block inputs (per-layer distribution, position 0 apart), its per-block log growth, and the radial vs angular split of the squared velocity
 - [direction](figures/direction.png) ([pdf](figures/direction.pdf)) — change of each token's unit direction ||x_{l+1}/||x_{l+1}|| - x_l/||x_l|| || per block: quantiles, update components, and the per-layer distribution
 
 ## Caveats

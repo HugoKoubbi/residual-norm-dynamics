@@ -1,0 +1,71 @@
+{
+  "proxy": "HuggingFaceTB/SmolLM2-1.7B",
+  "targets": [
+    "mistralai/Mistral-7B-v0.3"
+  ],
+  "dtype": "bfloat16",
+  "reference_dtype": "float32",
+  "device": "mps",
+  "config": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/configs/mac_bf16_large.yaml",
+  "num_samples": 64,
+  "max_length": 512,
+  "corpus": "data/wikitext2_test_64.jsonl",
+  "packages": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "huggingface_hub": "1.33.0",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.23.2",
+    "datasets": "5.0.1",
+    "numpy": "2.5.3",
+    "matplotlib": "3.11.2",
+    "PyYAML": "6.0.3",
+    "pytest": "9.1.1",
+    "prenorm-probe": "0.1.0"
+  },
+  "started_at": "2026-10-22T02:11:03+0200",
+  "thresholds": {
+    "site_median_rms_max_rel_diff": 0.02,
+    "direction_median_max_rel_diff": 0.05,
+    "velocity_excl_pos0_max_rel_diff": 0.1,
+    "log_growth_median_max_abs_diff": 0.02,
+    "final_amp_median_rel_diff": 0.05
+  },
+  "status": "passed",
+  "log": [
+    "compat report exists for HuggingFaceTB/SmolLM2-1.7B (float32)",
+    "compat audit HuggingFaceTB/SmolLM2-1.7B (bfloat16): supported",
+    "float32 run complete (43.2701 s forward)",
+    "bfloat16 run complete (23.0019 s forward)"
+  ],
+  "metrics": {
+    "site_median_rms_max_rel_diff": {
+      "value": 0.001851153107345764,
+      "at": "pre_final"
+    },
+    "direction_median_max_rel_diff": {
+      "value": 0.002533449369842707,
+      "at": "block 21"
+    },
+    "velocity_excl_pos0_max_rel_diff": {
+      "value": 0.004234260216658431,
+      "at": "block 7"
+    },
+    "log_growth_median_max_abs_diff": {
+      "value": 0.0008548999999999918,
+      "at": "block 0"
+    },
+    "final_amp_median_rel_diff": {
+      "value": 0.002085421127061692,
+      "f32": 799.6185913085938,
+      "low": 801.2861328125
+    },
+    "per_token_l2_rel_diff": {
+      "median": 0.0012718233047053218,
+      "p99": 0.007104697171598673,
+      "max": 0.5779079794883728
+    }
+  },
+  "failed": [],
+  "finished_at": "2026-10-22T04:57:50+0200"
+}

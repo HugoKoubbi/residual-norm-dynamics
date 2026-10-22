@@ -225,3 +225,38 @@ def test_hooks_removed_after_exception(mps):
             assert len(a._forward_pre_hooks) == 1
             raise RuntimeError("boom")
     assert not a._forward_pre_hooks
+
+
+# ---- norm evolution: log growth and the exact radial / angular split -----------------
+def test_norm_evolution_identity_and_growth(mps):
+    from prenorm_probe.analyze import norm_evolution_summary
+
+    g = torch.Generator().manual_seed(1)
+    L, N, d = 4, 50, 16
+    xs = [torch.randn(N, d, generator=g) * (1.0 + 0.7 * ell) for ell in range(L + 1)]  # block inputs x_0..x_L
+    mids = [0.5 * (xs[ell] + xs[ell + 1]) for ell in range(L)]                      # stand-ins for u_l
+    seq = [v for ell in range(L) for v in (xs[ell], mids[ell])] + [xs[L]]
+    site_rows = [{"site_id": f"s{i}", "site_type": ("pre_attn" if i % 2 == 0 else "pre_mlp") if i < 2 * L
+                  else "pre_final", "layer": i // 2} for i in range(2 * L + 1)]
+    l2 = torch.stack([v.norm(dim=-1) for v in seq])
+    unit = [v / v.norm(dim=-1, keepdim=True) for v in xs]
+    arrs = {
+        "l2": l2.numpy(),
+        "dx2_block": torch.stack([(xs[i + 1] - xs[i]).square().sum(-1) for i in range(L)]).numpy(),
+        "du2_block": torch.stack([(unit[i + 1] - unit[i]).square().sum(-1) for i in range(L)]).numpy(),
+    }
+    pos = torch.arange(N, device=mps) % 10  # several position-0 tokens
+    inp, steps, hist = norm_evolution_summary(arrs, site_rows, d, pos, 1e-12, mps)
+    all_steps = [r for r in steps if r["group"] == "all_nonpad"]
+    assert len(all_steps) == L and len([r for r in inp if r["group"] == "all_nonpad"]) == L + 1
+    for ell, r in enumerate(all_steps):
+        n0, n1 = xs[ell].norm(dim=-1), xs[ell + 1].norm(dim=-1)
+        assert r["log_growth_median"] == pytest.approx(float(np.quantile(np.log((n1 / n0).numpy()), 0.5)), rel=1e-4)
+        rad = (n1 - n0) ** 2
+        dx2 = (xs[ell + 1] - xs[ell]).square().sum(-1)
+        assert r["radial_share"] == pytest.approx(float(rad.sum() / dx2.sum()), rel=1e-4)
+        assert r["radial_share"] + r["angular_share"] == pytest.approx(1.0, abs=1e-4)
+        assert r["identity_max_rel_residual"] < 1e-5
+        assert r["radial_fraction_median"] == pytest.approx(float(np.quantile((rad / dx2).numpy(), 0.5)), rel=1e-4)
+    assert hist["fraction"].shape == (L + 1, len(hist["edges"]) - 1)
+    assert np.allclose(hist["fraction"].sum(1), 1.0, atol=1e-5)

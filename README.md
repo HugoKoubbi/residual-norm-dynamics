@@ -120,6 +120,8 @@ still change together.
 | `ref_qwen3_5` | Qwen3.5-0.8B/2B/4B-Base (hybrid) | 3–17 GB | Mac, after `prenorm-check-model` |
 | `colab_7b` | Qwen2.5-7B, Qwen3-8B-Base, Mistral-7B-v0.3, Qwen3.5-9B-Base | 29–36 GB | Colab, 80 GB GPU |
 | `colab_14b` | Qwen2.5-14B, Qwen3-14B-Base | ~59 GB | Colab, 80 GB GPU |
+| `mac_bf16_large` | Qwen2.5-7B, Mistral-7B-v0.3, Qwen3.5-9B-Base | **bfloat16**, 14.5–19 GB | Mac, after `prenorm-validate-dtype` |
+| `colab_bf16_xl` | Qwen2.5-32B, Mistral-Small-24B-Base-2501 | **bfloat16**, 47–66 GB | Colab, 80 GB GPU, after `prenorm-validate-dtype` |
 
 Models I left out:
 
@@ -137,6 +139,59 @@ prenorm-compare --run-dirs runs/<ref_qwen3> runs/<colab_run> \
     --models Qwen/Qwen3-0.6B-Base Qwen/Qwen3-1.7B-Base Qwen/Qwen3-4B-Base Qwen/Qwen3-8B-Base Qwen/Qwen3-14B-Base \
     --out runs/compare_qwen3
 ```
+
+### Larger models in bfloat16 (validated against float32)
+
+Above about 4B parameters, float32 weights no longer fit the Mac's MPS working set (about
+22.9 GB). Above about 18B, they no longer fit an 80 GB GPU. Those models run with
+`model_dtype: bfloat16`; norms, velocities and directions are still computed in float32.
+
+The brief only allows lower precision after a recorded comparison against float32. Because
+the large model itself cannot run in float32 on that hardware, the comparison is made on a
+**proxy** of the same family, listed per model in the config:
+
+Proxies and validation results (validated on the Mac with MPS, 2026-10-22):
+
+| Large model | Proxy | Max relative difference, float32 → bf16 | Result |
+| --- | --- | --- | --- |
+| Qwen2.5-7B | Qwen2.5-3B | RMS 0.8%, direction 0.3%, velocity 1.9% | passed |
+| Mistral-7B | SmolLM2-1.7B (Llama-style architecture; no smaller Mistral base model exists) | RMS 0.2%, direction 0.3%, velocity 0.4% | passed |
+| Qwen3.5-9B | Qwen3.5-4B | RMS 0.07%, direction 0.2%, velocity 0.3% | passed |
+| Qwen3-8B | Qwen3-4B | RMS 0.1%, direction 0.1%, **velocity 11.7% at block 16** | **failed** (threshold 10%) |
+| Qwen2.5-32B (Colab) | Qwen2.5-14B | to be validated on CUDA in the notebook | — |
+| Mistral-Small-24B (Colab) | Mistral-7B | to be validated on CUDA in the notebook | — |
+
+**Why Qwen3-4B fails.** Block 16 is where a few tokens jump from a norm of about 40 to about
+6000. Those tokens dominate the mean squared velocity there, and bf16 changes the size of
+their jump by 12%. The median token's velocity is unchanged (0.0918 vs 0.0919).
+
+The threshold was fixed in advance and is not relaxed after the fact. Qwen3-8B is therefore
+not in the Mac bf16 profile; it runs in float32 on Colab (`colab_7b`).
+
+```bash
+bash scripts/run_mps.sh prenorm-validate-dtype --config configs/mac_bf16_large.yaml
+```
+
+This command audits each proxy at both dtypes, runs it on the same 64 texts in float32 and
+in bf16, and compares what the figures show against thresholds fixed in advance (see
+`docs/measurement_protocol.md`, §8). The report goes to `dtype_reports/<proxy>_<dtype>_<device>_<time>/`.
+
+`prenorm-run` refuses any bf16 model without a passing report for its proxy, with the same
+dtype, device and torch/transformers versions.
+
+**On the Mac, end to end** (about 72 GB to download, so use a fast network):
+
+```bash
+bash scripts/run_large_mac.sh            # SmolLM3-3B (float32) + the four 7-9B models (bf16), then plots
+PUSH=1 bash scripts/run_large_mac.sh     # ... and commit + push the new runs
+HF_HUB_DISABLE_XET=1 bash scripts/run_large_mac.sh   # if Hub transfers stall
+```
+
+The script ends with size-family comparisons (`prenorm-compare`), for example Qwen3
+0.6B/1.7B/4B in float32 plus 8B in bf16. The legend marks the bf16 models.
+
+To publish any runs: `bash scripts/publish_runs.sh runs/<RUN> ...`. It versions reports, CSVs
+and figures (never the raw `token_norms.npz`), then commits and pushes.
 
 ### Google Colab (models too large for the Mac)
 
@@ -176,12 +231,13 @@ Each model has its own `models/<org>__<name>/` directory:
 | `samples.jsonl` | sample ids, source rows, token counts, truncation, first/last token identities |
 | `token_norms.npz` | `l2[site, token]`, `activation_nonfinite_count[site, token]`, `dx2_step[site−1, token]`, `dx2_block[block, token]` (squared finite-difference velocities), `du2_step`, `du2_block` (same for unit directions), `sample_index`, `position`, `input_ids`, `is_special` (no pickles) |
 | `direction_summary.csv`, `direction_hist.npz` | per-layer change of each token's unit direction ‖x̂_(ℓ+1) − x̂_ℓ‖, x̂ = x/‖x‖: quantiles, angle, update components, per-layer distribution |
+| `norm_evolution_inputs.csv`, `norm_evolution_steps.csv`, `norm_hist.npz` | token norm ‖x_ℓ‖ at each block input (distribution, position 0 apart), per-block log growth, radial vs angular split of the squared velocity |
 | `velocity_summary.csv` | mean squared token velocity along depth per block step and per update, absolute (/d) and relative, with and without position 0 |
 | `summary.csv` | per site and group (`all_nonpad`, `non_special`): counts, L2/RMS statistics, mean squared RMS, amplification median/p95 |
 | `position_summary.csv` | per site and position: mean/median RMS and L2, samples present |
 | `trajectories.npz`, `analysis.json` | seeded trajectory subset; descriptive findings |
 | `report.md` | measured findings, checks, caveats, figure links |
-| `figures/` | `rms_vs_depth`, `l2_vs_depth`, `amplification`, `position_heatmap`, `trajectories`, `velocity`, `direction` (PNG + PDF); run level adds `cross_model_velocity[_excl_pos0]`, `cross_model_direction` |
+| `figures/` | `rms_vs_depth`, `l2_vs_depth`, `amplification`, `position_heatmap`, `trajectories`, `norm_evolution`, `velocity`, `direction` (PNG + PDF); run level adds `cross_model_norm_growth`, `cross_model_velocity[_excl_pos0]`, `cross_model_direction` |
 
 A partially completed model has status `running`, `failed` or `incomplete`. Analysis and
 plotting skip it by default.
@@ -213,6 +269,13 @@ Validated on this Mac (2026-10-02; float32 on MPS, 64 WikiText-2 samples, `preno
 | Qwen3.5 (hybrid) | 0.8B, 2B, 4B-Base (4B: ~17.6 GB on MPS) | `runs/20261002-184835_ref_qwen3_5_451a9c` |
 
 Status of the remaining models:
+
+Also added on the Mac (2026-10-22):
+
+- every run listed above was re-analysed with the norm-evolution figures;
+- float32-vs-bf16 validation reports for 4 proxies are in `dtype_reports/`.
+
+The 7–9B downloads (about 72 GB) are waiting for a fast network: `bash scripts/run_large_mac.sh`.
 
 - **SmolLM3-3B-Base:** not run. Its download stalled: the Hub's Xet transfer stayed at
   0 bytes, and plain HTTP reached only about 0.5 MB/s. To retry later, run

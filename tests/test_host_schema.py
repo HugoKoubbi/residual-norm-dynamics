@@ -85,3 +85,36 @@ def test_cuda_profile_fails_visibly_without_cuda(monkeypatch):
         device_mod.require_device("cuda")
     with pytest.raises(ValueError):
         device_mod.require_device("cpu")
+
+
+def test_low_precision_requires_validation_proxies():
+    with pytest.raises(ValueError, match="dtype_validation"):
+        validate_config(_cfg(model_dtype="bfloat16"))
+    with pytest.raises(ValueError, match="missing"):
+        validate_config(_cfg(model_dtype="bfloat16", dtype_validation={"proxies": {"other/model": "x/y"}}))
+    validate_config(_cfg(model_dtype="bfloat16",
+                         dtype_validation={"proxies": {"openai-community/gpt2": "openai-community/gpt2"}}))
+
+
+def test_dtype_report_matching(tmp_path):
+    import json as _json
+
+    from prenorm_probe.dtype_validation import find_passing_dtype_report
+
+    cfg = _cfg(model_dtype="bfloat16", dtype_report_dir=str(tmp_path), device="mps")
+    pk = {"torch": "2.14.0", "transformers": "5.17.0"}
+
+    def write(name, **kw):
+        d = tmp_path / name
+        d.mkdir()
+        rep = {"status": "passed", "proxy": "a/b", "dtype": "bfloat16", "device": "mps", "packages": pk}
+        rep.update(kw)
+        (d / "report.json").write_text(_json.dumps(rep))
+
+    assert find_passing_dtype_report(cfg, "a/b", pk) is None
+    write("a__b_bfloat16_mps_20260101-000000", status="failed")
+    write("a__b_bfloat16_mps_20260101-000001", packages={"torch": "2.13.0", "transformers": "5.17.0"})
+    assert find_passing_dtype_report(cfg, "a/b", pk) is None
+    write("a__b_bfloat16_mps_20260101-000002")
+    assert find_passing_dtype_report(cfg, "a/b", pk).parent.name.endswith("000002")
+    assert find_passing_dtype_report(dict(cfg, device="cuda"), "a/b", pk) is None

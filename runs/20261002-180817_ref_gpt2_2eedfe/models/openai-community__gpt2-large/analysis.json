@@ -65,6 +65,27 @@
       "excl_pos0_peak_layer": 34,
       "excl_pos0_peak": 5.303911209106445
     },
+    "norm_evolution": {
+      "num_blocks": 36,
+      "growth_median_first": 2.3574869632720947,
+      "growth_median_last": 0.028110606595873833,
+      "growth_median_max_layer": 0,
+      "growth_median_max": 2.3574869632720947,
+      "growth_median_min_layer": 35,
+      "growth_median_min": 0.028110606595873833,
+      "blocks_with_negative_median_growth": 0,
+      "fraction_decreasing_max": 0.09779120256749103,
+      "fraction_decreasing_max_layer": 35,
+      "radial_share_excl_pos0_first": 0.8555052876472473,
+      "radial_share_excl_pos0_last": 0.03807283565402031,
+      "radial_share_excl_pos0_median_over_layers": 0.09523151069879532,
+      "radial_fraction_median_first": 0.8446612358093262,
+      "radial_fraction_median_last": 0.021231213584542274,
+      "radial_fraction_median_over_layers": 0.0871911533176899,
+      "radial_share_excl_pos0_max": 0.8555052876472473,
+      "radial_share_excl_pos0_max_layer": 0,
+      "identity_max_rel_residual": 4.142996112932451e-05
+    },
     "direction": {
       "first_median": 1.260666012763977,
       "first_angle": 78.1493911743164,

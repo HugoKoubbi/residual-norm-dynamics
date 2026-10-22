@@ -1,0 +1,71 @@
+{
+  "proxy": "Qwen/Qwen3.5-4B-Base",
+  "targets": [
+    "Qwen/Qwen3.5-9B-Base"
+  ],
+  "dtype": "bfloat16",
+  "reference_dtype": "float32",
+  "device": "mps",
+  "config": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/configs/mac_bf16_large.yaml",
+  "num_samples": 64,
+  "max_length": 512,
+  "corpus": "data/wikitext2_test_64.jsonl",
+  "packages": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "huggingface_hub": "1.33.0",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.23.2",
+    "datasets": "5.0.1",
+    "numpy": "2.5.3",
+    "matplotlib": "3.11.2",
+    "PyYAML": "6.0.3",
+    "pytest": "9.1.1",
+    "prenorm-probe": "0.1.0"
+  },
+  "started_at": "2026-10-22T04:57:50+0200",
+  "thresholds": {
+    "site_median_rms_max_rel_diff": 0.02,
+    "direction_median_max_rel_diff": 0.05,
+    "velocity_excl_pos0_max_rel_diff": 0.1,
+    "log_growth_median_max_abs_diff": 0.02,
+    "final_amp_median_rel_diff": 0.05
+  },
+  "status": "passed",
+  "log": [
+    "compat report exists for Qwen/Qwen3.5-4B-Base (float32)",
+    "compat audit Qwen/Qwen3.5-4B-Base (bfloat16): supported",
+    "float32 run complete (124.6548 s forward)",
+    "bfloat16 run complete (57.3875 s forward)"
+  ],
+  "metrics": {
+    "site_median_rms_max_rel_diff": {
+      "value": 0.0007287761395793857,
+      "at": "pre_mlp.00"
+    },
+    "direction_median_max_rel_diff": {
+      "value": 0.0019199847883706726,
+      "at": "block 1"
+    },
+    "velocity_excl_pos0_max_rel_diff": {
+      "value": 0.0026103506491352083,
+      "at": "block 26"
+    },
+    "log_growth_median_max_abs_diff": {
+      "value": 0.00043440000000005696,
+      "at": "block 0"
+    },
+    "final_amp_median_rel_diff": {
+      "value": 9.638995059673708e-05,
+      "f32": 111.76170349121094,
+      "low": 111.75093078613281
+    },
+    "per_token_l2_rel_diff": {
+      "median": 0.00092071428662166,
+      "p99": 0.004966315813362598,
+      "max": 0.2704145014286041
+    }
+  },
+  "failed": [],
+  "finished_at": "2026-10-22T10:09:47+0200"
+}

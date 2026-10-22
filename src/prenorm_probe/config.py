@@ -50,6 +50,10 @@ DEFAULTS = {
     "compat_report_dir": "compat_reports",
     "smaller_fallback_config": None,
     "trajectory_tokens": 24,
+    # Required when model_dtype is not float32: {"proxies": {target_model: float32_proxy_model},
+    # "thresholds": {...optional overrides...}}. See prenorm_probe.dtype_validation.
+    "dtype_validation": None,
+    "dtype_report_dir": "dtype_reports",
 }
 
 
@@ -93,13 +97,22 @@ def validate_config(cfg: dict) -> None:
         raise ValueError(f"device={cfg['device']!r}: supported devices are 'mps' (Mac) and 'cuda' (Colab profiles).")
     if cfg["model_dtype"] == "float64" or cfg["measurement_dtype"] != "float32":
         raise ValueError("measurement_dtype must be float32 and float64 is never used on MPS.")
+    if cfg["model_dtype"] not in ("float32", "bfloat16", "float16"):
+        raise ValueError(f"Unsupported model_dtype {cfg['model_dtype']!r}.")
     if cfg["model_dtype"] != "float32":
-        # Lower precision needs an explicit, recorded comparison against float32 on this Mac
-        # first; that validation is not part of this version, so it is refused, not switched.
-        raise ValueError(
-            f"model_dtype={cfg['model_dtype']!r} has not been validated against float32 on this Mac. "
-            "Only float32 is enabled in this version."
-        )
+        # Lower precision is never switched to silently: the config must name, for every model, a
+        # float32-runnable proxy on which `prenorm-validate-dtype` records the float32-vs-low-precision
+        # comparison; the runner then refuses the model without a passing report.
+        dv = cfg.get("dtype_validation") or {}
+        proxies = dv.get("proxies") or {}
+        missing = [m for m in cfg["models"] if m not in proxies]
+        if missing:
+            raise ValueError(
+                f"model_dtype={cfg['model_dtype']!r} requires dtype_validation.proxies for every model; "
+                f"missing: {missing}. See docs/measurement_protocol.md (dtype validation).")
+        unknown = set(dv) - {"proxies", "thresholds"}
+        if unknown:
+            raise ValueError(f"Unknown dtype_validation keys: {sorted(unknown)}")
     if cfg["use_cache"]:
         raise ValueError("use_cache must be false for the measurement protocol.")
     if cfg["attention"] != "eager":

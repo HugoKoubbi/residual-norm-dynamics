@@ -38,6 +38,7 @@ def find_passing_compat_report(cfg: dict, model_id: str, sha: str, packages: dic
     for path in sorted(report_dir.glob(f"{safe_model_dirname(model_id)}_*.json"), reverse=True):
         rep = read_json(path)
         if rep.get("model_id") == model_id and rep.get("resolved_sha") == sha and rep.get("status") == "supported" \
+                and rep.get("dtype", "float32") == cfg["model_dtype"] and rep.get("device", "mps") == cfg["device"] \
                 and all(rep.get("packages", {}).get(k) == packages.get(k) for k in keys):
             return path
     return None
@@ -52,7 +53,7 @@ def _is_oom(exc: BaseException) -> bool:
     return "out of memory" in text or "mps backend out of memory" in text
 
 
-def run_model_worker(cfg: dict, model_id: str, model_dir: Path) -> int:
+def run_model_worker(cfg: dict, model_id: str, model_dir: Path, validation_run: bool = False) -> int:
     import torch
 
     from .adapters import excluded_internal_norms, resolve_sites
@@ -102,6 +103,21 @@ def run_model_worker(cfg: dict, model_id: str, model_dir: Path) -> int:
                     f"No passing compatibility report for {model_id}@{entry['resolved_sha']} with these "
                     "torch/transformers versions. Run prenorm-check-model --config <this config> first.")
             manifest["compatibility_report"] = str(rep)
+
+        if cfg["model_dtype"] != "float32":
+            if validation_run:
+                manifest["dtype_validation"] = "this run is one arm of a float32-vs-low-precision validation"
+            else:
+                from .dtype_validation import find_passing_dtype_report
+
+                proxy = cfg["dtype_validation"]["proxies"][model_id]
+                rep = find_passing_dtype_report(cfg, proxy, env["packages"])
+                if rep is None:
+                    raise RuntimeError(
+                        f"model_dtype={cfg['model_dtype']} for {model_id} needs a passing dtype-validation report for "
+                        f"its float32 proxy {proxy} on device={cfg['device']} with these torch/transformers versions. "
+                        "Run prenorm-validate-dtype --config <this config> first.")
+                manifest["dtype_validation"] = {"proxy": proxy, "report": str(rep)}
 
         loaded = load_model(model_id, entry, cfg["model_dtype"], cfg["attention"], device=cfg["device"])
         mem_after_load = device_memory(device.type)
@@ -348,12 +364,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--model-id", help=argparse.SUPPRESS)
     parser.add_argument("--model-dir", help=argparse.SUPPRESS)
+    parser.add_argument("--dtype-override", help=argparse.SUPPRESS)
+    parser.add_argument("--num-samples-override", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--validation-run", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.worker:
         from .device import enforce_fallback_policy
 
         enforce_fallback_policy()
-        return run_model_worker(load_config(args.config), args.model_id, Path(args.model_dir))
+        cfg = load_config(args.config)
+        if args.dtype_override:
+            cfg = dict(cfg, model_dtype=args.dtype_override)
+        if args.num_samples_override:
+            cfg = dict(cfg, num_samples=args.num_samples_override)
+        return run_model_worker(cfg, args.model_id, Path(args.model_dir), validation_run=args.validation_run)
     return orchestrate(args.config)
 
 

@@ -1,0 +1,71 @@
+{
+  "proxy": "Qwen/Qwen2.5-3B",
+  "targets": [
+    "Qwen/Qwen2.5-7B"
+  ],
+  "dtype": "bfloat16",
+  "reference_dtype": "float32",
+  "device": "mps",
+  "config": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/configs/mac_bf16_large.yaml",
+  "num_samples": 64,
+  "max_length": 512,
+  "corpus": "data/wikitext2_test_64.jsonl",
+  "packages": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "huggingface_hub": "1.33.0",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.23.2",
+    "datasets": "5.0.1",
+    "numpy": "2.5.3",
+    "matplotlib": "3.11.2",
+    "PyYAML": "6.0.3",
+    "pytest": "9.1.1",
+    "prenorm-probe": "0.1.0"
+  },
+  "started_at": "2026-10-21T23:48:36+0200",
+  "thresholds": {
+    "site_median_rms_max_rel_diff": 0.02,
+    "direction_median_max_rel_diff": 0.05,
+    "velocity_excl_pos0_max_rel_diff": 0.1,
+    "log_growth_median_max_abs_diff": 0.02,
+    "final_amp_median_rel_diff": 0.05
+  },
+  "status": "passed",
+  "log": [
+    "compat report exists for Qwen/Qwen2.5-3B (float32)",
+    "compat audit Qwen/Qwen2.5-3B (bfloat16): supported",
+    "float32 run complete (52.8661 s forward)",
+    "bfloat16 run complete (40.0822 s forward)"
+  ],
+  "metrics": {
+    "site_median_rms_max_rel_diff": {
+      "value": 0.008451439381722044,
+      "at": "pre_attn.01"
+    },
+    "direction_median_max_rel_diff": {
+      "value": 0.0032070584316798035,
+      "at": "block 2"
+    },
+    "velocity_excl_pos0_max_rel_diff": {
+      "value": 0.019155645205128264,
+      "at": "block 30"
+    },
+    "log_growth_median_max_abs_diff": {
+      "value": 0.006881200000000032,
+      "at": "block 0"
+    },
+    "final_amp_median_rel_diff": {
+      "value": 0.0006557816833337374,
+      "f32": 463.22119140625,
+      "low": 462.91741943359375
+    },
+    "per_token_l2_rel_diff": {
+      "median": 0.0021346011199057102,
+      "p99": 0.021645566448569298,
+      "max": 0.8922707438468933
+    }
+  },
+  "failed": [],
+  "finished_at": "2026-10-21T23:51:18+0200"
+}

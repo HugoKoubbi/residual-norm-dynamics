@@ -1,0 +1,35 @@
+# 7-9B base models on the 32 GB Mac (MPS) in bfloat16: float32 would need 28-36 GB of weights,
+# above the MPS working-set limit (~22.9 GB). bf16 weights: ~14.5-19 GB.
+# bfloat16 is only accepted after `prenorm-validate-dtype --config configs/mac_bf16_large.yaml`
+# has compared float32 and bfloat16 on the proxy of each model (a smaller model of the same
+# family that fits in float32 here) and passed the fixed thresholds. Norms, velocities and
+# directions are still measured in float32 (cast before every reduction).
+#
+# Qwen3-8B-Base is NOT in this profile: its proxy Qwen3-4B-Base failed the bf16 validation on MPS
+# (dtype_reports/Qwen__Qwen3-4B-Base_bfloat16_mps_20261021-235118: mean squared velocity excluding
+# position 0 differs by 11.7% at block 16, threshold 10%; that block is where a few tokens acquire
+# very large norms, and bf16 changes the size of that jump). Qwen3-8B runs in float32 on Colab
+# (configs/colab_7b.yaml) instead.
+name: mac_bf16_large
+profile: mac_bf16_large
+models:
+  - Qwen/Qwen2.5-7B
+  - mistralai/Mistral-7B-v0.3
+  - Qwen/Qwen3.5-9B-Base
+device: mps
+model_dtype: bfloat16
+measurement_dtype: float32
+seed: 0
+batch_size: 1
+max_length: 512
+num_samples: 64
+require_compatibility_report: true
+dtype_validation:
+  proxies:
+    Qwen/Qwen2.5-7B: Qwen/Qwen2.5-3B
+    # No smaller Mistral base model exists: architecture proxy (Llama-style sequential pre-RMSNorm).
+    mistralai/Mistral-7B-v0.3: HuggingFaceTB/SmolLM2-1.7B
+    Qwen/Qwen3.5-9B-Base: Qwen/Qwen3.5-4B-Base
+corpus:
+  path: data/wikitext2_test_64.jsonl
+  source: wikitext

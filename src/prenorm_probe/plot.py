@@ -338,6 +338,81 @@ class ModelFigures:
             note += " Grey columns: full_attention blocks."
         self._finish(fig, "direction", note)
 
+    def norm_evolution(self) -> None:
+        pin, pst = self.dir / "norm_evolution_inputs.csv", self.dir / "norm_evolution_steps.csv"
+        if not (pin.exists() and pst.exists()):
+            return
+        g = lambda rs, k: np.array([_f(r[k]) for r in rs])  # noqa: E731
+        inp = _read_csv(pin)
+        stp = _read_csv(pst)
+        ia = [r for r in inp if r["group"] == "all_nonpad"]
+        i0 = [r for r in inp if r["group"] == "position0"]
+        sa = [r for r in stp if r["group"] == "all_nonpad"]
+        se = [r for r in stp if r["group"] == "excl_position0"]
+        xi = np.array([int(r["layer"]) for r in ia])
+        xs = np.array([int(r["layer"]) for r in sa])
+        with np.load(self.dir / "norm_hist.npz", allow_pickle=False) as z:
+            edges, frac = z["edges"], z["fraction"]
+        has_split = "radial_share" in sa[0]
+        n_rows = 3 if has_split else 2
+        fig, axes = plt.subplots(n_rows, 1, figsize=(7.2, 2.7 * n_rows + 0.8), sharex=True,
+                                 gridspec_kw={"height_ratios": [1.3, 1, 0.8][:n_rows], "hspace": 0.12})
+        ax, axg = axes[0], axes[1]
+
+        # (a) per-layer distribution of ||x_l|| (all tokens), median, p05/p95, position-0 median
+        cmap = SEQ_CMAP.copy()
+        cmap.set_bad("#fcfcfb")
+        mesh = ax.pcolormesh(np.arange(len(xi) + 1) - 0.5, edges, np.ma.masked_where(frac.T <= 0, frac.T),
+                             cmap=cmap, shading="flat")
+        ax.plot(xi, g(ia, "l2_median"), color=INK, lw=1.8, label="median, all tokens")
+        ax.plot(xi, g(ia, "l2_p05"), color=INK, lw=0.9, ls="--", label="p05 / p95")
+        ax.plot(xi, g(ia, "l2_p95"), color=INK, lw=0.9, ls="--")
+        if i0 and int(i0[0]["n_finite"]) > 0:
+            ax.plot(xi, g(i0, "l2_median"), color=SERIES[1], lw=1.8, label="median, position-0 tokens")
+        ax.set_yscale("log")
+        ax.grid(False)
+        ax.set_ylabel("token norm ‖x_ℓ‖")
+        ax.set_title(f"Evolution of token norms along depth — {self.m['model_id']}")
+        ax.legend(fontsize=7, loc="upper left")
+        cb = fig.colorbar(mesh, ax=list(axes), fraction=0.03, pad=0.01)
+        cb.set_label("fraction of tokens in bin (panel a, per layer)")
+
+        # (b) per-block log growth of the norm
+        self._mark_full_attention(axg)
+        c = SERIES[2]
+        axg.fill_between(xs, g(sa, "log_growth_p05"), g(sa, "log_growth_p95"), color=c, alpha=0.12, lw=0,
+                         label="p05–p95 (tokens)")
+        axg.fill_between(xs, g(sa, "log_growth_p25"), g(sa, "log_growth_p75"), color=c, alpha=0.25, lw=0,
+                         label="p25–p75")
+        axg.plot(xs, g(sa, "log_growth_median"), color=c, lw=2.0, label="median")
+        axg.plot(xs, g(se, "log_growth_median"), color=INK_2, lw=1.4, ls=":", label="median, excl. position 0")
+        axg.axhline(0.0, color=INK_2, lw=0.8)
+        axg.set_ylabel("log(‖x_(ℓ+1)‖ / ‖x_ℓ‖)")
+        axg.legend(fontsize=7, ncol=2, loc="upper right")
+
+        if has_split:
+            axr = axes[2]
+            self._mark_full_attention(axr)
+            axr.fill_between(xs, g(se, "radial_fraction_p25"), g(se, "radial_fraction_p75"), color=SERIES[0],
+                             alpha=0.2, lw=0, label="per-token p25–p75")
+            axr.plot(xs, g(se, "radial_fraction_median"), color=SERIES[0], lw=1.8, label="per-token median")
+            axr.plot(xs, g(se, "radial_share"), color=INK_2, lw=1.2, ls="--", label="ratio of sums (largest moves dominate)")
+            axr.set_ylim(0, 1)
+            axr.set_ylabel("radial fraction of ‖Δx‖²\n(excl. position 0)")
+            axr.legend(fontsize=7, loc="upper right")
+        axes[-1].set_xlabel("block index ℓ (a: block inputs x_0 … x_L, x_L = pre_final input; b, c: step x_ℓ → x_(ℓ+1))")
+        note = ("(a) per-layer distribution of the token norm ‖x_ℓ‖ at each block input (each column sums to 1). "
+                "Position-0 tokens are shown separately because their norms are far larger. "
+                "(b) per-block log growth of each token's norm; below 0 the norm shrinks; bands are token "
+                "distributions, not CIs.")
+        if has_split:
+            note += (" (c) exact split ‖x_(ℓ+1) − x_ℓ‖² = (‖x_(ℓ+1)‖ − ‖x_ℓ‖)² + ‖x_(ℓ+1)‖‖x_ℓ‖‖x̂_(ℓ+1) − x̂_ℓ‖²: "
+                     "radial fraction (‖x_(ℓ+1)‖ − ‖x_ℓ‖)²/‖Δx‖² per token (median, IQR) and as a ratio of sums over "
+                     "tokens (dashed), which a few tokens with very large jumps can dominate; the rest is rotation.")
+        if self.hybrid:
+            note += " Grey columns: full_attention blocks."
+        self._finish(fig, "norm_evolution", note)
+
     def all(self) -> None:
         self.norm_vs_depth("rms", "rms_vs_depth", "token RMS ‖h‖/√d", log=False)
         self.norm_vs_depth("l2", "l2_vs_depth", "token L2 norm ‖h‖", log=self.log_l2)
@@ -346,6 +421,7 @@ class ModelFigures:
         self.trajectories()
         self.velocity()
         self.direction()
+        self.norm_evolution()
 
 
 def cross_model(run_dir: Path, mdirs: list[Path]) -> None:
@@ -364,7 +440,7 @@ def cross_model(run_dir: Path, mdirs: list[Path]) -> None:
         x = [int(r["layer"]) / a["num_layers"] for r in rows]
         y = [_f(r["rms_median"]) for r in rows]
         c = SERIES[i % len(SERIES)] if i < len(SERIES) else INK_2
-        ax.plot(x, y, color=c, marker="o", ms=3.5, lw=1.8, label=f"{m['model_id']} ({a['norm_kind']}, L={a['num_layers']})")
+        ax.plot(x, y, color=c, marker="o", ms=3.5, lw=1.8, label=_legend_label(m))
         ends.append([m["model_id"].split("/")[-1], x[-1], y[-1]])
         captions.append(f"{m['model_id']}@{m['model_revision']['resolved_sha'][:8]} ({m['num_tokens']} tokens)")
     ax.set_yscale("log")
@@ -403,7 +479,7 @@ def cross_model_velocity(run_dir: Path, mdirs: list[Path], group: str = "all_non
         rows = [r for r in _read_csv(mdir / "velocity_summary.csv") if r["kind"] == "block" and r["group"] == group]
         x = [(int(r["layer"]) + 0.5) / a["num_layers"] for r in rows]
         c = SERIES[i % len(SERIES)]
-        label = f"{m['model_id']} ({a['norm_kind']}, L={a['num_layers']})"
+        label = _legend_label(m)
         ax.plot(x, [_f(r["mean_sq_velocity_per_coord"]) for r in rows], color=c, marker="o", ms=3, lw=1.8, label=label)
         axr.plot(x, [_f(r["mean_relative_sq_velocity"]) for r in rows], color=c, marker="o", ms=3, lw=1.8)
         captions.append(f"{m['model_id']}@{m['model_revision']['resolved_sha'][:8]}")
@@ -437,7 +513,7 @@ def cross_model_direction(run_dir: Path, mdirs: list[Path]) -> None:
         x = [(int(r["layer"]) + 0.5) / a["num_layers"] for r in rows]
         c = SERIES[i % len(SERIES)]
         ax.plot(x, [_f(r["dir_change_median"]) for r in rows], color=c, marker="o", ms=3, lw=1.8,
-                label=f"{m['model_id']} ({a['norm_kind']}, L={a['num_layers']})")
+                label=_legend_label(m))
         captions.append(f"{m['model_id']}@{m['model_revision']['resolved_sha'][:8]}")
     ax.set_yscale("log")
     ax.set_xlabel("relative depth (ℓ + ½) / L of each block step")
@@ -449,6 +525,57 @@ def cross_model_direction(run_dir: Path, mdirs: list[Path]) -> None:
              "descriptive only. float32 on MPS. " + "; ".join(captions))
     fig.savefig(run_dir / "figures" / "cross_model_direction.png", dpi=180, bbox_inches="tight")
     fig.savefig(run_dir / "figures" / "cross_model_direction.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
+def _legend_label(m: dict) -> str:
+    a = m["architecture"]
+    label = f"{m['model_id']} ({a['norm_kind']}, L={a['num_layers']})"
+    if m.get("model_dtype", "float32") != "float32":
+        label += f" [{m['model_dtype']}]"
+    if m.get("device", "mps") != "mps":
+        label += f" [{m['device']}]"
+    return label
+
+
+def cross_model_norm_growth(run_dir: Path, mdirs: list[Path]) -> None:
+    mdirs = [m for m in mdirs if (m / "norm_evolution_steps.csv").exists()]
+    if not mdirs:
+        return
+    has_split = all("radial_share" in _read_csv(m / "norm_evolution_steps.csv")[0] for m in mdirs)
+    n_rows = 2 if has_split else 1
+    fig, axes = plt.subplots(n_rows, 1, figsize=(7.2, 3.4 * n_rows + 0.6), sharex=True, squeeze=False,
+                             gridspec_kw={"hspace": 0.12})
+    axes = axes[:, 0]
+    captions = []
+    for i, mdir in enumerate(mdirs):
+        m = read_json(mdir / "manifest.json")
+        a = m["architecture"]
+        rows = _read_csv(mdir / "norm_evolution_steps.csv")
+        ra = [r for r in rows if r["group"] == "all_nonpad"]
+        re_ = [r for r in rows if r["group"] == "excl_position0"]
+        x = [(int(r["layer"]) + 0.5) / a["num_layers"] for r in ra]
+        c = SERIES[i % len(SERIES)]
+        axes[0].plot(x, [_f(r["log_growth_median"]) for r in ra], color=c, marker="o", ms=3, lw=1.8,
+                     label=_legend_label(m))
+        if has_split:
+            axes[1].plot(x, [_f(r["radial_fraction_median"]) for r in re_], color=c, marker="o", ms=3, lw=1.8)
+        captions.append(f"{m['model_id']}@{m['model_revision']['resolved_sha'][:8]} ({m['model_dtype']}, {m['device']})")
+    axes[0].axhline(0.0, color=INK_2, lw=0.8)
+    axes[0].set_ylabel("median log(‖x_(ℓ+1)‖/‖x_ℓ‖)")
+    axes[0].set_title("Per-block growth of token norms, across models")
+    axes[0].legend(fontsize=7, loc="upper right")
+    if has_split:
+        axes[1].set_ylim(0, 1)
+        axes[1].set_ylabel("median per-token radial\nfraction of ‖Δx‖² (excl. pos. 0)")
+    axes[-1].set_xlabel("relative depth (ℓ + ½) / L of each block step")
+    _caption(fig, "Median over each model's own tokens of the per-block log growth of the residual norm; bottom: median "
+             "over tokens (position 0 excluded) of the fraction of the squared velocity due to the change of length, "
+             "(‖x_(ℓ+1)‖ − ‖x_ℓ‖)² / ‖x_(ℓ+1) − x_ℓ‖²; the rest is rotation. "
+             "Tokenizers differ (tokens not matched); descriptive only. " + "; ".join(captions))
+    (run_dir / "figures").mkdir(exist_ok=True)
+    fig.savefig(run_dir / "figures" / "cross_model_norm_growth.png", dpi=180, bbox_inches="tight")
+    fig.savefig(run_dir / "figures" / "cross_model_norm_growth.pdf", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -479,6 +606,7 @@ def main_compare(argv: list[str] | None = None) -> int:
     cross_model_velocity(args.out, mdirs)
     cross_model_velocity(args.out, mdirs, group="excl_position0")
     cross_model_direction(args.out, mdirs)
+    cross_model_norm_growth(args.out, mdirs)
     lines = ["# Cross-run comparison", "", "| Model | Run | Device |", "| --- | --- | --- |"]
     for m, d in zip(order, mdirs):
         man = read_json(d / "manifest.json")
@@ -508,6 +636,7 @@ def main(argv: list[str] | None = None) -> int:
     cross_model_velocity(args.run_dir, done)
     cross_model_velocity(args.run_dir, done, group="excl_position0")
     cross_model_direction(args.run_dir, done)
+    cross_model_norm_growth(args.run_dir, done)
     return 0 if done else 1
 
 

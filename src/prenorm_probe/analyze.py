@@ -201,6 +201,8 @@ def analyze_model(model_dir: Path, device: torch.device, trajectory_tokens: int 
     if "du2_step" in arrs:
         direction_rows, hist = direction_summary(arrs, site_rows, sidx, pos, n_samples, device)
         np.savez_compressed(model_dir / "direction_hist.npz", **hist)
+    norm_in_rows, norm_step_rows, norm_hist = norm_evolution_summary(arrs, site_rows, width, pos, ratio_min, device)
+    np.savez_compressed(model_dir / "norm_hist.npz", **norm_hist)
 
     # ----- trajectory subset: seeded, independent of observed values ----------
     rng = np.random.default_rng(seed)
@@ -251,6 +253,31 @@ def analyze_model(model_dir: Path, device: torch.device, trajectory_tokens: int 
         _write_csv(model_dir / "velocity_summary.csv", velocity_rows)
     if direction_rows:
         _write_csv(model_dir / "direction_summary.csv", direction_rows)
+    _write_csv(model_dir / "norm_evolution_inputs.csv", norm_in_rows)
+    _write_csv(model_dir / "norm_evolution_steps.csv", norm_step_rows)
+    steps_all = [r for r in norm_step_rows if r["group"] == "all_nonpad"]
+    steps_ex = [r for r in norm_step_rows if r["group"] == "excl_position0"]
+    gmed = [r["log_growth_median"] for r in steps_all]
+    findings["norm_evolution"] = {
+        "num_blocks": len(steps_all),
+        "growth_median_first": gmed[0], "growth_median_last": gmed[-1],
+        "growth_median_max_layer": int(np.nanargmax(gmed)), "growth_median_max": float(np.nanmax(gmed)),
+        "growth_median_min_layer": int(np.nanargmin(gmed)), "growth_median_min": float(np.nanmin(gmed)),
+        "blocks_with_negative_median_growth": int(sum(v < 0 for v in gmed)),
+        "fraction_decreasing_max": float(np.nanmax([r["fraction_norm_decreasing"] for r in steps_all])),
+        "fraction_decreasing_max_layer": int(np.nanargmax([r["fraction_norm_decreasing"] for r in steps_all])),
+    }
+    if steps_ex and "radial_share" in steps_ex[0]:
+        rs = [r["radial_share"] for r in steps_ex]
+        rf = [r["radial_fraction_median"] for r in steps_ex]
+        findings["norm_evolution"].update({
+            "radial_share_excl_pos0_first": rs[0], "radial_share_excl_pos0_last": rs[-1],
+            "radial_share_excl_pos0_median_over_layers": float(np.nanmedian(rs)),
+            "radial_fraction_median_first": rf[0], "radial_fraction_median_last": rf[-1],
+            "radial_fraction_median_over_layers": float(np.nanmedian(rf)),
+            "radial_share_excl_pos0_max": float(np.nanmax(rs)), "radial_share_excl_pos0_max_layer": int(np.nanargmax(rs)),
+            "identity_max_rel_residual": float(np.nanmax([r["identity_max_rel_residual"] for r in norm_step_rows])),
+        })
     analysis = {
         "model_id": manifest["model_id"], "quantile_convention": QUANTILE_CONVENTION,
         "analysis_device": str(device), "ratio_denominator_min": ratio_min, "findings": findings,
@@ -347,6 +374,134 @@ def direction_summary(arrs, site_rows, sidx, pos, n_samples, device):
             "fraction": frac.cpu().numpy().astype(np.float32),
             "layers": np.arange(blocks.shape[0])}
     return rows, hist
+
+
+NORM_GROUPS = ("all_nonpad", "excl_position0", "position0")
+
+
+def _group_mask(group: str, pos: torch.Tensor) -> torch.Tensor:
+    if group == "all_nonpad":
+        return torch.ones_like(pos, dtype=torch.bool)
+    return pos != 0 if group == "excl_position0" else pos == 0
+
+
+def norm_evolution_summary(arrs, site_rows, width, pos, ratio_min, device):
+    """Evolution of each token's norm along depth (MPS).
+
+    Block inputs x_0 ... x_L (first-site inputs, x_L = pre_final input). Per block step:
+      * log growth g_l = log(||x_{l+1}|| / ||x_l||) (missing when a norm is nonfinite or
+        <= ratio_min, never regularised);
+      * the exact split of the squared velocity into a radial and an angular part,
+            ||x_{l+1} - x_l||^2 = (||x_{l+1}|| - ||x_l||)^2 + ||x_{l+1}|| ||x_l|| ||x̂_{l+1} - x̂_l||^2,
+        reported per token (median / IQR of radial/||Δx||^2, the typical token) and as ratios of sums
+        sum(radial)/sum(||Δx||^2), sum(angular)/sum(||Δx||^2) (dominated by the largest moves, e.g.
+        a few tokens that acquire very large norms), with the largest relative residual of the
+        identity as a numerical check.
+    Groups: all non-padding tokens, excluding position 0, and position 0 only.
+    Returns (input_rows, step_rows, histogram dict).
+    """
+    l2 = torch.from_numpy(arrs["l2"]).to(device)
+    first_type = site_rows[0]["site_type"]
+    bidx = [i for i, s in enumerate(site_rows) if s["site_type"] in (first_type, "pre_final")]
+    n = l2[bidx]  # [L+1, N]
+    L = n.shape[0] - 1
+    n0, n1 = n[:-1], n[1:]
+    finite_n = torch.isfinite(n)
+    valid_g = torch.isfinite(n0) & torch.isfinite(n1) & (n0 > ratio_min) & (n1 > ratio_min)
+    nan = float("nan")
+    growth = torch.where(valid_g, torch.log(torch.where(valid_g, n1 / n0, torch.ones_like(n0))),
+                         torch.full_like(n0, nan))
+    have_v = "dx2_block" in arrs and "du2_block" in arrs
+    if have_v:
+        dx2 = torch.from_numpy(arrs["dx2_block"]).to(device)
+        du2 = torch.from_numpy(arrs["du2_block"]).to(device)
+        radial = (n1 - n0) ** 2
+        angular = n1 * n0 * du2
+        ok_v = torch.isfinite(dx2) & torch.isfinite(radial) & torch.isfinite(angular)
+        scale = (dx2.abs() + radial + angular).clamp(min=1e-30)
+        resid = torch.where(ok_v, (radial + angular - dx2).abs() / scale, torch.zeros_like(dx2))
+        # Per-token radial fraction radial/||Δx||^2 in [0, 1] (undefined when the token does not move).
+        ok_f = ok_v & (dx2 > 0)
+        rfrac = torch.where(ok_f, (radial / torch.where(ok_f, dx2, torch.ones_like(dx2))).clamp(0.0, 1.0),
+                            torch.full_like(dx2, nan))
+
+    input_rows, step_rows = [], []
+    for group in NORM_GROUPS:
+        g = _group_mask(group, pos)[None, :]
+        # ---- block inputs: distribution of ||x_l|| ----
+        m_in = finite_n & g
+        vals = torch.where(m_in, n, torch.full_like(n, nan))
+        q = nan_quantile(vals, [0.05, 0.25, 0.5, 0.75, 0.95], dim=1)
+        cnt = m_in.sum(1)
+        mean = torch.where(m_in, n, torch.zeros_like(n)).sum(1) / cnt.clamp(min=1)
+        mx = torch.where(m_in, n, torch.full_like(n, -float("inf"))).max(1).values
+        h = {k: v.cpu().numpy() for k, v in dict(q=q, cnt=cnt, mean=mean, mx=mx, tot=g.expand_as(n).sum(1)).items()}
+        for ell in range(L + 1):
+            c = int(h["cnt"][ell])
+            input_rows.append({
+                "group": group, "layer": ell, "site_id": site_rows[bidx[ell]]["site_id"],
+                "n_tokens": int(h["tot"][ell]), "n_finite": c,
+                "l2_mean": float(h["mean"][ell]) if c else nan, "l2_p05": float(h["q"][0][ell]),
+                "l2_p25": float(h["q"][1][ell]), "l2_median": float(h["q"][2][ell]),
+                "l2_p75": float(h["q"][3][ell]), "l2_p95": float(h["q"][4][ell]),
+                "l2_max": float(h["mx"][ell]) if c else nan,
+                "rms_median": float(h["q"][2][ell]) / math.sqrt(width),
+            })
+        # ---- block steps: log growth and radial / angular split ----
+        m_g = valid_g & g
+        gq = nan_quantile(torch.where(m_g, growth, torch.full_like(growth, nan)), [0.05, 0.25, 0.5, 0.75, 0.95], dim=1)
+        gc = m_g.sum(1)
+        gmean = torch.where(m_g, growth, torch.zeros_like(growth)).sum(1) / gc.clamp(min=1)
+        dec = (m_g & (growth < 0)).sum(1)
+        hs = {k: v.cpu().numpy() for k, v in dict(gq=gq, gc=gc, gmean=gmean, dec=dec,
+                                                   tot=g.expand_as(growth).sum(1)).items()}
+        if have_v:
+            m_v = ok_v & g
+            z = torch.zeros_like(dx2)
+            sdx = torch.where(m_v, dx2, z).sum(1)
+            rq = nan_quantile(torch.where(ok_f & g, rfrac, torch.full_like(rfrac, nan)), [0.25, 0.5, 0.75], dim=1)
+            hv = {k: v.cpu().numpy() for k, v in dict(
+                rq=rq,
+                rad=torch.where(m_v, radial, z).sum(1) / sdx.clamp(min=1e-30),
+                ang=torch.where(m_v, angular, z).sum(1) / sdx.clamp(min=1e-30),
+                res=torch.where(m_v, resid, z).max(1).values, nv=m_v.sum(1)).items()}
+        for ell in range(L):
+            c = int(hs["gc"][ell])
+            row = {
+                "group": group, "layer": ell, "from_site": site_rows[bidx[ell]]["site_id"],
+                "to_site": site_rows[bidx[ell + 1]]["site_id"], "n_tokens": int(hs["tot"][ell]),
+                "n_valid_growth": c,
+                "log_growth_mean": float(hs["gmean"][ell]) if c else nan,
+                "log_growth_p05": float(hs["gq"][0][ell]), "log_growth_p25": float(hs["gq"][1][ell]),
+                "log_growth_median": float(hs["gq"][2][ell]), "log_growth_p75": float(hs["gq"][3][ell]),
+                "log_growth_p95": float(hs["gq"][4][ell]),
+                "fraction_norm_decreasing": float(hs["dec"][ell]) / c if c else nan,
+            }
+            if have_v:
+                row.update({"n_valid_velocity": int(hv["nv"][ell]),
+                            "radial_fraction_p25": float(hv["rq"][0][ell]),
+                            "radial_fraction_median": float(hv["rq"][1][ell]),
+                            "radial_fraction_p75": float(hv["rq"][2][ell]),
+                            "radial_share": float(hv["rad"][ell]),
+                            "angular_share": float(hv["ang"][ell]),
+                            "identity_max_rel_residual": float(hv["res"][ell])})
+            step_rows.append(row)
+
+    # Per-layer histogram of ||x_l|| (all tokens) on log-spaced edges spanning the observed range.
+    pos_vals = n[finite_n & (n > 0)]
+    lo = math.floor(math.log10(float(pos_vals.min()))) if pos_vals.numel() else -3
+    hi = math.ceil(math.log10(float(pos_vals.max()))) if pos_vals.numel() else 3
+    edges_np = np.geomspace(10.0 ** lo, 10.0 ** hi, 61).astype(np.float32)
+    edges = torch.from_numpy(edges_np).to(device)
+    nb = len(edges_np) - 1
+    ok = finite_n & (n > 0)
+    idx = (torch.bucketize(torch.where(ok, n, edges[:1].expand_as(n)), edges, right=True) - 1).clamp(0, nb - 1)
+    counts = torch.zeros(L + 1, nb, device=device)
+    counts.scatter_add_(1, idx, ok.to(torch.float32))
+    frac = counts / counts.sum(1, keepdim=True).clamp(min=1)
+    hist = {"edges": edges_np, "counts": counts.cpu().numpy().astype(np.int64),
+            "fraction": frac.cpu().numpy().astype(np.float32), "layers": np.arange(L + 1)}
+    return input_rows, step_rows, hist
 
 
 def velocity_summary(arrs, site_rows, width, sidx, pos, n_samples, device) -> list[dict]:
@@ -555,6 +710,23 @@ def write_model_report(model_dir: Path, manifest: dict, sites: dict, rows: list[
             f"{_fmt(v['excl_pos0_last'])}, largest at block {v['excl_pos0_peak_layer']} ({_fmt(v['excl_pos0_peak'])}); "
             "where the two differ, a few first-token updates dominate the all-token mean.",
         ]
+    ne = f.get("norm_evolution")
+    if ne:
+        line = (f"- Norm evolution per block, g_ℓ = log(‖x_(ℓ+1)‖/‖x_ℓ‖): median {_fmt(ne['growth_median_first'])} at block 0 "
+                f"(×{_fmt(math.exp(ne['growth_median_first']))}), {_fmt(ne['growth_median_last'])} at block {ne['num_blocks'] - 1}; "
+                f"largest at block {ne['growth_median_max_layer']} ({_fmt(ne['growth_median_max'])}), smallest at block "
+                f"{ne['growth_median_min_layer']} ({_fmt(ne['growth_median_min'])}). The median token's norm decreases in "
+                f"{ne['blocks_with_negative_median_growth']} of {ne['num_blocks']} blocks; at most "
+                f"{100 * ne['fraction_decreasing_max']:.0f}% of tokens shrink in one block (block {ne['fraction_decreasing_max_layer']}).")
+        if "radial_fraction_median_over_layers" in ne:
+            line += (f" Split of ‖Δx‖² into length change (‖x_(ℓ+1)‖ − ‖x_ℓ‖)² and rotation: for the median token the "
+                     f"radial fraction is {100 * ne['radial_fraction_median_first']:.0f}% at block 0, "
+                     f"{100 * ne['radial_fraction_median_last']:.0f}% at the last block, and a median "
+                     f"{100 * ne['radial_fraction_median_over_layers']:.0f}% over blocks. As a ratio of sums over tokens other "
+                     f"than position 0 (dominated by the largest moves) it peaks at "
+                     f"{100 * ne['radial_share_excl_pos0_max']:.0f}% at block {ne['radial_share_excl_pos0_max_layer']}. "
+                     f"Identity residual ≤ {ne['identity_max_rel_residual']:.1e}. (`norm_evolution_*.csv`)")
+        lines.append(line)
     dd = f.get("direction")
     if dd:
         lines += [
@@ -609,6 +781,8 @@ FIGURE_CAPTIONS = {
     "trajectories": "individual token RMS trajectories for a fixed seeded subset plus first/last positions",
     "velocity": "mean squared finite-difference velocity ||x_{l+1} - x_l||^2 / d per block, with the mixer and MLP "
                 "update components, and the same relative to ||x_l||^2",
+    "norm_evolution": "each token's norm ||x_l|| across block inputs (per-layer distribution, position 0 apart), its "
+                      "per-block log growth, and the radial vs angular split of the squared velocity",
     "direction": "change of each token's unit direction ||x_{l+1}/||x_{l+1}|| - x_l/||x_l|| || per block: quantiles, "
                  "update components, and the per-layer distribution",
 }

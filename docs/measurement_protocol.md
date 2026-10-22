@@ -131,6 +131,31 @@ means reversed. A direction is undefined (NaN, counted as invalid, never regular
 `direction_hist.npz` holds the per-layer distribution on fixed log-spaced edges from 1e-3 to
 2, plus a `[0, 1e-3)` bin. It is computed on MPS with `bucketize` and `scatter_add`.
 
+### Norm evolution
+
+The token norm is followed across block inputs `x_0 … x_L` (`x_L` = pre-final input), using
+the saved per-token norms and finite differences, with no extra model pass.
+
+- **Per-layer distribution:** of `‖x_ℓ‖` in `norm_evolution_inputs.csv` (quantiles, mean,
+  max) and `norm_hist.npz` (log-spaced bins over the observed range). The groups are
+  `all_nonpad`, `excl_position0` and `position0`. Position-0 tokens are reported apart because
+  their norms are orders of magnitude larger.
+- **Per-block log growth:** `g_ℓ = log(‖x_(ℓ+1)‖/‖x_ℓ‖)`, with quantiles and the fraction of
+  tokens whose norm decreases, in `norm_evolution_steps.csv`. It is missing (counted) when a
+  norm is nonfinite or `≤ 1e-12`.
+- **Exact split of the squared velocity:** a radial part (change of length) and an angular
+  part (rotation):
+
+  `‖x_(ℓ+1) − x_ℓ‖² = (‖x_(ℓ+1)‖ − ‖x_ℓ‖)² + ‖x_(ℓ+1)‖‖x_ℓ‖·‖x̂_(ℓ+1) − x̂_ℓ‖²`.
+
+  It is reported in two ways:
+  - **per token:** median and IQR of `radial/‖Δx‖²`, which describes the typical token;
+  - **as a ratio of sums over tokens:** this is dominated by the largest moves, for example
+    the few tokens that acquire very large norms in the middle of some models.
+
+  The largest relative residual of the identity is recorded as a numerical check; on the
+  runs so far it is at most about 2e-4.
+
 ## 4. Eligibility, groups and aggregation
 
 - **Eligibility:** `attention_mask == 1`, never `token_id != pad_id`, because EOS and PAD may
@@ -198,7 +223,40 @@ statistics together with their exclusion counts.
   tokenizers are not matched, and width, training, tokenizer and architecture all differ
   between models.
 
-## 8. Devices
+## 8. Low precision (bfloat16) for models too large for float32
+
+Execution precision is float32 unless a configuration sets `model_dtype: bfloat16` (or
+`float16`). Measurements and all reductions remain float32 in every case: each observed
+tensor is cast before squaring.
+
+**Gate.** A low-precision configuration must name a float32-runnable **proxy** for every
+model (`dtype_validation.proxies`). The proxy is a smaller model of the same family, or an
+architecture proxy where no smaller sibling exists, e.g. SmolLM2-1.7B for Mistral-7B.
+
+**Validation.** `prenorm-validate-dtype --config C` does the following on the configured
+device:
+1. audits the proxy at both dtypes;
+2. runs it on the same corpus in float32 and in the low dtype, in fresh worker processes;
+3. analyses both runs;
+4. compares them against thresholds fixed before any comparison was run:
+
+| Quantity (what the figures show) | Threshold |
+| --- | --- |
+| per site, median token RMS: max relative difference | 2% |
+| per block, median direction change `‖Δx̂‖`: max relative difference | 5% |
+| per block, mean squared velocity / d excluding position 0: max relative difference | 10% |
+| per block, median log norm growth: max absolute difference | 0.02 |
+| final/initial amplification, median: relative difference | 5% |
+
+**Per-token differences.** Relative L2 differences per token and site (median, p99, max) are
+reported but not gated: individual trajectories can diverge more than the summaries.
+
+**Using the result.** The runner refuses a low-precision model unless a passing report exists
+for its proxy with the same dtype, device and torch/transformers versions. Every manifest
+records the report. This is evidence about the proxy, not a proof for the larger target,
+which cannot be run in float32 on that hardware.
+
+## 9. Devices
 
 - **Mac:** MPS only (`PYTORCH_ENABLE_MPS_FALLBACK=0`). The model is built on the host and moved
   with `.to("mps")`.

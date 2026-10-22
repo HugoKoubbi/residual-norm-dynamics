@@ -1,0 +1,23 @@
+# Google Colab, CUDA, 80 GB GPU: 24-32B base models in bfloat16 (47-66 GB of weights; float32 would
+# need 94-131 GB). Run `prenorm-validate-dtype` first: it compares float32 and bfloat16 on CUDA on
+# each proxy (Qwen2.5-14B: ~59 GB float32; Mistral-7B-v0.3: ~29 GB float32).
+# Qwen3.5-27B is not included: only a post-trained checkpoint exists (no -Base).
+name: colab_bf16_xl
+profile: colab_bf16_xl
+models:
+  - Qwen/Qwen2.5-32B
+  - mistralai/Mistral-Small-24B-Base-2501
+device: cuda
+model_dtype: bfloat16
+measurement_dtype: float32
+seed: 0
+batch_size: 1
+max_length: 512
+num_samples: 64
+dtype_validation:
+  proxies:
+    Qwen/Qwen2.5-32B: Qwen/Qwen2.5-14B
+    mistralai/Mistral-Small-24B-Base-2501: mistralai/Mistral-7B-v0.3
+corpus:
+  path: data/wikitext2_test_64.jsonl
+  source: wikitext

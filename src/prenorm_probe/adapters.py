@@ -83,6 +83,10 @@ REGISTRY: dict[str, ModelSpec] = {
         ModelSpec("Qwen/Qwen2.5-14B", "qwen2", "RMSNorm", 48, 5120, "colab_14b", "causal_lm"),
         ModelSpec("Qwen/Qwen3-14B-Base", "qwen3", "RMSNorm", 40, 5120, "colab_14b", "causal_lm",
                   notes="Q/K norms inside attention are excluded"),
+        # ---- 24-32B: Colab, bfloat16 (validated against float32 on a same-family proxy) ----
+        ModelSpec("Qwen/Qwen2.5-32B", "qwen2", "RMSNorm", 64, 5120, "colab_bf16_xl", "causal_lm"),
+        ModelSpec("mistralai/Mistral-Small-24B-Base-2501", "mistral", "RMSNorm", 40, 5120, "colab_bf16_xl",
+                  "causal_lm"),
     ]
 }
 
