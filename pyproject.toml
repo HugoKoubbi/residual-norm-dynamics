@@ -35,6 +35,8 @@ prenorm-analyze = "prenorm_probe.analyze:main"
 prenorm-plot = "prenorm_probe.plot:main"
 prenorm-compare = "prenorm_probe.plot:main_compare"
 prenorm-stat = "prenorm_probe.stat:main"
+prenorm-collapse = "prenorm_probe.collapse:main"
+prenorm-collapse-report = "prenorm_probe.collapse_report:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

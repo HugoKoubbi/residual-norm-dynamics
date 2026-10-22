@@ -245,6 +245,34 @@ depth.
 - **Plain-language summary.** The top of `stat/README.md` explains all this, with the main relations
   written out as formulas.
 
+### Collapse geometry (`collapse/`)
+
+```bash
+for c in ref_gpt2 ref_smollm2 ref_qwen2_5 ref_qwen3 ref_qwen3_5 recent_larger mac_bf16_large; do
+  bash scripts/run_mps.sh prenorm-collapse --config configs/$c.yaml   # ~1 min per config, 7-9B a few min
+done
+bash scripts/run_mps.sh prenorm-collapse-report                       # figures + collapse/README.md
+```
+
+[`collapse/README.md`](collapse/README.md) studies the *directions* of the token vectors: how the
+cloud of tokens is arranged, not only its median norm. It uses unit vectors only, with position 0
+excluded. Every figure has a "How to read it" and a "What we see" section.
+
+- **Per text.** The mean pairwise cosine and the effective number of directions (participation
+  ratio of the centred cloud), shown for each of the 64 texts.
+- **Per token.** The distribution of each token's cosine with the mean direction of its text.
+- **Per sublayer.** The change of the mean cosine and of the effective number of directions across
+  every attention (or Gated DeltaNet) sublayer and every MLP sublayer.
+- **Across the corpus.** The neural-collapse ratio tr Σ_W / tr Σ_B for tokens grouped by the token
+  itself and by the next token, against random groups, plus the class-mean geometry (NC2).
+- **Examples.** Token-token cosine matrices and 2-D projections of one text at five depths.
+- **Link with the norm phases.** Slopes of the geometry in each of the three norm phases of
+  `stat/`.
+
+`prenorm-collapse` uses the same loading, sites, corpus and MPS policy as `prenorm-run`. It computes
+everything with matrix products on MPS (`eigh`/`svd` would fall back to the CPU and are not used).
+It writes `runs/<ts>_collapse_<config>_<hex>/models/<org>__<name>/collapse.npz`.
+
 ## Outputs
 
 Each invocation creates `runs/<timestamp>_<name>_<hex>/`. Directories are never reused or
