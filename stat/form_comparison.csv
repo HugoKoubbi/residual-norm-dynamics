@@ -1,0 +1,1201 @@
+model_id,family,L,curve,form,label,n_params,n_points,valid,r2_log,aicc,delta_aicc,loo_rmse_log,extrap_rmse_log,neighbour_floor_log
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,power,power law  (log y ~ log t),2,28,True,0.788455,-60.5596,115.268,0.348237,0.826135,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,exponential,exponential  (log y ~ t),2,28,True,0.951664,-101.895,73.9327,0.162467,0.468883,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,logarithmic,logarithmic  (y ~ log t),2,28,False,nan,nan,nan,nan,nan,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,linear,linear  (y ~ t),2,28,False,nan,nan,nan,nan,nan,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,28,True,0.963454,-107.203,68.6242,0.157857,0.535306,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,quad_loglog,quadratic in log-log,3,28,True,0.928964,-88.5944,87.2332,0.237182,0.634041,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,28,True,0.980855,-125.307,50.5208,0.107963,0.534917,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,stretched,stretched exponential  (log y ~ t^c),3,28,True,0.978984,-122.696,53.132,0.114391,0.5427,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,cubic_logt,cubic in log t,4,28,True,0.977003,-117.435,58.393,0.187383,0.506819,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,cubic_t,cubic in t,4,28,True,0.994406,-157.018,18.8099,0.0636889,0.112493,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,power_2,2 power-law regimes (break in log t),4,28,True,0.99349,-152.769,23.0585,0.070432,0.478982,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,exp_2,2 exponential regimes (break in t),4,28,True,0.994637,-158.198,17.6299,0.0602416,0.529861,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,power_then_exp,"power law, then exponential",4,28,True,0.994198,-155.994,19.834,0.0656276,0.36084,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,power_3,3 power-law regimes (2 breaks in log t),6,28,True,0.996956,-167.792,8.03552,0.0530592,0.18565,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,norm,exp_3,3 exponential regimes (2 breaks in t),6,28,True,0.997715,-175.828,0,0.043876,0.11745,0.0283458
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,power,power law  (log y ~ log t),2,28,True,0.454216,7.5058,36.5046,1.19057,2.43921,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,exponential,exponential  (log y ~ t),2,28,True,0.708534,-10.0587,18.9401,0.847282,1.88205,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,logarithmic,logarithmic  (y ~ log t),2,28,False,nan,nan,nan,nan,nan,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,linear,linear  (y ~ t),2,28,False,nan,nan,nan,nan,nan,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,28,True,0.851985,-26.5118,2.48703,0.661899,1.09945,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,quad_loglog,quadratic in log-log,3,28,True,0.803642,-18.5982,10.4006,0.8512,1.5055,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,28,True,0.864566,-28.9988,0,0.605969,0.594159,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,stretched,stretched exponential  (log y ~ t^c),3,28,True,0.854823,-27.0537,1.94511,0.609273,1.00394,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,cubic_logt,cubic in log t,4,28,True,0.857534,-24.8425,4.15632,0.665807,1.12296,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,cubic_t,cubic in t,4,28,True,0.866107,-26.5802,2.41861,0.621956,0.729305,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,power_2,2 power-law regimes (break in log t),4,28,True,0.873777,-28.2319,0.766924,0.599473,0.520845,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,exp_2,2 exponential regimes (break in t),4,28,True,0.872646,-27.9822,1.0166,0.606042,1.49116,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,power_then_exp,"power law, then exponential",4,28,True,0.871608,-27.7549,1.24384,0.619205,1.51858,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,power_3,3 power-law regimes (2 breaks in log t),6,28,True,0.900531,-28.6407,0.358127,0.676321,0.515784,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,velocity,exp_3,3 exponential regimes (2 breaks in t),6,28,True,0.896005,-27.3949,1.60392,0.639434,0.650527,0.551474
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,power,power law  (log y ~ log t),2,28,True,0.000960322,-73.6242,9.40873,0.293215,0.410956,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,exponential,exponential  (log y ~ t),2,28,True,0.020116,-74.1662,8.86664,0.272971,0.392109,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,logarithmic,logarithmic  (y ~ log t),2,28,True,-0.0266517,-72.8608,10.1721,0.315724,0.447021,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,linear,linear  (y ~ t),2,28,True,-0.00179532,-73.547,9.48585,0.286141,0.425099,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,28,True,0.280867,-80.3091,2.72377,0.270347,0.338916,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,quad_loglog,quadratic in log-log,3,28,True,0.334475,-82.4783,0.554598,0.262301,0.312833,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,28,True,0.159216,-75.933,7.09986,0.27368,0.51017,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,stretched,stretched exponential  (log y ~ t^c),3,28,True,0.0646643,-72.9491,10.0838,0.263071,0.410175,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,cubic_logt,cubic in log t,4,28,True,0.371874,-81.3585,1.67437,0.312714,0.351046,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,cubic_t,cubic in t,4,28,True,0.275348,-77.3559,5.67696,0.270842,0.375177,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,power_2,2 power-law regimes (break in log t),4,28,True,0.394563,-82.3887,0.644207,0.271517,0.334195,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,exp_2,2 exponential regimes (break in t),4,28,True,0.384745,-81.9383,1.09463,0.275309,0.321929,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,power_then_exp,"power law, then exponential",4,28,True,0.408334,-83.0329,0,0.271613,0.321874,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,power_3,3 power-law regimes (2 breaks in log t),6,28,True,0.444661,-78.5462,4.48668,0.279805,0.433569,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,direction,exp_3,3 exponential regimes (2 breaks in t),6,28,True,0.408894,-76.7985,6.23435,0.29878,0.515465,0.204312
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,power,power law  (log y ~ log t),2,28,True,0.00398431,-60.8687,16.0427,0.371857,0.516172,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,exponential,exponential  (log y ~ t),2,28,True,0.0213187,-61.3603,15.5511,0.343828,0.487506,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,logarithmic,logarithmic  (y ~ log t),2,28,True,-0.0624235,-59.0615,17.8499,0.414309,0.620722,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,linear,linear  (y ~ t),2,28,True,-0.0213173,-60.1664,16.7451,0.369867,0.587958,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,28,True,0.408434,-72.9365,3.97496,0.311735,0.378464,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,quad_loglog,quadratic in log-log,3,28,True,0.471849,-76.1114,0.799996,0.292425,0.327291,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,28,True,0.241151,-65.9636,10.9478,0.331728,0.687381,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,stretched,stretched exponential  (log y ~ t^c),3,28,True,0.0872535,-60.7933,16.1181,0.324911,0.515408,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,cubic_logt,cubic in log t,4,28,True,0.503034,-75.0764,1.83503,0.342898,0.372251,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,cubic_t,cubic in t,4,28,True,0.39393,-69.5191,7.39229,0.315885,0.37774,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,power_2,2 power-law regimes (break in log t),4,28,True,0.505277,-75.203,1.70838,0.319218,0.381174,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,exp_2,2 exponential regimes (break in t),4,28,True,0.514062,-75.7047,1.20671,0.329481,0.353353,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,power_then_exp,"power law, then exponential",4,28,True,0.534559,-76.9114,0,0.319248,0.354133,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,power_3,3 power-law regimes (2 breaks in log t),6,28,True,0.583784,-73.7804,3.13105,0.320625,0.532934,0.222003
+HuggingFaceTB/SmolLM2-135M,SmolLM2,30,relstep,exp_3,3 exponential regimes (2 breaks in t),6,28,True,0.553529,-71.8156,5.09581,0.330061,0.657046,0.222003
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,power,power law  (log y ~ log t),2,22,True,0.736831,-45.9421,94.6881,0.355973,0.844039,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,exponential,exponential  (log y ~ t),2,22,True,0.904519,-68.2472,72.383,0.212363,0.5937,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,logarithmic,logarithmic  (y ~ log t),2,22,False,nan,nan,nan,nan,nan,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,linear,linear  (y ~ t),2,22,False,nan,nan,nan,nan,nan,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.92901,-72.0662,68.564,0.219971,0.713713,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,quad_loglog,quadratic in log-log,3,22,True,0.882281,-60.9393,79.6909,0.300715,0.772214,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.96393,-86.9615,53.6687,0.145509,0.705627,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.968281,-89.7897,50.8405,0.130977,0.736447,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,cubic_logt,cubic in log t,4,22,True,0.970439,-88.3203,52.31,0.249874,0.576386,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,cubic_t,cubic in t,4,22,True,0.991185,-114.941,25.6892,0.0904162,0.448509,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,power_2,2 power-law regimes (break in log t),4,22,True,0.994848,-126.756,13.8739,0.0659401,0.160602,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,exp_2,2 exponential regimes (break in t),4,22,True,0.989087,-110.244,30.3866,0.0774246,0.652922,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,power_then_exp,"power law, then exponential",4,22,True,0.997258,-140.63,0,0.0393272,0.0530864,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.997873,-138.977,1.65352,0.0480161,0.322909,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,norm,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.997002,-131.422,9.20861,0.0530824,0.218453,0.0288382
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,power,power law  (log y ~ log t),2,22,True,0.499859,-6.12112,56.3978,0.873389,1.96303,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,exponential,exponential  (log y ~ t),2,22,True,0.723629,-19.1703,43.3486,0.645346,1.69102,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,logarithmic,logarithmic  (y ~ log t),2,22,False,nan,nan,nan,nan,nan,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,linear,linear  (y ~ t),2,22,False,nan,nan,nan,nan,nan,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.839054,-28.3634,34.1555,0.57106,1.53552,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,quad_loglog,quadratic in log-log,3,22,True,0.751947,-18.8468,43.6721,0.748254,1.75234,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.92656,-45.6245,16.8945,0.356739,0.895178,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.946168,-52.458,10.0609,0.294463,0.261353,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,cubic_logt,cubic in log t,4,22,True,0.925611,-42.3225,20.1965,0.762274,0.934615,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,cubic_t,cubic in t,4,22,True,0.95202,-51.9702,10.5487,0.329748,3.25293,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,power_2,2 power-law regimes (break in log t),4,22,True,0.961426,-56.7707,5.74825,0.267027,0.313923,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,exp_2,2 exponential regimes (break in t),4,22,True,0.965209,-59.0415,3.47746,0.238908,0.477193,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,power_then_exp,"power law, then exponential",4,22,True,0.966891,-60.1319,2.38704,0.233177,0.428751,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.97462,-58.733,3.78593,0.239542,0.433093,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,velocity,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.978632,-62.519,0,0.21819,0.318931,0.150566
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,power,power law  (log y ~ log t),2,22,True,0.675996,-95.784,1.8165,0.111468,0.103772,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,exponential,exponential  (log y ~ t),2,22,True,0.547454,-88.433,9.16745,0.132575,0.186025,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,logarithmic,logarithmic  (y ~ log t),2,22,True,0.654405,-94.3647,3.23576,0.115282,0.121263,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,linear,linear  (y ~ t),2,22,True,0.498443,-86.1708,11.4297,0.139846,0.261466,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.696284,-94.5048,3.09572,0.111478,0.0896494,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,quad_loglog,quadratic in log-log,3,22,True,0.68778,-93.8973,3.7032,0.112489,0.0953751,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.72059,-96.3398,1.26063,0.108705,0.280264,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.668797,-92.5987,5.00177,0.112882,0.109715,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,cubic_logt,cubic in log t,4,22,True,0.71266,-92.7046,4.89591,0.180986,0.146888,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,cubic_t,cubic in t,4,22,True,0.722774,-93.4929,4.1076,0.113426,1.10403,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,power_2,2 power-law regimes (break in log t),4,22,True,0.727993,-93.911,3.68947,0.108222,0.380568,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,exp_2,2 exponential regimes (break in t),4,22,True,0.76999,-97.6005,0,0.104207,0.408711,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,power_then_exp,"power law, then exponential",4,22,True,0.727881,-93.9019,3.69856,0.108277,0.428928,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.805821,-94.079,3.52144,0.108577,0.255315,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,direction,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.803914,-93.864,3.73645,0.125965,0.304528,0.081164
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,power,power law  (log y ~ log t),2,22,True,0.404739,-72.1525,11.235,0.201079,0.295928,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,exponential,exponential  (log y ~ t),2,22,True,0.203241,-65.7383,17.6491,0.226674,0.388228,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,logarithmic,logarithmic  (y ~ log t),2,22,True,0.329711,-69.5409,13.8466,0.214977,0.377966,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,linear,linear  (y ~ t),2,22,True,0.149181,-64.2941,19.0934,0.236948,0.55545,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.665122,-82.1059,1.28157,0.153909,0.159122,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,quad_loglog,quadratic in log-log,3,22,True,0.645157,-80.8319,2.55558,0.153348,0.161872,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.613571,-78.9559,4.43158,0.17842,0.542575,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.382744,-68.6525,14.735,0.204364,0.305996,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,cubic_logt,cubic in log t,4,22,True,0.663285,-78.9659,4.42155,0.231415,0.189116,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,cubic_t,cubic in t,4,22,True,0.686674,-80.5497,2.83769,0.168465,1.13691,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,power_2,2 power-law regimes (break in log t),4,22,True,0.724591,-83.3874,0,0.144013,0.576243,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,exp_2,2 exponential regimes (break in t),4,22,True,0.703141,-81.7375,1.64998,0.152551,0.42445,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,power_then_exp,"power law, then exponential",4,22,True,0.716338,-82.7379,0.649573,0.151385,0.681565,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.768369,-79.9489,3.43856,0.178262,0.45566,0.105659
+Qwen/Qwen2.5-0.5B,Qwen2.5,24,relstep,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.745403,-77.8691,5.51838,0.170931,0.534335,0.105659
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,power,power law  (log y ~ log t),2,26,True,0.814077,-30.1665,122.529,0.57851,1.3234,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,exponential,exponential  (log y ~ t),2,26,True,0.972541,-79.8947,72.8012,0.213322,0.630309,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,logarithmic,logarithmic  (y ~ log t),2,26,False,nan,nan,nan,nan,nan,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,linear,linear  (y ~ t),2,26,False,nan,nan,nan,nan,nan,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.983212,-90.1181,62.5778,0.195408,0.621662,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,quad_loglog,quadratic in log-log,3,26,True,0.956895,-65.6012,87.0947,0.346444,0.86694,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.992019,-109.454,43.2419,0.124454,0.4523,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.990836,-105.859,46.8372,0.132703,0.555919,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,cubic_logt,cubic in log t,4,26,True,0.99214,-107.035,45.661,0.222558,0.466706,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,cubic_t,cubic in t,4,26,True,0.993605,-112.4,40.2958,0.124615,0.757555,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,power_2,2 power-law regimes (break in log t),4,26,True,0.996198,-125.92,26.7763,0.0885876,0.281177,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,exp_2,2 exponential regimes (break in t),4,26,True,0.997138,-133.299,19.3973,0.0821673,0.0839385,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,power_then_exp,"power law, then exponential",4,26,True,0.996213,-126.021,26.6753,0.0886114,0.0611835,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.998943,-152.696,0,0.0494104,0.229777,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,norm,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.99852,-143.935,8.76095,0.0533251,0.0678342,0.0273982
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,power,power law  (log y ~ log t),2,26,True,0.755303,8.93153,92.7307,1.21455,2.68016,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,exponential,exponential  (log y ~ t),2,26,True,0.939321,-27.3234,56.4758,0.579661,1.44504,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,logarithmic,logarithmic  (y ~ log t),2,26,False,nan,nan,nan,nan,nan,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,linear,linear  (y ~ t),2,26,False,nan,nan,nan,nan,nan,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.963981,-38.3146,45.4846,0.506509,1.06238,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,quad_loglog,quadratic in log-log,3,26,True,0.93112,-21.4585,62.3407,0.784837,1.67159,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.974509,-47.3031,36.4961,0.398345,0.396131,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.974388,-47.1808,36.6184,0.397479,0.742069,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,cubic_logt,cubic in log t,4,26,True,0.97813,-48.4731,35.3261,0.519348,0.439988,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,cubic_t,cubic in t,4,26,True,0.974699,-44.6839,39.1153,0.423799,4.22107,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,power_2,2 power-law regimes (break in log t),4,26,True,0.993423,-79.7132,4.08595,0.221572,0.330706,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,exp_2,2 exponential regimes (break in t),4,26,True,0.986347,-60.7227,23.0765,0.323341,1.19022,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,power_then_exp,"power law, then exponential",4,26,True,0.988938,-66.1943,17.6049,0.261873,0.97442,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.995626,-83.7992,0,0.168622,0.436505,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,velocity,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.992798,-70.8381,12.9611,0.260918,0.828456,0.157847
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,power,power law  (log y ~ log t),2,26,True,0.534497,-97.3919,17.2416,0.151368,0.192792,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,exponential,exponential  (log y ~ t),2,26,True,0.543622,-97.9067,16.7269,0.149248,0.158606,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,logarithmic,logarithmic  (y ~ log t),2,26,True,0.542024,-97.8158,16.8177,0.149059,0.187917,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,linear,linear  (y ~ t),2,26,True,0.537608,-97.5663,17.0672,0.149767,0.151986,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.553758,-95.9214,18.7121,0.151538,0.241976,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,quad_loglog,quadratic in log-log,3,26,True,0.551366,-95.7824,18.8511,0.150603,0.20295,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.545471,-95.4431,19.1905,0.155444,0.530435,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.552256,-95.8341,18.7994,0.152391,0.188046,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,cubic_logt,cubic in log t,4,26,True,0.551699,-92.9879,21.6456,0.156267,0.428111,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,cubic_t,cubic in t,4,26,True,0.632396,-98.1478,16.4857,0.150775,1.52855,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,power_2,2 power-law regimes (break in log t),4,26,True,0.65641,-99.9043,14.7292,0.142157,0.518072,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,exp_2,2 exponential regimes (break in t),4,26,True,0.596873,-95.7495,18.884,0.170204,0.68468,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,power_then_exp,"power law, then exponential",4,26,True,0.653352,-99.6739,14.9596,0.143708,0.574498,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.788853,-106.047,8.58622,0.129263,0.62199,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,direction,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.848238,-114.634,0,0.111472,0.71001,0.0676463
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,power,power law  (log y ~ log t),2,26,True,0.238133,-81.271,18.6166,0.204386,0.198842,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,exponential,exponential  (log y ~ t),2,26,True,0.159718,-78.7239,21.1637,0.215513,0.202673,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,logarithmic,logarithmic  (y ~ log t),2,26,True,0.219718,-80.65,19.2376,0.206401,0.19417,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,linear,linear  (y ~ t),2,26,True,0.145044,-78.2738,21.6138,0.21663,0.197403,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.277528,-80.0823,19.8053,0.205825,0.316475,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,quad_loglog,quadratic in log-log,3,26,True,0.282202,-80.251,19.6366,0.203489,0.223287,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.212456,-77.84,22.0476,0.220419,0.788649,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.230306,-78.4361,21.4515,0.205633,0.199975,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,cubic_logt,cubic in log t,4,26,True,0.282717,-77.4558,22.4318,0.213462,0.535012,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,cubic_t,cubic in t,4,26,True,0.471917,-85.4175,14.4701,0.18487,1.68442,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,power_2,2 power-law regimes (break in log t),4,26,True,0.332629,-79.3311,20.5565,0.22432,0.694038,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,exp_2,2 exponential regimes (break in t),4,26,True,0.317882,-78.7628,21.1248,0.21878,0.921098,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,power_then_exp,"power law, then exponential",4,26,True,0.322359,-78.934,20.9536,0.221416,0.805661,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.731974,-96.5336,3.35401,0.152933,0.78848,0.106736
+Qwen/Qwen3-0.6B-Base,Qwen3,28,relstep,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.764412,-99.8876,0,0.154483,0.927943,0.106736
+openai-community/gpt2,GPT-2,12,norm,power,power law  (log y ~ log t),2,10,True,0.778297,-27.0898,44.3826,0.271128,0.51311,0.029043
+openai-community/gpt2,GPT-2,12,norm,exponential,exponential  (log y ~ t),2,10,True,0.922304,-37.5752,33.8972,0.159785,0.35241,0.029043
+openai-community/gpt2,GPT-2,12,norm,logarithmic,logarithmic  (y ~ log t),2,10,True,0.331586,-16.0541,55.4183,0.284841,0.537663,0.029043
+openai-community/gpt2,GPT-2,12,norm,linear,linear  (y ~ t),2,10,True,0.683842,-23.5408,47.9316,0.371354,0.419969,0.029043
+openai-community/gpt2,GPT-2,12,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,10,True,0.971938,-43.4734,27.999,0.14068,0.286367,0.029043
+openai-community/gpt2,GPT-2,12,norm,quad_loglog,quadratic in log-log,3,10,True,0.949781,-37.6535,33.8189,0.204091,0.344445,0.029043
+openai-community/gpt2,GPT-2,12,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,10,True,0.989468,-53.2736,18.1988,0.0834549,0.223151,0.029043
+openai-community/gpt2,GPT-2,12,norm,stretched,stretched exponential  (log y ~ t^c),3,10,True,0.992764,-57.0265,14.4459,0.0722044,0.23527,0.029043
+openai-community/gpt2,GPT-2,12,norm,cubic_logt,cubic in log t,4,10,True,0.989594,-47.3934,24.079,0.202455,0.229444,0.029043
+openai-community/gpt2,GPT-2,12,norm,cubic_t,cubic in t,4,10,True,0.999063,-71.4724,0,0.0375299,0.0648072,0.029043
+openai-community/gpt2,GPT-2,12,norm,power_2,2 power-law regimes (break in log t),4,10,True,0.981965,-41.8945,29.5779,0.125238,0.372402,0.029043
+openai-community/gpt2,GPT-2,12,norm,exp_2,2 exponential regimes (break in t),4,10,True,0.993278,-51.7632,19.7092,0.0855788,0.25766,0.029043
+openai-community/gpt2,GPT-2,12,norm,power_then_exp,"power law, then exponential",4,10,True,0.986299,-44.643,26.8294,0.119485,0.283607,0.029043
+openai-community/gpt2,GPT-2,12,norm,power_3,3 power-law regimes (2 breaks in log t),6,10,True,0.995088,-30.9007,40.5717,0.082976,0.328203,0.029043
+openai-community/gpt2,GPT-2,12,norm,exp_3,3 exponential regimes (2 breaks in t),6,10,True,0.997782,-38.8505,32.6219,0.0667036,0.25986,0.029043
+openai-community/gpt2,GPT-2,12,velocity,power,power law  (log y ~ log t),2,10,True,0.718324,-3.92425,30.0426,0.857721,1.58696,0.14594
+openai-community/gpt2,GPT-2,12,velocity,exponential,exponential  (log y ~ t),2,10,True,0.880681,-12.5138,21.4531,0.562367,1.16871,0.14594
+openai-community/gpt2,GPT-2,12,velocity,logarithmic,logarithmic  (y ~ log t),2,10,False,nan,nan,nan,nan,nan,0.14594
+openai-community/gpt2,GPT-2,12,velocity,linear,linear  (y ~ t),2,10,False,nan,nan,nan,nan,nan,0.14594
+openai-community/gpt2,GPT-2,12,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,10,True,0.959187,-18.9562,15.0107,0.490829,0.802711,0.14594
+openai-community/gpt2,GPT-2,12,velocity,quad_loglog,quadratic in log-log,3,10,True,0.930636,-13.6525,20.3144,0.693846,1.0157,0.14594
+openai-community/gpt2,GPT-2,12,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,10,True,0.98367,-28.1162,5.85069,0.296676,0.448151,0.14594
+openai-community/gpt2,GPT-2,12,velocity,stretched,stretched exponential  (log y ~ t^c),3,10,True,0.990903,-33.9669,0,0.243713,0.256084,0.14594
+openai-community/gpt2,GPT-2,12,velocity,cubic_logt,cubic in log t,4,10,True,0.984025,-22.3359,11.6309,0.563985,0.398377,0.14594
+openai-community/gpt2,GPT-2,12,velocity,cubic_t,cubic in t,4,10,True,0.994492,-32.9845,0.982348,0.209508,0.650155,0.14594
+openai-community/gpt2,GPT-2,12,velocity,power_2,2 power-law regimes (break in log t),4,10,True,0.965187,-14.5463,19.4206,0.4937,1.06873,0.14594
+openai-community/gpt2,GPT-2,12,velocity,exp_2,2 exponential regimes (break in t),4,10,True,0.982675,-21.5248,12.4421,0.36361,0.641781,0.14594
+openai-community/gpt2,GPT-2,12,velocity,power_then_exp,"power law, then exponential",4,10,True,0.97555,-18.0799,15.887,0.404298,0.801318,0.14594
+openai-community/gpt2,GPT-2,12,velocity,power_3,3 power-law regimes (2 breaks in log t),6,10,True,0.990316,-3.34186,30.625,0.36991,0.867922,0.14594
+openai-community/gpt2,GPT-2,12,velocity,exp_3,3 exponential regimes (2 breaks in t),6,10,True,0.993074,-6.69338,27.2735,0.316895,0.648646,0.14594
+openai-community/gpt2,GPT-2,12,direction,power,power law  (log y ~ log t),2,10,True,0.627644,-44.3739,13.9531,0.111759,0.184008,0.0404051
+openai-community/gpt2,GPT-2,12,direction,exponential,exponential  (log y ~ t),2,10,True,0.801164,-50.6476,7.67941,0.0830781,0.13461,0.0404051
+openai-community/gpt2,GPT-2,12,direction,logarithmic,logarithmic  (y ~ log t),2,10,True,0.573482,-43.0159,15.3111,0.127903,0.183066,0.0404051
+openai-community/gpt2,GPT-2,12,direction,linear,linear  (y ~ t),2,10,True,0.757036,-48.6433,9.68373,0.093067,0.137488,0.0404051
+openai-community/gpt2,GPT-2,12,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,10,True,0.914466,-54.7977,3.52938,0.0745548,0.0611222,0.0404051
+openai-community/gpt2,GPT-2,12,direction,quad_loglog,quadratic in log-log,3,10,True,0.884951,-51.8331,6.4939,0.0989932,0.0859267,0.0404051
+openai-community/gpt2,GPT-2,12,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,10,True,0.936164,-57.7236,0.603468,0.0564536,0.109532,0.0404051
+openai-community/gpt2,GPT-2,12,direction,stretched,stretched exponential  (log y ~ t^c),3,10,True,0.939902,-58.327,0,0.0564463,0.182318,0.0404051
+openai-community/gpt2,GPT-2,12,direction,cubic_logt,cubic in log t,4,10,True,0.937744,-51.9743,6.35278,0.0584203,0.151469,0.0404051
+openai-community/gpt2,GPT-2,12,direction,cubic_t,cubic in t,4,10,True,0.939558,-52.2698,6.0572,0.075278,0.364567,0.0404051
+openai-community/gpt2,GPT-2,12,direction,power_2,2 power-law regimes (break in log t),4,10,True,0.907691,-48.0353,10.2917,0.084232,0.0878929,0.0404051
+openai-community/gpt2,GPT-2,12,direction,exp_2,2 exponential regimes (break in t),4,10,True,0.922851,-49.8294,8.49767,0.0767077,0.0649427,0.0404051
+openai-community/gpt2,GPT-2,12,direction,power_then_exp,"power law, then exponential",4,10,True,0.922591,-49.7957,8.53133,0.0776461,0.0652952,0.0404051
+openai-community/gpt2,GPT-2,12,direction,power_3,3 power-law regimes (2 breaks in log t),6,10,True,0.946218,-29.4374,28.8896,0.0777236,0.0704262,0.0404051
+openai-community/gpt2,GPT-2,12,direction,exp_3,3 exponential regimes (2 breaks in t),6,10,True,0.948234,-29.8195,28.5075,0.0756128,0.0777767,0.0404051
+openai-community/gpt2,GPT-2,12,relstep,power,power law  (log y ~ log t),2,10,True,0.537401,-27.8085,24.153,0.261954,0.462324,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,exponential,exponential  (log y ~ t),2,10,True,0.739109,-33.5361,18.4255,0.197609,0.386786,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,logarithmic,logarithmic  (y ~ log t),2,10,True,0.362534,-24.6021,27.3594,0.398811,0.45646,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,linear,linear  (y ~ t),2,10,True,0.581801,-28.8175,23.144,0.264336,0.387375,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,10,True,0.935448,-43.2167,8.74486,0.140262,0.171893,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,quad_loglog,quadratic in log-log,3,10,True,0.894185,-38.2745,13.687,0.197998,0.247195,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,10,True,0.970913,-51.1885,0.773037,0.085315,0.107283,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,stretched,stretched exponential  (log y ~ t^c),3,10,True,0.973077,-51.9615,0,0.0755571,0.101398,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,cubic_logt,cubic in log t,4,10,True,0.964392,-43.1658,8.79578,0.153991,0.103407,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,cubic_t,cubic in t,4,10,True,0.977136,-47.596,4.36557,0.103012,0.344142,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,power_2,2 power-law regimes (break in log t),4,10,True,0.927947,-36.1174,15.8441,0.170534,0.183489,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,exp_2,2 exponential regimes (break in t),4,10,True,0.942699,-38.4083,13.5532,0.161544,0.195158,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,power_then_exp,"power law, then exponential",4,10,True,0.941467,-38.1955,13.7661,0.1546,0.199357,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,power_3,3 power-law regimes (2 breaks in log t),6,10,True,0.975264,-22.8087,29.1528,0.123289,0.195129,0.0577284
+openai-community/gpt2,GPT-2,12,relstep,exp_3,3 exponential regimes (2 breaks in t),6,10,True,0.979601,-24.7365,27.2251,0.110834,0.140256,0.0577284
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,power,power law  (log y ~ log t),2,22,True,0.655593,-40.9815,101.223,0.400944,0.894542,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,exponential,exponential  (log y ~ t),2,22,True,0.876815,-63.6005,78.604,0.233303,0.621194,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,logarithmic,logarithmic  (y ~ log t),2,22,False,nan,nan,nan,nan,nan,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,linear,linear  (y ~ t),2,22,False,nan,nan,nan,nan,nan,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.950058,-80.7609,61.4435,0.187437,0.415941,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,quad_loglog,quadratic in log-log,3,22,True,0.89825,-65.1045,77.1,0.294958,0.603036,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.976944,-97.7654,44.439,0.111093,0.0898157,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.976483,-97.3301,44.8743,0.113409,0.755382,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,cubic_logt,cubic in log t,4,22,True,0.983471,-102.068,40.1364,0.150625,0.104405,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,cubic_t,cubic in t,4,22,True,0.976944,-94.7461,47.4583,0.129744,1.37958,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,power_2,2 power-law regimes (break in log t),4,22,True,0.997334,-142.204,0,0.0373778,0.0330394,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,exp_2,2 exponential regimes (break in t),4,22,True,0.993561,-122.808,19.3963,0.065862,0.184374,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,power_then_exp,"power law, then exponential",4,22,True,0.995505,-130.716,11.488,0.0498432,0.217132,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.997678,-138.003,4.20147,0.0432416,0.045518,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,norm,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.99648,-128.848,13.3565,0.0569349,0.0942988,0.0301552
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,power,power law  (log y ~ log t),2,22,True,0.450051,-7.26348,53.2667,0.845964,1.71454,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,exponential,exponential  (log y ~ t),2,22,True,0.695141,-20.243,40.2872,0.621186,1.33316,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,logarithmic,logarithmic  (y ~ log t),2,22,False,nan,nan,nan,nan,nan,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,linear,linear  (y ~ t),2,22,False,nan,nan,nan,nan,nan,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.859666,-34.6093,25.9209,0.529736,0.577866,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,quad_loglog,quadratic in log-log,3,22,True,0.778379,-24.5566,35.9737,0.745503,1.07261,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.90298,-42.7297,17.8005,0.372785,0.902653,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.879898,-38.0343,22.4959,0.402268,1.15221,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,cubic_logt,cubic in log t,4,22,True,0.934656,-48.4057,12.1245,0.322765,0.684733,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,cubic_t,cubic in t,4,22,True,0.907951,-40.8671,19.6631,0.415937,4.8962,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,power_2,2 power-law regimes (break in log t),4,22,True,0.956288,-57.2506,3.27964,0.287889,0.794661,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,exp_2,2 exponential regimes (break in t),4,22,True,0.953526,-55.9027,4.62751,0.286488,1.36572,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,power_then_exp,"power law, then exponential",4,22,True,0.948142,-53.4909,7.03929,0.315628,1.2513,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.972911,-60.5302,0,0.265732,0.510346,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,velocity,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.971124,-59.1252,1.40503,0.270937,0.96648,0.162734
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,power,power law  (log y ~ log t),2,22,True,0.660303,-94.2631,4.63525,0.115891,0.0859003,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,exponential,exponential  (log y ~ t),2,22,True,0.597552,-90.5339,8.36449,0.124284,0.0701006,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,logarithmic,logarithmic  (y ~ log t),2,22,True,0.656365,-94.0095,4.88884,0.1154,0.0769471,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,linear,linear  (y ~ t),2,22,True,0.57005,-89.0796,9.81875,0.128256,0.0960263,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.660315,-91.5622,7.3362,0.12701,0.188409,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,quad_loglog,quadratic in log-log,3,22,True,0.660577,-91.5791,7.31924,0.131768,0.121208,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.649992,-90.9035,7.99486,0.122053,0.519852,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.660274,-91.5595,7.33891,0.116377,0.0807613,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,cubic_logt,cubic in log t,4,22,True,0.680243,-89.8726,9.02574,0.144231,0.4931,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,cubic_t,cubic in t,4,22,True,0.706522,-91.7593,7.13911,0.131527,1.16574,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,power_2,2 power-law regimes (break in log t),4,22,True,0.673259,-89.3972,9.50113,0.147823,0.438084,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,exp_2,2 exponential regimes (break in t),4,22,True,0.729787,-93.5763,5.32206,0.111771,0.41056,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,power_then_exp,"power law, then exponential",4,22,True,0.683404,-90.0912,8.80721,0.139986,0.485134,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.801822,-93.1502,5.74817,0.123896,0.354713,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,direction,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.84739,-98.8984,0,0.111025,0.412799,0.0687861
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,power,power law  (log y ~ log t),2,22,True,0.452707,-81.9127,18.2958,0.149963,0.0785652,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,exponential,exponential  (log y ~ t),2,22,True,0.327202,-77.3706,22.8379,0.167854,0.0781052,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,logarithmic,logarithmic  (y ~ log t),2,22,True,0.425537,-80.8468,19.3617,0.153489,0.0776856,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,linear,linear  (y ~ t),2,22,True,0.302883,-76.5894,23.6191,0.170223,0.0875285,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.504063,-81.3788,18.8298,0.150074,0.359302,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,quad_loglog,quadratic in log-log,3,22,True,0.508245,-81.565,18.6435,0.153693,0.222068,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.42297,-78.0469,22.1616,0.164551,0.85147,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.441178,-78.7523,21.4562,0.151793,0.0781543,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,cubic_logt,cubic in log t,4,22,True,0.509905,-78.6198,21.5887,0.192046,0.660598,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,cubic_t,cubic in t,4,22,True,0.670438,-87.3502,12.8583,0.135441,1.26067,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,power_2,2 power-law regimes (break in log t),4,22,True,0.57722,-81.8703,18.3383,0.143512,0.557299,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,exp_2,2 exponential regimes (break in t),4,22,True,0.598098,-82.9844,17.2241,0.134569,0.526892,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,power_then_exp,"power law, then exponential",4,22,True,0.572745,-81.6386,18.5699,0.145319,0.645219,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.854039,-98.0204,2.18811,0.095434,0.47493,0.0906028
+Qwen/Qwen3.5-0.8B-Base,Qwen3.5,24,relstep,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.867857,-100.209,0,0.108078,0.574132,0.0906028
+openai-community/gpt2-large,GPT-2,36,norm,power,power law  (log y ~ log t),2,34,True,0.851613,-95.8045,133.147,0.250495,0.567848,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,exponential,exponential  (log y ~ t),2,34,True,0.980727,-165.203,63.7487,0.090556,0.196221,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,logarithmic,logarithmic  (y ~ log t),2,34,False,nan,nan,nan,nan,nan,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,linear,linear  (y ~ t),2,34,True,0.0185591,-31.5719,197.38,0.473389,0.412323,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.981462,-164.111,64.8406,0.104385,0.276526,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,quad_loglog,quadratic in log-log,3,34,True,0.956085,-134.789,94.1628,0.170357,0.386091,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.987047,-176.302,52.65,0.0830343,0.290788,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.98478,-170.817,58.1349,0.0917972,0.289463,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,cubic_logt,cubic in log t,4,34,True,0.990811,-185.393,43.5589,0.0852228,0.206411,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,cubic_t,cubic in t,4,34,True,0.997122,-224.869,4.08257,0.0429606,0.179908,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,power_2,2 power-law regimes (break in log t),4,34,True,0.986697,-172.815,56.1368,0.0902899,0.305504,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,exp_2,2 exponential regimes (break in t),4,34,True,0.994734,-204.324,24.6277,0.05011,0.230473,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,power_then_exp,"power law, then exponential",4,34,True,0.991373,-187.539,41.4128,0.0687036,0.229418,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.997071,-218.532,10.4201,0.0466511,0.270753,0.0140824
+openai-community/gpt2-large,GPT-2,36,norm,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.997844,-228.952,0,0.0601333,0.171295,0.0140824
+openai-community/gpt2-large,GPT-2,36,velocity,power,power law  (log y ~ log t),2,34,True,0.546949,-18.4627,133.13,0.81339,1.59945,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,exponential,exponential  (log y ~ t),2,34,True,0.832599,-52.3136,99.2792,0.48116,1.01593,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,logarithmic,logarithmic  (y ~ log t),2,34,False,nan,nan,nan,nan,nan,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,linear,linear  (y ~ t),2,34,False,nan,nan,nan,nan,nan,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.956821,-95.9717,55.6211,0.251929,0.419601,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,quad_loglog,quadratic in log-log,3,34,True,0.931794,-80.4281,71.1647,0.31917,0.714273,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.950236,-91.1462,60.4466,0.280008,0.382796,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.947674,-89.439,62.1538,0.276913,0.295408,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,cubic_logt,cubic in log t,4,34,True,0.949429,-88.0195,63.5733,0.330936,0.767871,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,cubic_t,cubic in t,4,34,True,0.950272,-88.5912,63.0017,0.309674,2.08522,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,power_2,2 power-law regimes (break in log t),4,34,True,0.898793,-64.431,87.1618,0.486476,1.08543,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,exp_2,2 exponential regimes (break in t),4,34,True,0.931195,-77.5513,74.0415,0.422097,0.729975,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,power_then_exp,"power law, then exponential",4,34,True,0.934181,-79.06,72.5328,0.381557,0.738263,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.978117,-110.768,40.8248,0.276779,0.829109,0.0775335
+openai-community/gpt2-large,GPT-2,36,velocity,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.993414,-151.593,0,0.126908,0.679936,0.0775335
+openai-community/gpt2-large,GPT-2,36,direction,power,power law  (log y ~ log t),2,34,True,0.58825,-143.841,76.0079,0.138558,0.0769812,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,exponential,exponential  (log y ~ t),2,34,True,0.36249,-128.978,90.8711,0.156504,0.111436,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,logarithmic,logarithmic  (y ~ log t),2,34,True,0.483759,-136.152,83.6972,0.155747,0.150501,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,linear,linear  (y ~ t),2,34,True,0.309395,-126.258,93.591,0.167076,0.220274,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.713647,-153.776,66.0723,0.133353,0.270394,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,quad_loglog,quadratic in log-log,3,34,True,0.799202,-165.844,54.0048,0.11804,0.208698,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.480564,-133.529,86.3199,0.156488,0.430347,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.559922,-139.166,80.683,0.141304,0.0807685,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,cubic_logt,cubic in log t,4,34,True,0.961982,-219.849,0,0.0405519,0.0616123,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,cubic_t,cubic in t,4,34,True,0.682789,-147.718,72.1313,0.135784,0.990184,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,power_2,2 power-law regimes (break in log t),4,34,True,0.941344,-205.105,14.7434,0.068508,0.0795108,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,exp_2,2 exponential regimes (break in t),4,34,True,0.939464,-204.033,15.8159,0.0838548,0.0718504,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,power_then_exp,"power law, then exponential",4,34,True,0.944591,-207.042,12.8071,0.0642075,0.0698154,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.95281,-206.769,13.0801,0.064857,0.0969021,0.0365114
+openai-community/gpt2-large,GPT-2,36,direction,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.945656,-201.97,17.879,0.0892737,0.0913366,0.0365114
+openai-community/gpt2-large,GPT-2,36,relstep,power,power law  (log y ~ log t),2,34,True,0.352913,-91.1084,94.1479,0.299581,0.339391,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,exponential,exponential  (log y ~ t),2,34,True,0.117906,-80.5746,104.682,0.319271,0.402594,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,logarithmic,logarithmic  (y ~ log t),2,34,True,-0.0828205,-73.6037,111.653,0.382213,0.870401,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,linear,linear  (y ~ t),2,34,True,-0.101792,-73.0132,112.243,0.373417,1.23019,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.759901,-122.404,62.8523,0.211161,0.327045,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,quad_loglog,quadratic in log-log,3,34,True,0.861574,-141.128,44.128,0.16672,0.20911,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.465213,-95.1763,90.0801,0.274014,0.658957,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.319395,-86.9784,98.2779,0.303307,0.348007,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,cubic_logt,cubic in log t,4,34,True,0.933657,-163.556,21.7005,0.108879,0.237255,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,cubic_t,cubic in t,4,34,True,0.604241,-102.833,82.4232,0.26314,1.85201,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,power_2,2 power-law regimes (break in log t),4,34,True,0.933402,-163.425,21.831,0.101355,0.142322,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,exp_2,2 exponential regimes (break in t),4,34,True,0.921648,-157.899,27.3569,0.138493,0.170635,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,power_then_exp,"power law, then exponential",4,34,True,0.936904,-165.262,19.9941,0.0995627,0.141794,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.970393,-185.256,0,0.0984041,0.141835,0.0573421
+openai-community/gpt2-large,GPT-2,36,relstep,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.963772,-178.394,6.8623,0.135978,0.141079,0.0573421
+openai-community/gpt2-medium,GPT-2,24,norm,power,power law  (log y ~ log t),2,22,True,0.689025,-55.8813,94.2761,0.288991,0.647026,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,exponential,exponential  (log y ~ t),2,22,True,0.877902,-76.4489,73.7085,0.181833,0.465109,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,logarithmic,logarithmic  (y ~ log t),2,22,True,-1.74996,-7.92945,142.228,0.384588,0.670215,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,linear,linear  (y ~ t),2,22,True,0.493214,-45.137,105.02,0.399294,0.535723,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.920102,-83.0768,67.0806,0.167007,0.480608,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,quad_loglog,quadratic in log-log,3,22,True,0.871654,-72.6492,77.5082,0.220648,0.534205,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.960931,-98.816,51.3414,0.117458,0.467467,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.972551,-106.582,43.5754,0.103886,0.474852,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,cubic_logt,cubic in log t,4,22,True,0.948087,-89.5432,60.6142,0.224552,0.471431,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,cubic_t,cubic in t,4,22,True,0.996291,-147.594,2.56313,0.0470275,0.151963,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,power_2,2 power-law regimes (break in log t),4,22,True,0.97924,-109.707,40.4507,0.108915,0.405505,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,exp_2,2 exponential regimes (break in t),4,22,True,0.990387,-126.646,23.5115,0.0888477,0.307204,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,power_then_exp,"power law, then exponential",4,22,True,0.983068,-114.192,35.9658,0.107543,0.384362,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.99523,-134.815,15.3429,0.0717769,0.366026,0.0183112
+openai-community/gpt2-medium,GPT-2,24,norm,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.997625,-150.157,0,0.0488509,0.315935,0.0183112
+openai-community/gpt2-medium,GPT-2,24,velocity,power,power law  (log y ~ log t),2,22,True,0.574714,-3.66778,67.5478,0.966749,2.01115,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,exponential,exponential  (log y ~ t),2,22,True,0.801721,-20.4557,50.7599,0.658382,1.53097,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,logarithmic,logarithmic  (y ~ log t),2,22,False,nan,nan,nan,nan,nan,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,linear,linear  (y ~ t),2,22,False,nan,nan,nan,nan,nan,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.898968,-32.5873,38.6283,0.503553,1.1706,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,quad_loglog,quadratic in log-log,3,22,True,0.848148,-23.6229,47.5927,0.627038,1.40513,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.942883,-45.1345,26.0811,0.40043,0.881492,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.964013,-55.2972,15.9184,0.352746,0.861168,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,cubic_logt,cubic in log t,4,22,True,0.909003,-31.869,39.3467,0.812982,1.3956,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,cubic_t,cubic in t,4,22,True,0.967747,-54.6879,16.5277,0.372536,1.09836,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,power_2,2 power-law regimes (break in log t),4,22,True,0.930738,-37.8734,33.3422,0.624319,1.60791,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,exp_2,2 exponential regimes (break in t),4,22,True,0.967415,-54.4623,16.7533,0.427988,1.38752,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,power_then_exp,"power law, then exponential",4,22,True,0.937073,-39.9839,31.2318,0.555594,1.38655,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.9826,-61.0183,10.1973,0.315665,0.961416,0.15345
+openai-community/gpt2-medium,GPT-2,24,velocity,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.989054,-71.2156,0,0.251723,0.887732,0.15345
+openai-community/gpt2-medium,GPT-2,24,direction,power,power law  (log y ~ log t),2,22,True,0.428767,-96.7806,12.2306,0.121687,0.130228,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,exponential,exponential  (log y ~ t),2,22,True,0.586444,-103.887,5.12456,0.097608,0.106939,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,logarithmic,logarithmic  (y ~ log t),2,22,True,0.389656,-95.3237,13.6876,0.131919,0.129564,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,linear,linear  (y ~ t),2,22,True,0.572666,-103.166,5.84554,0.100497,0.106719,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.646755,-104.653,4.35843,0.103307,0.204474,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,quad_loglog,quadratic in log-log,3,22,True,0.689494,-107.49,1.52134,0.0939527,0.158218,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.608527,-102.392,6.61901,0.105493,0.265176,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.610462,-102.501,6.51003,0.103432,0.228212,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,cubic_logt,cubic in log t,4,22,True,0.721706,-106.88,2.13136,0.0915356,0.118624,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,cubic_t,cubic in t,4,22,True,0.621352,-100.105,8.90583,0.127263,0.361943,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,power_2,2 power-law regimes (break in log t),4,22,True,0.704703,-105.575,3.43606,0.11229,0.118077,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,exp_2,2 exponential regimes (break in t),4,22,True,0.70328,-105.469,3.54184,0.097197,0.138596,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,power_then_exp,"power law, then exponential",4,22,True,0.709027,-105.9,3.11151,0.109118,0.138254,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.818295,-109.011,0,0.118978,0.118661,0.0577642
+openai-community/gpt2-medium,GPT-2,24,direction,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.767881,-103.624,5.38703,0.116223,0.124396,0.0577642
+openai-community/gpt2-medium,GPT-2,24,relstep,power,power law  (log y ~ log t),2,22,True,0.312113,-59.4697,48.8433,0.280701,0.509506,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,exponential,exponential  (log y ~ t),2,22,True,0.562481,-69.4248,38.8882,0.218512,0.422545,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,logarithmic,logarithmic  (y ~ log t),2,22,True,0.159703,-55.0669,53.2462,0.373465,0.508417,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,linear,linear  (y ~ t),2,22,True,0.413393,-62.9737,45.3394,0.264708,0.428538,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.824733,-86.8489,21.4642,0.148612,0.212781,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,quad_loglog,quadratic in log-log,3,22,True,0.785203,-82.3745,25.9386,0.156084,0.274535,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.841772,-89.0989,19.2141,0.148312,0.196767,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.835146,-88.1964,20.1167,0.137951,0.161079,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,cubic_logt,cubic in log t,4,22,True,0.812503,-82.3454,25.9677,0.250308,0.331422,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,cubic_t,cubic in t,4,22,True,0.846048,-86.682,21.631,0.18086,0.542354,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,power_2,2 power-law regimes (break in log t),4,22,True,0.782723,-79.1023,29.2107,0.224591,0.408345,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,exp_2,2 exponential regimes (break in t),4,22,True,0.848337,-87.0116,21.3014,0.188464,0.326458,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,power_then_exp,"power law, then exponential",4,22,True,0.787836,-79.6262,28.6869,0.246161,0.326953,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.941202,-100.611,7.70249,0.190464,0.252465,0.0780993
+openai-community/gpt2-medium,GPT-2,24,relstep,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.95857,-108.313,0,0.135467,0.202502,0.0780993
+openai-community/gpt2-xl,GPT-2,48,norm,power,power law  (log y ~ log t),2,46,True,0.878127,-127.011,230.523,0.257217,0.570458,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,exponential,exponential  (log y ~ t),2,46,True,0.99003,-242.166,115.368,0.0740105,0.0976997,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,logarithmic,logarithmic  (y ~ log t),2,46,False,nan,nan,nan,nan,nan,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,linear,linear  (y ~ t),2,46,False,nan,nan,nan,nan,nan,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,46,True,0.990587,-242.52,115.015,0.0839163,0.195801,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,quad_loglog,quadratic in log-log,3,46,True,0.969744,-188.81,168.724,0.15806,0.343119,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,46,True,0.990415,-241.686,115.848,0.078962,0.224126,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,stretched,stretched exponential  (log y ~ t^c),3,46,True,0.99003,-239.874,117.661,0.0844758,0.230399,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,cubic_logt,cubic in log t,4,46,True,0.995944,-278.839,78.6958,0.059439,0.12922,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,cubic_t,cubic in t,4,46,True,0.99615,-281.244,76.2907,0.0538702,0.326273,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,power_2,2 power-law regimes (break in log t),4,46,True,0.990552,-239.945,117.589,0.0786348,0.243112,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,exp_2,2 exponential regimes (break in t),4,46,True,0.994312,-263.284,94.2499,0.0763856,0.129944,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,power_then_exp,"power law, then exponential",4,46,True,0.995844,-277.721,79.8137,0.0511034,0.134933,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,power_3,3 power-law regimes (2 breaks in log t),6,46,True,0.997765,-301.072,56.4628,0.0431184,0.197946,0.0124417
+openai-community/gpt2-xl,GPT-2,48,norm,exp_3,3 exponential regimes (2 breaks in t),6,46,True,0.999345,-357.534,0,0.0348485,0.0981866,0.0124417
+openai-community/gpt2-xl,GPT-2,48,velocity,power,power law  (log y ~ log t),2,46,True,0.646727,-15.4636,168.564,0.889289,1.83751,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,exponential,exponential  (log y ~ t),2,46,True,0.922637,-85.3252,98.7022,0.40547,0.942713,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,logarithmic,logarithmic  (y ~ log t),2,46,False,nan,nan,nan,nan,nan,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,linear,linear  (y ~ t),2,46,False,nan,nan,nan,nan,nan,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,46,True,0.988599,-171.113,12.914,0.161557,0.326371,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,quad_loglog,quadratic in log-log,3,46,True,0.964061,-118.301,65.7267,0.298833,0.793687,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,46,True,0.981973,-150.039,33.9883,0.211986,0.326322,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,stretched,stretched exponential  (log y ~ t^c),3,46,True,0.981859,-149.749,34.2782,0.207577,0.248174,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,cubic_logt,cubic in log t,4,46,True,0.983715,-152.308,31.7197,0.250778,0.647393,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,cubic_t,cubic in t,4,46,True,0.98361,-152.013,32.0143,0.218481,1.28403,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,power_2,2 power-law regimes (break in log t),4,46,True,0.953587,-104.132,79.8954,0.389677,1.04321,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,exp_2,2 exponential regimes (break in t),4,46,True,0.974328,-131.372,52.6554,0.312601,0.711292,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,power_then_exp,"power law, then exponential",4,46,True,0.976272,-134.994,49.0339,0.28289,0.683183,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,power_3,3 power-law regimes (2 breaks in log t),6,46,True,0.986138,-154.542,29.485,0.247264,0.888567,0.0972469
+openai-community/gpt2-xl,GPT-2,48,velocity,exp_3,3 exponential regimes (2 breaks in t),6,46,True,0.992698,-184.027,0,0.153338,0.57276,0.0972469
+openai-community/gpt2-xl,GPT-2,48,direction,power,power law  (log y ~ log t),2,46,True,0.671557,-207.012,41.4139,0.114988,0.109171,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,exponential,exponential  (log y ~ t),2,46,True,0.503507,-188.004,60.4214,0.133866,0.128758,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,logarithmic,logarithmic  (y ~ log t),2,46,True,0.619307,-200.221,48.2049,0.126307,0.118826,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,linear,linear  (y ~ t),2,46,True,0.464494,-184.525,63.901,0.142038,0.192096,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,46,True,0.695191,-208.155,40.2711,0.124081,0.203664,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,quad_loglog,quadratic in log-log,3,46,True,0.73056,-213.828,34.5975,0.122356,0.192381,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,46,True,0.574069,-192.764,55.6623,0.132619,0.239753,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,stretched,stretched exponential  (log y ~ t^c),3,46,True,0.653557,-202.265,46.1605,0.119499,0.108832,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,cubic_logt,cubic in log t,4,46,True,0.854616,-239.805,8.62116,0.0839535,0.137522,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,cubic_t,cubic in t,4,46,True,0.602894,-193.583,54.8431,0.139832,0.956923,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,power_2,2 power-law regimes (break in log t),4,46,True,0.839731,-235.321,13.105,0.110215,0.136373,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,exp_2,2 exponential regimes (break in t),4,46,True,0.848303,-237.849,10.5764,0.127945,0.117379,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,power_then_exp,"power law, then exponential",4,46,True,0.855573,-240.109,8.3172,0.0886304,0.116984,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,power_3,3 power-law regimes (2 breaks in log t),6,46,True,0.870474,-239.939,8.48656,0.128733,0.130202,0.047705
+openai-community/gpt2-xl,GPT-2,48,direction,exp_3,3 exponential regimes (2 breaks in t),6,46,True,0.892295,-248.426,0,0.119186,0.147529,0.047705
+openai-community/gpt2-xl,GPT-2,48,relstep,power,power law  (log y ~ log t),2,46,True,0.479487,-137.97,107.028,0.251566,0.227922,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,exponential,exponential  (log y ~ t),2,46,True,0.219047,-119.308,125.69,0.282892,0.296281,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,logarithmic,logarithmic  (y ~ log t),2,46,True,0.0334825,-109.501,135.497,0.337165,0.704455,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,linear,linear  (y ~ t),2,46,True,-0.00550655,-107.682,137.316,0.333828,1.00352,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,46,True,0.725679,-165.141,79.8567,0.205793,0.343522,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,quad_loglog,quadratic in log-log,3,46,True,0.828315,-186.699,58.2994,0.171242,0.248363,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,46,True,0.445357,-132.756,112.242,0.256792,0.594437,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,stretched,stretched exponential  (log y ~ t^c),3,46,True,0.443792,-132.627,112.371,0.256677,0.236628,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,cubic_logt,cubic in log t,4,46,True,0.935307,-229.191,15.8069,0.0961219,0.190091,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,cubic_t,cubic in t,4,46,True,0.56612,-141.648,103.35,0.248424,1.70927,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,power_2,2 power-law regimes (break in log t),4,46,True,0.938956,-231.861,13.1367,0.0905841,0.121126,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,exp_2,2 exponential regimes (break in t),4,46,True,0.915686,-217.006,27.9923,0.123998,0.138908,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,power_then_exp,"power law, then exponential",4,46,True,0.935967,-229.662,15.3358,0.109991,0.125814,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,power_3,3 power-law regimes (2 breaks in log t),6,46,True,0.959005,-244.998,0,0.112462,0.121367,0.0585432
+openai-community/gpt2-xl,GPT-2,48,relstep,exp_3,3 exponential regimes (2 breaks in t),6,46,True,0.946466,-232.722,12.2758,0.139944,0.12237,0.0585432
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,power,power law  (log y ~ log t),2,22,True,0.872801,-41.3258,90.9352,0.392732,0.948956,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,exponential,exponential  (log y ~ t),2,22,True,0.960018,-66.7867,65.4743,0.218226,0.440815,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,logarithmic,logarithmic  (y ~ log t),2,22,False,nan,nan,nan,nan,nan,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,linear,linear  (y ~ t),2,22,False,nan,nan,nan,nan,nan,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.960026,-64.0893,68.1717,0.256911,0.885695,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,quad_loglog,quadratic in log-log,3,22,True,0.937153,-54.1349,78.126,0.340582,0.928034,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.964996,-67.0103,65.2507,0.229156,1.12367,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.962021,-65.2156,67.0454,0.249167,0.900937,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,cubic_logt,cubic in log t,4,22,True,0.983163,-80.0916,52.1694,0.325464,0.723446,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,cubic_t,cubic in t,4,22,True,0.989146,-89.7519,42.5091,0.154308,0.836339,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,power_2,2 power-law regimes (break in log t),4,22,True,0.997377,-120.993,11.2678,0.0749667,0.276644,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,exp_2,2 exponential regimes (break in t),4,22,True,0.977006,-73.2357,59.0253,0.185176,0.678026,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,power_then_exp,"power law, then exponential",4,22,True,0.997724,-124.122,8.13928,0.0573166,0.141265,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.998869,-132.261,0,0.0423188,0.407668,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,norm,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.998121,-121.083,11.1776,0.0696898,0.120685,0.026435
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,power,power law  (log y ~ log t),2,22,True,0.292819,22.0379,15.7162,1.86453,2.78815,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,exponential,exponential  (log y ~ t),2,22,True,0.495098,14.6256,8.30389,1.43637,2.25927,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,logarithmic,logarithmic  (y ~ log t),2,22,False,nan,nan,nan,nan,nan,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,linear,linear  (y ~ t),2,22,False,nan,nan,nan,nan,nan,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.675392,7.60891,1.28724,1.404,0.766706,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,quad_loglog,quadratic in log-log,3,22,True,0.69384,6.32168,0,1.35293,1.06083,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.637441,10.0414,3.71975,1.35659,0.515335,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.621604,10.982,4.66033,1.27343,0.546062,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,cubic_logt,cubic in log t,4,22,True,0.69778,9.05629,2.73462,2.24151,3.69633,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,cubic_t,cubic in t,4,22,True,0.642763,12.7357,6.41403,1.57131,4.10073,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,power_2,2 power-law regimes (break in log t),4,22,True,0.663415,11.4256,5.10397,1.61771,1.85104,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,exp_2,2 exponential regimes (break in t),4,22,True,0.701083,8.81454,2.49286,1.4748,1.40767,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,power_then_exp,"power law, then exponential",4,22,True,0.718276,7.51129,1.18961,1.54091,1.38722,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.78222,9.09467,2.773,1.72086,2.7054,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,velocity,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.742963,12.7408,6.41916,1.64712,2.59884,1.06563
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,power,power law  (log y ~ log t),2,22,True,0.617311,-92.336,15.6223,0.135949,0.131845,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,exponential,exponential  (log y ~ t),2,22,True,0.440101,-83.9642,23.9941,0.153943,0.172372,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,logarithmic,logarithmic  (y ~ log t),2,22,True,0.555793,-89.0565,18.9019,0.147661,0.180426,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,linear,linear  (y ~ t),2,22,True,0.401855,-82.5105,25.4478,0.161844,0.267525,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.695502,-94.6625,13.2959,0.139178,0.236518,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,quad_loglog,quadratic in log-log,3,22,True,0.744855,-98.5528,9.40557,0.128106,0.184384,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.533396,-85.2725,22.6858,0.159308,0.426131,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.597616,-88.5301,19.4282,0.13846,0.13554,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,cubic_logt,cubic in log t,4,22,True,0.854954,-107.958,0,0.0800262,0.0976789,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,cubic_t,cubic in t,4,22,True,0.790415,-99.8606,8.0977,0.11635,0.544043,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,power_2,2 power-law regimes (break in log t),4,22,True,0.814033,-102.491,5.46738,0.135198,0.11023,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,exp_2,2 exponential regimes (break in t),4,22,True,0.810593,-102.088,5.87059,0.117704,0.104213,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,power_then_exp,"power law, then exponential",4,22,True,0.820438,-103.262,4.69624,0.136983,0.110196,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.884953,-105.809,2.14937,0.095544,0.107234,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,direction,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.862315,-101.857,6.10127,0.114726,0.302895,0.052445
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,power,power law  (log y ~ log t),2,22,True,0.467656,-60.8228,30.1702,0.276113,0.427108,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,exponential,exponential  (log y ~ t),2,22,True,0.224931,-52.5582,38.4348,0.312067,0.534868,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,logarithmic,logarithmic  (y ~ log t),2,22,True,0.226661,-52.6074,38.3856,0.329198,0.839912,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,linear,linear  (y ~ t),2,22,True,0.0789408,-48.7617,42.2314,0.347898,1.45555,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.806922,-80.4334,10.5596,0.179202,0.312071,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,quad_loglog,quadratic in log-log,3,22,True,0.852632,-86.377,4.61604,0.142911,0.202037,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.574513,-63.0503,27.9428,0.266139,0.871575,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.438187,-56.9357,34.0573,0.28161,0.439819,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,cubic_logt,cubic in log t,4,22,True,0.863314,-85.0128,5.98024,0.137001,0.209848,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,cubic_t,cubic in t,4,22,True,0.895848,-90.993,0,0.135821,0.265192,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,power_2,2 power-law regimes (break in log t),4,22,True,0.847744,-82.6394,8.35365,0.160669,0.214083,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,exp_2,2 exponential regimes (break in t),4,22,True,0.820013,-78.9584,12.0347,0.192451,0.197371,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,power_then_exp,"power law, then exponential",4,22,True,0.847181,-82.5582,8.43486,0.166292,0.18665,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.893515,-83.2587,7.73435,0.187795,0.403994,0.0904672
+HuggingFaceTB/SmolLM2-1.7B,SmolLM2,24,relstep,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.865027,-78.0432,12.9499,0.207802,0.505955,0.0904672
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,power,power law  (log y ~ log t),2,30,True,0.772882,-57.9378,157.235,0.389458,0.937373,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,exponential,exponential  (log y ~ t),2,30,True,0.940296,-98.0199,117.153,0.196531,0.57061,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,logarithmic,logarithmic  (y ~ log t),2,30,False,nan,nan,nan,nan,nan,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,linear,linear  (y ~ t),2,30,False,nan,nan,nan,nan,nan,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.952714,-102.537,112.637,0.192539,0.701303,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,quad_loglog,quadratic in log-log,3,30,True,0.913078,-84.2729,130.9,0.276689,0.781723,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.975183,-121.877,93.296,0.134693,0.782244,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.973724,-120.164,95.009,0.138995,0.739913,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,cubic_logt,cubic in log t,4,30,True,0.969867,-113.378,101.795,0.239412,0.696138,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,cubic_t,cubic in t,4,30,True,0.996821,-180.845,34.3284,0.0506344,0.195893,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,power_2,2 power-law regimes (break in log t),4,30,True,0.996257,-175.947,39.2258,0.0550269,0.460333,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,exp_2,2 exponential regimes (break in t),4,30,True,0.995177,-168.342,46.8312,0.0583901,0.651116,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,power_then_exp,"power law, then exponential",4,30,True,0.996847,-181.095,34.0784,0.0599846,0.641975,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.99838,-195.02,20.1529,0.04683,0.400765,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,norm,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.999172,-215.173,0,0.0315989,0.229191,0.0177415
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,power,power law  (log y ~ log t),2,30,True,0.538407,4.61209,48.9812,1.10074,2.46591,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,exponential,exponential  (log y ~ t),2,30,True,0.767077,-15.9071,28.462,0.772692,1.98919,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,logarithmic,logarithmic  (y ~ log t),2,30,False,nan,nan,nan,nan,nan,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,linear,linear  (y ~ t),2,30,False,nan,nan,nan,nan,nan,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.847725,-26.1791,18.19,0.681411,1.82279,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,quad_loglog,quadratic in log-log,3,30,True,0.777858,-14.8502,29.5189,0.864368,2.07249,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.899408,-38.6175,5.7516,0.53376,1.44209,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.908153,-41.3462,3.02293,0.491951,1.24441,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,cubic_logt,cubic in log t,4,30,True,0.886908,-32.4269,11.9422,0.757332,1.56427,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,cubic_t,cubic in t,4,30,True,0.90957,-39.1357,5.2334,0.517642,0.406853,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,power_2,2 power-law regimes (break in log t),4,30,True,0.924046,-44.3691,0,0.461387,1.16321,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,exp_2,2 exponential regimes (break in t),4,30,True,0.923751,-44.2527,0.116428,0.457478,1.22205,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,power_then_exp,"power law, then exponential",4,30,True,0.9223,-43.6873,0.681798,0.481363,1.67558,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.926131,-39.1517,5.21736,0.50609,2.13571,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,velocity,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.927339,-39.6464,4.72271,0.505375,1.76839,0.576523
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,power,power law  (log y ~ log t),2,30,True,0.136112,-129.881,16.9218,0.116603,0.182946,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,exponential,exponential  (log y ~ t),2,30,True,0.0510576,-127.064,19.739,0.11987,0.233455,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,logarithmic,logarithmic  (y ~ log t),2,30,True,0.127377,-129.579,17.2236,0.117457,0.186446,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,linear,linear  (y ~ t),2,30,True,0.0451221,-126.877,19.926,0.120492,0.244261,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.274839,-132.654,14.149,0.109438,0.164319,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,quad_loglog,quadratic in log-log,3,30,True,0.247524,-131.545,15.2582,0.111069,0.172992,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.296204,-133.551,13.2518,0.10765,0.121936,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.126441,-127.068,19.7344,0.116997,0.188031,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,cubic_logt,cubic in log t,4,30,True,0.275941,-130.022,16.7803,0.161934,0.172618,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,cubic_t,cubic in t,4,30,True,0.306408,-131.312,15.4906,0.112867,0.611491,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,power_2,2 power-law regimes (break in log t),4,30,True,0.375283,-134.45,12.3531,0.103558,0.66177,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,exp_2,2 exponential regimes (break in t),4,30,True,0.378182,-134.589,12.2135,0.10316,0.926361,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,power_then_exp,"power law, then exponential",4,30,True,0.363816,-133.904,12.8987,0.10384,0.767693,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.623596,-143.597,3.20616,0.0887417,0.837237,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,direction,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.661748,-146.803,0,0.08525,0.907553,0.0715417
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,power,power law  (log y ~ log t),2,30,True,0.0323005,-91.4671,30.1002,0.231196,0.44115,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,exponential,exponential  (log y ~ t),2,30,True,0.00530307,-90.6416,30.9257,0.223513,0.500836,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,logarithmic,logarithmic  (y ~ log t),2,30,True,0.0073538,-90.7035,30.8638,0.240319,0.494439,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,linear,linear  (y ~ t),2,30,True,-0.00839205,-90.2314,31.3359,0.22901,0.577795,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.576514,-113.781,7.78682,0.156373,0.230028,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,quad_loglog,quadratic in log-log,3,30,True,0.539065,-111.238,10.3289,0.157671,0.283484,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.520693,-110.066,11.5014,0.166805,0.229323,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.133322,-92.2961,29.2712,0.201215,0.448334,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,cubic_logt,cubic in log t,4,30,True,0.561345,-110.048,11.5195,0.254876,0.330689,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,cubic_t,cubic in t,4,30,True,0.572052,-110.789,10.7781,0.168682,0.430528,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,power_2,2 power-law regimes (break in log t),4,30,True,0.639221,-115.911,5.6561,0.15122,0.965321,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,exp_2,2 exponential regimes (break in t),4,30,True,0.560934,-110.02,11.5476,0.164036,1.30906,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,power_then_exp,"power law, then exponential",4,30,True,0.621146,-114.445,7.12259,0.157233,1.14254,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.755799,-121.567,0,0.134458,0.856407,0.109348
+HuggingFaceTB/SmolLM2-360M,SmolLM2,32,relstep,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.676427,-113.124,8.44303,0.182096,1.14416,0.109348
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,power,power law  (log y ~ log t),2,26,True,0.697503,-51.839,114.226,0.370483,0.885851,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,exponential,exponential  (log y ~ t),2,26,True,0.866398,-73.0864,92.9788,0.247821,0.666802,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,logarithmic,logarithmic  (y ~ log t),2,26,False,nan,nan,nan,nan,nan,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,linear,linear  (y ~ t),2,26,False,nan,nan,nan,nan,nan,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.88867,-75.2588,90.8064,0.26421,0.863317,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,quad_loglog,quadratic in log-log,3,26,True,0.830195,-64.2828,101.782,0.34015,0.891269,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.938589,-90.7264,75.3388,0.185977,0.933693,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.952081,-97.1764,68.8889,0.154838,0.865172,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,cubic_logt,cubic in log t,4,26,True,0.95134,-93.9636,72.1017,0.279991,0.712926,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,cubic_t,cubic in t,4,26,True,0.993692,-147.082,18.983,0.0705126,0.131229,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,power_2,2 power-law regimes (break in log t),4,26,True,0.994081,-148.737,17.3278,0.0708777,0.424541,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,exp_2,2 exponential regimes (break in t),4,26,True,0.984387,-123.519,42.5458,0.0903233,0.750639,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,power_then_exp,"power law, then exponential",4,26,True,0.995933,-158.492,7.57283,0.0479607,0.76492,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.997334,-162.955,3.11022,0.0607321,0.53011,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,norm,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.997634,-166.065,0,0.0499835,0.357954,0.0247097
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,power,power law  (log y ~ log t),2,26,True,0.438579,-5.45654,103.845,0.894539,2.13984,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,exponential,exponential  (log y ~ t),2,26,True,0.652845,-17.9547,91.347,0.70697,2.03252,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,logarithmic,logarithmic  (y ~ log t),2,26,False,nan,nan,nan,nan,nan,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,linear,linear  (y ~ t),2,26,False,nan,nan,nan,nan,nan,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.759742,-24.955,84.3467,0.695972,2.23098,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,quad_loglog,quadratic in log-log,3,26,True,0.649125,-15.1085,94.1933,0.876386,2.29797,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.892256,-45.8059,63.4958,0.431569,1.8818,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.929117,-56.6929,52.6088,0.312291,1.20816,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,cubic_logt,cubic in log t,4,26,True,0.911212,-48.0233,61.2784,0.711175,1.58969,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,cubic_t,cubic in t,4,26,True,0.955506,-65.9866,43.3151,0.312583,2.41843,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,power_2,2 power-law regimes (break in log t),4,26,True,0.969745,-76.0144,33.2873,0.237276,0.171803,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,exp_2,2 exponential regimes (break in t),4,26,True,0.9671,-73.8353,35.4664,0.258368,0.597102,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,power_then_exp,"power law, then exponential",4,26,True,0.970105,-76.3254,32.9763,0.249272,0.44937,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.991545,-102.647,6.65493,0.158122,0.237363,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,velocity,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.993455,-109.302,0,0.130567,0.167148,0.145426
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,power,power law  (log y ~ log t),2,26,True,0.696088,-112.503,22.0717,0.113182,0.129571,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,exponential,exponential  (log y ~ t),2,26,True,0.6251,-107.045,27.5296,0.124684,0.248604,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,logarithmic,logarithmic  (y ~ log t),2,26,True,0.693905,-112.317,22.2578,0.112571,0.141701,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,linear,linear  (y ~ t),2,26,True,0.582743,-104.262,30.3127,0.13141,0.342653,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.69609,-109.934,24.6407,0.119949,0.195801,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,quad_loglog,quadratic in log-log,3,26,True,0.698305,-110.124,24.4505,0.118766,0.195227,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.726338,-112.66,21.9149,0.11341,0.142388,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.697727,-110.075,24.5003,0.113693,0.18317,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,cubic_logt,cubic in log t,4,26,True,0.746071,-111.792,22.7829,0.120988,0.124836,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,cubic_t,cubic in t,4,26,True,0.731941,-110.384,24.1909,0.120716,1.24719,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,power_2,2 power-law regimes (break in log t),4,26,True,0.719215,-109.178,25.3968,0.130354,0.546941,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,exp_2,2 exponential regimes (break in t),4,26,True,0.796477,-117.545,17.0297,0.100647,0.603187,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,power_then_exp,"power law, then exponential",4,26,True,0.720603,-109.307,25.268,0.118982,0.622214,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.822916,-114.647,19.928,0.12487,0.554614,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,direction,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.917717,-134.575,0,0.0795521,0.492271,0.0728777
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,power,power law  (log y ~ log t),2,26,True,0.401032,-90.5283,47.8192,0.171757,0.353794,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,exponential,exponential  (log y ~ t),2,26,True,0.202476,-83.0844,55.2631,0.20004,0.507958,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,logarithmic,logarithmic  (y ~ log t),2,26,True,0.353398,-88.5387,49.8088,0.178158,0.409543,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,linear,linear  (y ~ t),2,26,True,0.158654,-81.6937,56.6538,0.204909,0.684452,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.625398,-100.162,38.1854,0.151146,0.31229,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,quad_loglog,quadratic in log-log,3,26,True,0.554771,-95.6712,42.6763,0.174343,0.354228,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.704729,-106.349,31.9982,0.128297,0.182552,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.38196,-87.1442,51.2033,0.174878,0.369593,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,cubic_logt,cubic in log t,4,26,True,0.728054,-105.675,32.6725,0.132867,0.162586,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,cubic_t,cubic in t,4,26,True,0.724823,-105.368,32.9796,0.13213,1.1456,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,power_2,2 power-law regimes (break in log t),4,26,True,0.790036,-112.4,25.9471,0.110588,0.367685,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,exp_2,2 exponential regimes (break in t),4,26,True,0.820082,-116.416,21.9318,0.100455,0.679848,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,power_then_exp,"power law, then exponential",4,26,True,0.775665,-110.679,27.6684,0.118567,0.457108,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.885253,-121.593,16.754,0.100079,0.513975,0.0927066
+Qwen/Qwen2.5-1.5B,Qwen2.5,28,relstep,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.93976,-138.347,0,0.0820133,0.573119,0.0927066
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,power,power law  (log y ~ log t),2,34,True,0.748269,-66.558,148.696,0.382599,0.883488,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,exponential,exponential  (log y ~ t),2,34,True,0.890686,-94.9186,120.335,0.2507,0.579555,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,logarithmic,logarithmic  (y ~ log t),2,34,False,nan,nan,nan,nan,nan,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,linear,linear  (y ~ t),2,34,False,nan,nan,nan,nan,nan,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.895375,-93.9963,121.258,0.255387,0.831788,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,quad_loglog,quadratic in log-log,3,34,True,0.856144,-83.1697,132.084,0.304218,0.83125,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.921736,-103.866,111.388,0.222271,1.14468,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.919809,-103.039,112.215,0.235078,0.837747,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,cubic_logt,cubic in log t,4,34,True,0.909347,-96.2906,118.963,0.33694,0.967478,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,cubic_t,cubic in t,4,34,True,0.993986,-188.532,26.7218,0.0680671,0.69762,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,power_2,2 power-law regimes (break in log t),4,34,True,0.993055,-183.637,31.6169,0.0798951,0.85124,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,exp_2,2 exponential regimes (break in t),4,34,True,0.979509,-146.85,68.4035,0.111451,0.840186,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,power_then_exp,"power law, then exponential",4,34,True,0.993703,-186.967,28.2868,0.0658534,0.638922,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.995712,-194.302,20.9521,0.0788875,0.905926,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,norm,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.997685,-215.254,0,0.0417059,0.668522,0.0181389
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,power,power law  (log y ~ log t),2,34,True,0.434662,11.162,36.3932,1.20322,2.5488,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,exponential,exponential  (log y ~ t),2,34,True,0.612199,-1.65362,23.5775,0.987067,2.31352,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,logarithmic,logarithmic  (y ~ log t),2,34,False,nan,nan,nan,nan,nan,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,linear,linear  (y ~ t),2,34,False,nan,nan,nan,nan,nan,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.664143,-4.13018,21.101,1.00458,2.6807,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,quad_loglog,quadratic in log-log,3,34,True,0.598386,1.94923,27.1804,1.15612,2.58725,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.736993,-12.4434,12.7878,0.847444,3.23807,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.781654,-18.7708,6.46037,0.730483,2.52356,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,cubic_logt,cubic in log t,4,34,True,0.700366,-5.43107,19.8001,0.920487,2.95782,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,cubic_t,cubic in t,4,34,True,0.809751,-20.8748,4.35641,0.770076,2.50796,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,power_2,2 power-law regimes (break in log t),4,34,True,0.83263,-25.2312,0,0.705662,2.84319,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,exp_2,2 exponential regimes (break in t),4,34,True,0.823482,-23.4218,1.80939,0.703204,2.92874,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,power_then_exp,"power law, then exponential",4,34,True,0.83068,-24.8374,0.393803,0.711523,2.83055,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.848731,-22.9384,2.29273,0.966401,2.94926,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,velocity,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.850017,-23.2285,2.00264,0.813377,2.92567,0.750612
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,power,power law  (log y ~ log t),2,34,True,0.0538337,-127.718,18.9693,0.155117,0.0854871,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,exponential,exponential  (log y ~ t),2,34,True,0.0894885,-129.024,17.6633,0.149817,0.145253,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,logarithmic,logarithmic  (y ~ log t),2,34,True,0.0507343,-127.607,19.0805,0.155004,0.0826472,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,linear,linear  (y ~ t),2,34,True,0.0845676,-128.841,17.8466,0.150117,0.146761,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.110927,-127.422,19.2661,0.167482,0.306431,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,quad_loglog,quadratic in log-log,3,34,True,0.10392,-127.155,19.533,0.185213,0.186427,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.0917793,-126.697,19.9905,0.156576,0.581355,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.0945301,-126.8,19.8874,0.151284,0.525907,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,cubic_logt,cubic in log t,4,34,True,0.150673,-126.397,20.2904,0.244056,0.590569,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,cubic_t,cubic in t,4,34,True,0.267369,-131.422,15.2651,0.162253,0.191335,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,power_2,2 power-law regimes (break in log t),4,34,True,0.237447,-130.061,16.6261,0.165525,0.312163,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,exp_2,2 exponential regimes (break in t),4,34,True,0.211218,-128.912,17.776,0.165849,0.398508,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,power_then_exp,"power law, then exponential",4,34,True,0.179417,-127.568,19.1198,0.170655,0.386677,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.52605,-140.499,6.18852,0.151567,0.332087,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,direction,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.604921,-146.688,0,0.119355,0.435145,0.078788
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,power,power law  (log y ~ log t),2,34,True,0.000639848,-111.998,19.4565,0.197325,0.287903,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,exponential,exponential  (log y ~ t),2,34,True,0.00250243,-112.062,19.3931,0.192564,0.393486,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,logarithmic,logarithmic  (y ~ log t),2,34,True,-0.00778556,-111.713,19.742,0.198935,0.28533,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,linear,linear  (y ~ t),2,34,True,-0.00589945,-111.776,19.6783,0.193668,0.411448,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.0483196,-111.247,20.2073,0.202734,0.518381,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,quad_loglog,quadratic in log-log,3,34,True,0.0303704,-110.612,20.8426,0.211882,0.40446,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.135349,-114.508,16.9466,0.187617,0.734684,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.0695002,-112.013,19.4421,0.183513,0.684951,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,cubic_logt,cubic in log t,4,34,True,0.0368432,-108.26,23.1942,0.337771,0.80644,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,cubic_t,cubic in t,4,34,True,0.308103,-119.507,11.9477,0.193187,0.282559,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,power_2,2 power-law regimes (break in log t),4,34,True,0.261078,-117.271,14.1834,0.177659,0.529982,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,exp_2,2 exponential regimes (break in t),4,34,True,0.321579,-120.176,11.2789,0.168658,0.614419,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,power_then_exp,"power law, then exponential",4,34,True,0.255681,-117.024,14.4308,0.178952,0.603367,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.559473,-129.125,2.32969,0.17145,0.556535,0.100578
+Qwen/Qwen2.5-3B,Qwen2.5,36,relstep,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.588647,-131.455,0,0.152986,0.628361,0.100578
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,power,power law  (log y ~ log t),2,26,True,0.830043,-21.3293,138.314,0.691426,1.51943,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,exponential,exponential  (log y ~ t),2,26,True,0.982996,-81.1846,78.4587,0.207729,0.592752,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,logarithmic,logarithmic  (y ~ log t),2,26,False,nan,nan,nan,nan,nan,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,linear,linear  (y ~ t),2,26,False,nan,nan,nan,nan,nan,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.991344,-96.1704,63.4729,0.174478,0.482556,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,quad_loglog,quadratic in log-log,3,26,True,0.971704,-65.3732,94.2702,0.360033,0.832921,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.995383,-112.508,47.1349,0.11542,0.223456,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.994899,-109.919,49.7244,0.119703,0.297258,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,cubic_logt,cubic in log t,4,26,True,0.995641,-111.194,48.4489,0.181475,0.316648,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,cubic_t,cubic in t,4,26,True,0.995412,-109.861,49.7825,0.125283,0.91776,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,power_2,2 power-law regimes (break in log t),4,26,True,0.994566,-105.461,54.1828,0.13274,0.294526,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,exp_2,2 exponential regimes (break in t),4,26,True,0.997958,-130.914,28.7292,0.0848179,0.15131,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,power_then_exp,"power law, then exponential",4,26,True,0.994834,-106.777,52.8663,0.162794,0.422186,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.999474,-159.643,0,0.0496763,0.0731597,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,norm,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.998923,-141.022,18.6216,0.0565338,0.185268,0.0299777
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,power,power law  (log y ~ log t),2,26,True,0.792725,17.0826,93.2998,1.44131,3.02227,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,exponential,exponential  (log y ~ t),2,26,True,0.964822,-29.0315,47.1856,0.562241,1.26563,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,logarithmic,logarithmic  (y ~ log t),2,26,False,nan,nan,nan,nan,nan,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,linear,linear  (y ~ t),2,26,False,nan,nan,nan,nan,nan,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.981486,-43.1515,33.0656,0.448253,0.665311,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,quad_loglog,quadratic in log-log,3,26,True,0.960427,-23.4016,52.8155,0.7697,1.46679,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.984221,-47.3082,28.9089,0.392823,0.760689,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.984589,-47.922,28.2952,0.386582,0.890949,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,cubic_logt,cubic in log t,4,26,True,0.986382,-48.3232,27.8939,0.44466,0.349956,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,cubic_t,cubic in t,4,26,True,0.985792,-47.2209,28.9962,0.391867,3.95976,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,power_2,2 power-law regimes (break in log t),4,26,True,0.993515,-67.614,8.60315,0.263381,0.270577,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,exp_2,2 exponential regimes (break in t),4,26,True,0.990802,-58.5257,17.6915,0.303042,1.14165,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,power_then_exp,"power law, then exponential",4,26,True,0.989108,-54.1309,22.0862,0.335882,1.05887,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.995169,-68.7517,7.46547,0.292942,0.515901,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,velocity,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.996375,-76.2171,0,0.202408,1.12691,0.159469
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,power,power law  (log y ~ log t),2,26,True,0.477346,-103.614,17.9586,0.133432,0.177862,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,exponential,exponential  (log y ~ t),2,26,True,0.498675,-104.697,16.8753,0.130599,0.146488,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,logarithmic,logarithmic  (y ~ log t),2,26,True,0.483364,-103.915,17.6575,0.1323,0.177245,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,linear,linear  (y ~ t),2,26,True,0.498995,-104.714,16.8587,0.130394,0.140867,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.503178,-102.362,19.2099,0.134204,0.273923,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,quad_loglog,quadratic in log-log,3,26,True,0.493743,-101.873,19.699,0.135403,0.222871,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.499424,-102.167,19.4056,0.136479,0.52838,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.499806,-102.186,19.3857,0.141305,0.174018,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,cubic_logt,cubic in log t,4,26,True,0.510216,-99.9194,21.6528,0.135936,0.396769,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,cubic_t,cubic in t,4,26,True,0.611844,-105.966,15.6063,0.12789,1.16757,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,power_2,2 power-law regimes (break in log t),4,26,True,0.632599,-107.395,14.1775,0.121292,0.509993,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,exp_2,2 exponential regimes (break in t),4,26,True,0.577846,-103.783,17.7893,0.129976,0.559962,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,power_then_exp,"power law, then exponential",4,26,True,0.629745,-107.194,14.3787,0.122476,0.562159,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.778743,-114.064,7.50845,0.115003,0.521008,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,direction,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.83424,-121.572,0,0.10062,0.597234,0.0621987
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,power,power law  (log y ~ log t),2,26,True,0.152077,-81.7553,13.7492,0.205379,0.159965,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,exponential,exponential  (log y ~ t),2,26,True,0.0926216,-79.9933,15.5112,0.211024,0.156592,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,logarithmic,logarithmic  (y ~ log t),2,26,True,0.13619,-81.2727,14.2319,0.20749,0.158499,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,linear,linear  (y ~ t),2,26,True,0.0814613,-79.6755,15.8291,0.212288,0.157979,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.194489,-80.5203,14.9842,0.207057,0.423305,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,quad_loglog,quadratic in log-log,3,26,True,0.215168,-81.1965,14.3081,0.201269,0.296125,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.118092,-78.1644,17.3401,0.219525,0.866399,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.144832,-78.9649,16.5396,0.206174,0.159488,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,cubic_logt,cubic in log t,4,26,True,0.234602,-79.0345,16.47,0.203593,0.530309,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,cubic_t,cubic in t,4,26,True,0.381302,-84.5668,10.9378,0.192628,1.288,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,power_2,2 power-law regimes (break in log t),4,26,True,0.23247,-78.9622,16.5423,0.218705,0.757741,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,exp_2,2 exponential regimes (break in t),4,26,True,0.225422,-78.7246,16.78,0.218753,0.81247,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,power_then_exp,"power law, then exponential",4,26,True,0.231218,-78.9198,16.5847,0.213735,0.870367,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.662392,-93.7995,1.70501,0.150986,0.808988,0.118906
+Qwen/Qwen3-1.7B-Base,Qwen3,28,relstep,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.683821,-95.5045,0,0.141442,0.257252,0.118906
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,power,power law  (log y ~ log t),2,34,True,0.796239,-47.4728,157.149,0.499409,1.19449,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,exponential,exponential  (log y ~ t),2,34,True,0.928303,-82.9858,121.636,0.294561,0.67616,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,logarithmic,logarithmic  (y ~ log t),2,34,False,nan,nan,nan,nan,nan,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,linear,linear  (y ~ t),2,34,False,nan,nan,nan,nan,nan,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.930121,-81.4462,123.175,0.317103,1.03498,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,quad_loglog,quadratic in log-log,3,34,True,0.888459,-65.5467,139.075,0.41153,1.13672,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.949637,-92.5816,112.04,0.264738,1.04311,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.945534,-89.9187,114.703,0.280737,1.11997,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,cubic_logt,cubic in log t,4,34,True,0.963421,-100.874,103.747,0.431137,0.807343,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,cubic_t,cubic in t,4,34,True,0.979497,-120.558,84.0634,0.174817,1.96699,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,power_2,2 power-law regimes (break in log t),4,34,True,0.991553,-150.705,53.9161,0.105956,0.0635353,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,exp_2,2 exponential regimes (break in t),4,34,True,0.968942,-106.438,98.1836,0.205907,0.898554,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,power_then_exp,"power law, then exponential",4,34,True,0.991964,-152.403,52.218,0.101928,0.221983,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.996176,-171.924,32.6969,0.103709,0.108792,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,norm,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.998538,-204.621,0,0.0466525,0.0978627,0.026328
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,power,power law  (log y ~ log t),2,34,True,0.672363,7.60925,28.3791,1.12606,2.13616,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,exponential,exponential  (log y ~ t),2,34,True,0.805205,-10.0693,10.7005,0.851737,1.32735,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,logarithmic,logarithmic  (y ~ log t),2,34,False,nan,nan,nan,nan,nan,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,linear,linear  (y ~ t),2,34,False,nan,nan,nan,nan,nan,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.810458,-8.58587,12.1839,0.869855,1.8347,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,quad_loglog,quadratic in log-log,3,34,True,0.772717,-2.41205,18.3578,0.94687,1.95292,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.834714,-13.2415,7.52827,0.820585,2.01734,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.833185,-12.9286,7.84123,0.838674,1.93851,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,cubic_logt,cubic in log t,4,34,True,0.825694,-8.85569,11.9141,1.30438,1.92183,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,cubic_t,cubic in t,4,34,True,0.875862,-20.3959,0.373951,0.715533,2.17249,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,power_2,2 power-law regimes (break in log t),4,34,True,0.872681,-19.5356,1.23417,0.755896,0.387187,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,exp_2,2 exponential regimes (break in t),4,34,True,0.858742,-16.0033,4.76653,0.785933,1.70928,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,power_then_exp,"power law, then exponential",4,34,True,0.876124,-20.4677,0.302135,0.719233,0.405546,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.888613,-18.3491,2.42072,0.802904,0.425167,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,velocity,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.896267,-20.7698,0,0.805545,0.452569,0.859608
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,power,power law  (log y ~ log t),2,34,True,0.338495,-128.836,23.6752,0.156221,0.248237,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,exponential,exponential  (log y ~ t),2,34,True,0.545554,-141.601,10.9103,0.125445,0.173822,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,logarithmic,logarithmic  (y ~ log t),2,34,True,0.365802,-130.27,22.2419,0.151024,0.255463,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,linear,linear  (y ~ t),2,34,True,0.558433,-142.579,9.93276,0.123322,0.173718,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.657865,-148.84,3.6715,0.111055,0.091594,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,quad_loglog,quadratic in log-log,3,34,True,0.687747,-151.947,0.564175,0.108957,0.104164,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.592541,-142.899,9.61247,0.12475,0.102677,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.591136,-142.782,9.72948,0.122749,0.115902,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,cubic_logt,cubic in log t,4,34,True,0.688073,-149.404,3.1079,0.139842,0.143778,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,cubic_t,cubic in t,4,34,True,0.661503,-146.624,5.88735,0.114787,0.949256,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,power_2,2 power-law regimes (break in log t),4,34,True,0.713477,-152.292,0.219604,0.108226,0.141444,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,exp_2,2 exponential regimes (break in t),4,34,True,0.715322,-152.512,0,0.108594,0.103648,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,power_then_exp,"power law, then exponential",4,34,True,0.707477,-151.587,0.924295,0.119929,0.107538,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.729768,-148.55,3.9611,0.125409,0.301218,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,direction,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.74364,-150.342,2.16947,0.114209,0.317851,0.0577792
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,power,power law  (log y ~ log t),2,34,True,0.297951,-122.569,3.31526,0.167005,0.133236,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,exponential,exponential  (log y ~ t),2,34,True,0.279742,-121.698,4.18583,0.166964,0.138974,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,logarithmic,logarithmic  (y ~ log t),2,34,True,0.298689,-122.604,3.27945,0.166774,0.136714,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,linear,linear  (y ~ t),2,34,True,0.261133,-120.831,5.05313,0.169895,0.14585,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.299973,-120.254,5.63006,0.173688,0.130062,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,quad_loglog,quadratic in log-log,3,34,True,0.314283,-120.956,4.92784,0.169221,0.133115,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.346544,-122.594,3.28937,0.167341,0.322327,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.306916,-120.593,5.29116,0.168318,0.129325,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,cubic_logt,cubic in log t,4,34,True,0.430426,-124.686,1.19753,0.187608,0.314928,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,cubic_t,cubic in t,4,34,True,0.349216,-120.154,5.72937,0.175279,1.40392,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,power_2,2 power-law regimes (break in log t),4,34,True,0.402882,-123.081,2.80325,0.165288,0.132561,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,exp_2,2 exponential regimes (break in t),4,34,True,0.397137,-122.755,3.12881,0.161644,0.42813,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,power_then_exp,"power law, then exponential",4,34,True,0.340862,-119.721,6.16306,0.178491,0.373459,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.526479,-125.234,0.649829,0.168087,0.409702,0.0955605
+Qwen/Qwen3-4B-Base,Qwen3,36,relstep,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.535443,-125.884,0,0.173064,0.442855,0.0955605
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,power,power law  (log y ~ log t),2,22,True,0.775167,-41.1646,99.172,0.40045,0.884859,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,exponential,exponential  (log y ~ t),2,22,True,0.946364,-72.6936,67.643,0.187929,0.479888,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,logarithmic,logarithmic  (y ~ log t),2,22,False,nan,nan,nan,nan,nan,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,linear,linear  (y ~ t),2,22,False,nan,nan,nan,nan,nan,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.969509,-82.4169,57.9197,0.17873,0.378749,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,quad_loglog,quadratic in log-log,3,22,True,0.937338,-66.5702,73.7664,0.285302,0.571718,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.982412,-94.522,45.8146,0.119486,0.101343,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.98209,-94.1223,46.2143,0.120799,0.0988873,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,cubic_logt,cubic in log t,4,22,True,0.988305,-100.48,39.8565,0.140264,0.0909947,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,cubic_t,cubic in t,4,22,True,0.982598,-91.7364,48.6002,0.138316,1.4721,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,power_2,2 power-law regimes (break in log t),4,22,True,0.998089,-140.337,0,0.0376882,0.0655838,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,exp_2,2 exponential regimes (break in t),4,22,True,0.992448,-110.1,30.2367,0.0877215,0.182275,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,power_then_exp,"power law, then exponential",4,22,True,0.996351,-126.102,14.2345,0.0534152,0.277489,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.998277,-135.367,4.96933,0.0442941,0.115845,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,norm,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.996346,-118.829,21.508,0.0843518,0.271666,0.0381368
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,power,power law  (log y ~ log t),2,22,True,0.65966,-6.46774,56.969,0.864251,1.72664,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,exponential,exponential  (log y ~ t),2,22,True,0.863065,-26.4974,36.9393,0.535227,1.02992,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,logarithmic,logarithmic  (y ~ log t),2,22,False,nan,nan,nan,nan,nan,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,linear,linear  (y ~ t),2,22,False,nan,nan,nan,nan,nan,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.920333,-35.712,27.7247,0.512775,0.45728,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,quad_loglog,quadratic in log-log,3,22,True,0.872293,-25.3305,38.1062,0.733033,0.9919,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.94046,-42.1185,21.3183,0.379606,0.876047,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.939403,-41.7315,21.7052,0.373716,2.61926,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,cubic_logt,cubic in log t,4,22,True,0.960702,-48.2396,15.1971,0.316924,0.805619,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,cubic_t,cubic in t,4,22,True,0.94225,-39.7704,23.6663,0.430149,5.27513,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,power_2,2 power-law regimes (break in log t),4,22,True,0.97745,-60.4593,2.97746,0.247905,0.936974,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,exp_2,2 exponential regimes (break in t),4,22,True,0.96713,-52.169,11.2677,0.306596,1.4317,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,power_then_exp,"power law, then exponential",4,22,True,0.969865,-54.0803,9.35641,0.312086,1.46262,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.985832,-63.4367,0,0.244595,0.621211,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,velocity,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.980997,-56.9776,6.45914,0.288586,1.15018,0.162164
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,power,power law  (log y ~ log t),2,22,True,0.517207,-94.5269,6.12731,0.115595,0.0710351,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,exponential,exponential  (log y ~ t),2,22,True,0.455543,-91.8825,8.77172,0.120589,0.0585614,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,logarithmic,logarithmic  (y ~ log t),2,22,True,0.513346,-94.3517,6.30252,0.115193,0.0686874,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,linear,linear  (y ~ t),2,22,True,0.436394,-91.122,9.53216,0.122409,0.0648466,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.51832,-91.8759,8.77825,0.129324,0.175671,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,quad_loglog,quadratic in log-log,3,22,True,0.517217,-91.8256,8.82861,0.135818,0.102512,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.517052,-91.8181,8.83612,0.120158,0.513712,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.516494,-91.7927,8.86154,0.115449,0.0676579,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,cubic_logt,cubic in log t,4,22,True,0.571155,-91.4123,9.24185,0.133932,0.525403,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,cubic_t,cubic in t,4,22,True,0.575764,-91.6501,9.0041,0.134356,1.36445,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,power_2,2 power-law regimes (break in log t),4,22,True,0.547529,-90.2326,10.4216,0.142771,0.374131,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,exp_2,2 exponential regimes (break in t),4,22,True,0.625146,-94.3726,6.28155,0.112019,0.424624,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,power_then_exp,"power law, then exponential",4,22,True,0.554162,-90.5575,10.0967,0.136018,0.425848,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.716488,-93.2698,7.3844,0.138167,0.347849,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,direction,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.797326,-100.654,0,0.103246,0.412505,0.0584395
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,power,power law  (log y ~ log t),2,22,True,0.331063,-78.7209,19.5441,0.161375,0.0662435,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,exponential,exponential  (log y ~ t),2,22,True,0.219898,-75.3388,22.9262,0.175384,0.0648441,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,logarithmic,logarithmic  (y ~ log t),2,22,True,0.308446,-77.9894,20.2756,0.163811,0.0651446,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,linear,linear  (y ~ t),2,22,True,0.200334,-74.7938,23.4711,0.176886,0.0654581,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,22,True,0.398821,-78.3687,19.8963,0.163999,0.36313,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,quad_loglog,quadratic in log-log,3,22,True,0.397253,-78.3114,19.9536,0.173016,0.212384,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,22,True,0.326035,-75.8544,22.4106,0.171517,0.888105,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,stretched,stretched exponential  (log y ~ t^c),3,22,True,0.320371,-75.6703,22.5947,0.162797,0.0662789,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,cubic_logt,cubic in log t,4,22,True,0.409455,-75.7417,22.5232,0.213698,0.738225,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,cubic_t,cubic in t,4,22,True,0.568428,-82.6412,15.6238,0.155205,1.47528,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,power_2,2 power-law regimes (break in log t),4,22,True,0.493521,-79.1201,19.1449,0.158668,0.595287,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,exp_2,2 exponential regimes (break in t),4,22,True,0.525659,-80.5623,17.7026,0.143167,0.560215,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,power_then_exp,"power law, then exponential",4,22,True,0.481406,-78.6001,19.6649,0.159772,0.694146,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,power_3,3 power-law regimes (2 breaks in log t),6,22,True,0.801537,-92.4844,5.7806,0.121146,0.506445,0.106177
+Qwen/Qwen3.5-2B-Base,Qwen3.5,24,relstep,exp_3,3 exponential regimes (2 breaks in t),6,22,True,0.847395,-98.265,0,0.112178,0.618733,0.106177
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,power,power law  (log y ~ log t),2,30,True,0.848466,-67.0466,109.252,0.332426,0.75936,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,exponential,exponential  (log y ~ t),2,30,True,0.96615,-112.013,64.2862,0.153288,0.290405,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,logarithmic,logarithmic  (y ~ log t),2,30,False,nan,nan,nan,nan,nan,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,linear,linear  (y ~ t),2,30,False,nan,nan,nan,nan,nan,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.966624,-109.957,66.3417,0.165919,0.453569,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,quad_loglog,quadratic in log-log,3,30,True,0.940038,-92.3806,83.9182,0.232459,0.585588,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.972951,-116.262,60.0365,0.14763,0.381297,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.970466,-113.626,62.6729,0.156875,0.484592,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,cubic_logt,cubic in log t,4,30,True,0.981051,-124.263,52.0361,0.260048,0.288436,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,cubic_t,cubic in t,4,30,True,0.980727,-123.754,52.5453,0.130211,1.50407,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,power_2,2 power-law regimes (break in log t),4,30,True,0.995959,-170.617,5.6816,0.0591771,0.0518636,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,exp_2,2 exponential regimes (break in t),4,30,True,0.980115,-122.816,53.4826,0.128401,0.415634,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,power_then_exp,"power law, then exponential",4,30,True,0.994982,-164.125,12.1735,0.0650659,0.230312,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.997099,-174.507,1.79179,0.0752857,0.100929,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,norm,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.997267,-176.299,0,0.0605322,0.148477,0.0419183
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,power,power law  (log y ~ log t),2,30,True,0.770457,-20.6379,77.465,0.703296,1.47625,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,exponential,exponential  (log y ~ t),2,30,True,0.910455,-48.8782,49.2246,0.438735,0.714861,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,logarithmic,logarithmic  (y ~ log t),2,30,False,nan,nan,nan,nan,nan,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,linear,linear  (y ~ t),2,30,False,nan,nan,nan,nan,nan,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.915507,-48.1419,49.9609,0.503612,0.871192,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,quad_loglog,quadratic in log-log,3,30,True,0.87225,-35.7396,62.3632,0.659891,1.21454,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.933858,-55.4876,42.6152,0.409151,0.259826,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.931675,-54.5138,43.5891,0.410585,0.378708,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,cubic_logt,cubic in log t,4,30,True,0.965021,-71.9226,26.1802,0.395051,0.1613,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,cubic_t,cubic in t,4,30,True,0.939745,-55.6075,42.4954,0.414671,4.65132,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,power_2,2 power-law regimes (break in log t),4,30,True,0.969965,-76.4939,21.6089,0.281162,0.300578,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,exp_2,2 exponential regimes (break in t),4,30,True,0.948659,-60.4104,37.6924,0.371404,0.571857,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,power_then_exp,"power law, then exponential",4,30,True,0.967728,-74.339,23.7639,0.290819,0.654496,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.988055,-98.1028,0,0.192952,0.327278,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,velocity,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.985152,-91.5775,6.52527,0.241925,0.557446,0.16302
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,power,power law  (log y ~ log t),2,30,True,0.429205,-121.206,3.83151,0.142227,0.113616,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,exponential,exponential  (log y ~ t),2,30,True,0.466469,-123.231,1.80609,0.128335,0.0716216,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,logarithmic,logarithmic  (y ~ log t),2,30,True,0.443466,-121.965,3.07247,0.137837,0.110907,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,linear,linear  (y ~ t),2,30,True,0.455225,-122.605,2.43179,0.129521,0.0710713,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.467417,-120.806,4.23137,0.153124,0.0841697,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,quad_loglog,quadratic in log-log,3,30,True,0.494455,-122.369,2.66833,0.156253,0.0706373,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.475914,-121.288,3.7489,0.136531,0.270747,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.471755,-121.051,3.98606,0.142898,0.0859533,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,cubic_logt,cubic in log t,4,30,True,0.576962,-125.037,0,0.157622,0.371476,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,cubic_t,cubic in t,4,30,True,0.478913,-118.784,6.25368,0.151997,0.930239,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,power_2,2 power-law regimes (break in log t),4,30,True,0.570262,-124.566,0.471394,0.155599,0.0759843,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,exp_2,2 exponential regimes (break in t),4,30,True,0.509803,-120.617,4.42036,0.147966,0.304573,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,power_then_exp,"power law, then exponential",4,30,True,0.498311,-119.922,5.11558,0.161285,0.257227,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.612412,-121.611,3.42658,0.164458,0.299406,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,direction,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.637059,-123.582,1.45552,0.1468,0.317377,0.0821308
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,power,power law  (log y ~ log t),2,30,True,0.484042,-113.206,13.4793,0.152073,0.0680021,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,exponential,exponential  (log y ~ t),2,30,True,0.398977,-108.628,18.0575,0.161478,0.087348,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,logarithmic,logarithmic  (y ~ log t),2,30,True,0.472709,-112.555,14.1311,0.153445,0.0663086,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,linear,linear  (y ~ t),2,30,True,0.366951,-107.071,19.615,0.165944,0.12346,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.490012,-111.077,15.6088,0.164018,0.162765,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,quad_loglog,quadratic in log-log,3,30,True,0.4849,-110.778,15.908,0.171433,0.0857568,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.490565,-111.109,15.5762,0.154683,0.561775,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.481399,-110.574,16.1112,0.151709,0.0662452,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,cubic_logt,cubic in log t,4,30,True,0.557503,-112.659,14.0271,0.154551,0.505655,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,cubic_t,cubic in t,4,30,True,0.551019,-112.222,14.4635,0.15911,1.06151,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,power_2,2 power-law regimes (break in log t),4,30,True,0.524568,-110.505,16.1808,0.172269,0.388173,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,exp_2,2 exponential regimes (break in t),4,30,True,0.592725,-115.147,11.5388,0.143173,0.422271,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,power_then_exp,"power law, then exponential",4,30,True,0.527509,-110.691,15.9946,0.159821,0.433535,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.69265,-117.54,9.14591,0.162011,0.362329,0.105223
+Qwen/Qwen3.5-4B-Base,Qwen3.5,32,relstep,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.773414,-126.686,0,0.116884,0.309961,0.105223
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,power,power law  (log y ~ log t),2,34,True,0.758845,-80.359,137.928,0.31729,0.715318,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,exponential,exponential  (log y ~ t),2,34,True,0.953717,-136.482,81.8056,0.134905,0.371897,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,logarithmic,logarithmic  (y ~ log t),2,34,False,nan,nan,nan,nan,nan,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,linear,linear  (y ~ t),2,34,True,-1.09516,-6.85288,211.434,0.582459,0.518661,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.973829,-153.453,64.8339,0.107417,0.326408,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,quad_loglog,quadratic in log-log,3,34,True,0.937768,-124.001,94.2858,0.178122,0.464457,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.989303,-183.872,34.4158,0.0667163,0.197078,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.988369,-181.025,37.262,0.0697735,0.242147,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,cubic_logt,cubic in log t,4,34,True,0.979323,-158.886,59.4017,0.161868,0.316761,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,cubic_t,cubic in t,4,34,True,0.993544,-198.463,19.8241,0.0528304,0.451782,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,power_2,2 power-law regimes (break in log t),4,34,True,0.990972,-187.061,31.2263,0.0676874,0.207535,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,exp_2,2 exponential regimes (break in t),4,34,True,0.994777,-205.665,12.6221,0.0479015,0.0551507,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,power_then_exp,"power law, then exponential",4,34,True,0.993677,-199.17,19.1175,0.0608213,0.0699339,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.994717,-199.545,18.7421,0.0732866,0.102735,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,norm,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.996956,-218.287,0,0.0441144,0.0707586,0.0228971
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,power,power law  (log y ~ log t),2,34,True,0.581065,-39.1098,64.9259,0.57618,1.15074,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,exponential,exponential  (log y ~ t),2,34,True,0.768436,-59.2669,44.7687,0.431799,0.833605,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,logarithmic,logarithmic  (y ~ log t),2,34,False,nan,nan,nan,nan,nan,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,linear,linear  (y ~ t),2,34,False,nan,nan,nan,nan,nan,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.802824,-62.3199,41.7158,0.413955,0.792116,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,quad_loglog,quadratic in log-log,3,34,True,0.755382,-54.9895,49.0462,0.457476,0.905209,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.844155,-70.318,33.7177,0.383838,0.715623,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.861745,-74.3898,29.6458,0.399753,0.743762,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,cubic_logt,cubic in log t,4,34,True,0.809505,-60.9126,43.1231,0.523808,0.859295,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,cubic_t,cubic in t,4,34,True,0.895987,-81.4863,22.5494,0.345748,0.487557,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,power_2,2 power-law regimes (break in log t),4,34,True,0.893594,-80.7131,23.3225,0.388457,0.753002,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,exp_2,2 exponential regimes (break in t),4,34,True,0.943898,-102.476,1.55964,0.323342,0.687505,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,power_then_exp,"power law, then exponential",4,34,True,0.89662,-81.6941,22.3416,0.434287,0.649792,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.950677,-101.123,2.91267,0.313266,0.77939,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,velocity,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.954727,-104.036,0,0.309323,0.675044,0.169421
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,power,power law  (log y ~ log t),2,34,True,0.53956,-115.333,50.8368,0.184749,0.355237,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,exponential,exponential  (log y ~ t),2,34,True,0.648319,-124.495,41.6753,0.164484,0.284754,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,logarithmic,logarithmic  (y ~ log t),2,34,True,0.565688,-117.32,48.8506,0.177896,0.354743,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,linear,linear  (y ~ t),2,34,True,0.637439,-123.459,42.7112,0.170793,0.280912,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.653033,-122.541,43.6294,0.16976,0.273159,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,quad_loglog,quadratic in log-log,3,34,True,0.65169,-122.41,43.7607,0.168364,0.289521,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.648553,-122.105,44.0655,0.179962,0.28283,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.650201,-122.265,43.9057,0.177375,0.287405,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,cubic_logt,cubic in log t,4,34,True,0.657467,-120.399,45.7713,0.176039,0.269792,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,cubic_t,cubic in t,4,34,True,0.714525,-126.594,39.5761,0.17773,0.474152,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,power_2,2 power-law regimes (break in log t),4,34,True,0.666793,-121.337,44.8328,0.181819,0.538786,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,exp_2,2 exponential regimes (break in t),4,34,True,0.83779,-145.813,20.3573,0.181088,0.781504,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,power_then_exp,"power law, then exponential",4,34,True,0.658991,-120.55,45.6198,0.184669,0.640761,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.922028,-164.988,1.18243,0.137133,0.465033,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,direction,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.924693,-166.17,0,0.133362,0.614309,0.0717276
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,power,power law  (log y ~ log t),2,34,True,0.46292,-114.638,36.7527,0.186599,0.340089,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,exponential,exponential  (log y ~ t),2,34,True,0.552119,-120.813,30.5776,0.173444,0.287736,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,logarithmic,logarithmic  (y ~ log t),2,34,True,0.479537,-115.707,35.6841,0.182649,0.341865,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,linear,linear  (y ~ t),2,34,True,0.539146,-119.842,31.5484,0.179611,0.287194,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,34,True,0.555244,-118.638,32.7525,0.179174,0.28004,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,quad_loglog,quadratic in log-log,3,34,True,0.561602,-119.128,32.2629,0.174497,0.287401,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,34,True,0.552364,-118.419,32.9719,0.189006,0.289307,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,stretched,stretched exponential  (log y ~ t^c),3,34,True,0.552563,-118.434,32.9568,0.185405,0.28791,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,cubic_logt,cubic in log t,4,34,True,0.56209,-116.586,34.8043,0.186667,0.278926,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,cubic_t,cubic in t,4,34,True,0.62969,-122.287,29.1035,0.186734,0.383973,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,power_2,2 power-law regimes (break in log t),4,34,True,0.584264,-118.353,33.0376,0.218625,0.534259,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,exp_2,2 exponential regimes (break in t),4,34,True,0.782515,-140.382,11.0083,0.192299,0.541904,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,power_then_exp,"power law, then exponential",4,34,True,0.584941,-118.408,32.9822,0.219587,0.627433,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,power_3,3 power-law regimes (2 breaks in log t),6,34,True,0.864109,-150.64,0.750788,0.153258,0.461312,0.0923296
+HuggingFaceTB/SmolLM3-3B-Base,SmolLM3,36,relstep,exp_3,3 exponential regimes (2 breaks in t),6,34,True,0.867077,-151.391,0,0.150775,0.54509,0.0923296
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,power,power law  (log y ~ log t),2,26,True,0.808933,-49.5922,118.836,0.389547,0.924445,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,exponential,exponential  (log y ~ t),2,26,True,0.924581,-73.7607,94.6675,0.243059,0.559962,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,logarithmic,logarithmic  (y ~ log t),2,26,False,nan,nan,nan,nan,nan,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,linear,linear  (y ~ t),2,26,False,nan,nan,nan,nan,nan,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.926086,-71.7157,96.7125,0.264907,0.928589,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,quad_loglog,quadratic in log-log,3,26,True,0.893268,-62.1628,106.265,0.330182,0.926115,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.943107,-78.5208,89.9074,0.227961,1.24101,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.938471,-76.4841,91.9441,0.246011,0.889005,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,cubic_logt,cubic in log t,4,26,True,0.95159,-79.9049,88.5233,0.345275,0.955384,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,cubic_t,cubic in t,4,26,True,0.995231,-140.159,28.269,0.0747262,0.218438,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,power_2,2 power-law regimes (break in log t),4,26,True,0.996957,-151.842,16.5866,0.0489085,0.633679,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,exp_2,2 exponential regimes (break in t),4,26,True,0.976961,-99.2101,69.2181,0.14146,0.839546,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,power_then_exp,"power law, then exponential",4,26,True,0.997204,-154.04,14.3883,0.0518835,0.836761,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.997936,-155.417,13.0111,0.0505984,0.519836,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,norm,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.998749,-168.428,0,0.046935,0.486189,0.0211273
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,power,power law  (log y ~ log t),2,26,True,0.169066,30.9147,19.335,1.86311,2.84512,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,exponential,exponential  (log y ~ t),2,26,True,0.266334,27.6778,16.0981,1.74999,2.98919,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,logarithmic,logarithmic  (y ~ log t),2,26,True,-1.24049,56.7042,45.1245,2.93759,nan,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,linear,linear  (y ~ t),2,26,True,-0.996771,53.7099,42.1302,2.77204,nan,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.326859,28.0084,16.4287,2.00408,3.66551,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,quad_loglog,quadratic in log-log,3,26,True,0.236282,31.2908,19.7111,2.21335,3.78706,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.469805,21.8019,10.2223,1.65598,2.73531,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.481294,21.2324,9.65268,1.41558,3.00804,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,cubic_logt,cubic in log t,4,26,True,0.678867,11.5797,0,1.52567,0.693974,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,cubic_t,cubic in t,4,26,True,0.551347,20.2739,8.69425,1.56497,4.93505,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,power_2,2 power-law regimes (break in log t),4,26,True,0.512868,22.4134,10.8337,1.6048,3.69781,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,exp_2,2 exponential regimes (break in t),4,26,True,0.521352,21.9565,10.3768,1.53155,3.8372,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,power_then_exp,"power law, then exponential",4,26,True,0.516835,22.2007,10.6211,1.58975,3.79592,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.726835,13.8897,2.31005,1.38607,2.73218,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,velocity,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.747398,11.8549,0.275216,1.75722,2.53727,1.23381
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,power,power law  (log y ~ log t),2,26,True,0.166593,-112.769,9.91032,0.111555,0.068351,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,exponential,exponential  (log y ~ t),2,26,True,0.185767,-113.374,9.30517,0.110595,0.135195,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,logarithmic,logarithmic  (y ~ log t),2,26,True,0.167907,-112.81,9.86931,0.111504,0.0628423,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,linear,linear  (y ~ t),2,26,True,0.180016,-113.191,9.48815,0.111013,0.136627,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.185769,-110.805,11.8743,0.113587,0.232091,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,quad_loglog,quadratic in log-log,3,26,True,0.205738,-111.45,11.2287,0.112083,0.179411,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.209172,-111.563,11.116,0.113029,0.268622,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.188464,-110.891,11.7881,0.112005,0.217636,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,cubic_logt,cubic in log t,4,26,True,0.240452,-109.798,12.8806,0.153015,0.24757,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,cubic_t,cubic in t,4,26,True,0.318495,-112.617,10.0617,0.10941,0.738387,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,power_2,2 power-law regimes (break in log t),4,26,True,0.288305,-111.49,11.1887,0.109169,0.202586,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,exp_2,2 exponential regimes (break in t),4,26,True,0.304731,-112.097,10.5815,0.10794,0.24699,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,power_then_exp,"power law, then exponential",4,26,True,0.213781,-108.901,13.7779,0.125967,0.235557,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.626468,-121.735,0.944166,0.0927341,0.389538,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,direction,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.639789,-122.679,0,0.0888727,0.481288,0.0642961
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,power,power law  (log y ~ log t),2,26,True,0.111727,-93.9467,19.2596,0.16105,0.298104,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,exponential,exponential  (log y ~ t),2,26,True,0.0306938,-91.6769,21.5294,0.16897,0.408649,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,logarithmic,logarithmic  (y ~ log t),2,26,True,0.0999015,-93.6029,19.6035,0.161722,0.302536,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,linear,linear  (y ~ t),2,26,True,0.0219206,-91.4426,21.7637,0.169207,0.44646,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,26,True,0.31077,-97.9739,15.2325,0.146523,0.36055,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,quad_loglog,quadratic in log-log,3,26,True,0.242767,-95.5274,17.679,0.154925,0.348738,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,26,True,0.443352,-103.529,9.67777,0.131847,0.243949,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,stretched,stretched exponential  (log y ~ t^c),3,26,True,0.102629,-91.1126,22.0937,0.168145,0.352709,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,cubic_logt,cubic in log t,4,26,True,0.383947,-98.0783,15.128,0.184076,0.347088,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,cubic_t,cubic in t,4,26,True,0.451638,-101.105,12.1017,0.137588,0.814352,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,power_2,2 power-law regimes (break in log t),4,26,True,0.555113,-106.542,6.66467,0.118511,0.432927,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,exp_2,2 exponential regimes (break in t),4,26,True,0.604714,-109.615,3.5912,0.119372,0.755282,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,power_then_exp,"power law, then exponential",4,26,True,0.539987,-105.672,7.534,0.12259,0.526845,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,power_3,3 power-law regimes (2 breaks in log t),6,26,True,0.701132,-110.369,2.83775,0.116637,0.406759,0.0719981
+Qwen/Qwen2.5-7B,Qwen2.5,28,relstep,exp_3,3 exponential regimes (2 breaks in t),6,26,True,0.732034,-113.206,0,0.107476,0.536733,0.0719981
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,power,power law  (log y ~ log t),2,30,True,0.874535,-65.4307,103.859,0.344285,0.791705,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,exponential,exponential  (log y ~ t),2,30,True,0.974968,-113.787,55.5032,0.149431,0.245433,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,logarithmic,logarithmic  (y ~ log t),2,30,False,nan,nan,nan,nan,nan,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,linear,linear  (y ~ t),2,30,False,nan,nan,nan,nan,nan,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.975033,-111.387,57.9034,0.15959,0.473049,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,quad_loglog,quadratic in log-log,3,30,True,0.954492,-93.3763,75.9139,0.223893,0.598825,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.977037,-113.896,55.394,0.153678,0.504377,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.975602,-112.078,57.2122,0.161643,0.525002,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,cubic_logt,cubic in log t,4,30,True,0.983327,-120.823,48.467,0.274745,0.376514,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,cubic_t,cubic in t,4,30,True,0.985154,-124.304,44.9863,0.13082,1.30077,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,power_2,2 power-law regimes (break in log t),4,30,True,0.996686,-169.29,0,0.0651801,0.0244985,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,exp_2,2 exponential regimes (break in t),4,30,True,0.981752,-118.114,51.1764,0.137663,0.392423,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,power_then_exp,"power law, then exponential",4,30,True,0.995692,-161.419,7.87137,0.0751056,0.167915,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.996931,-165.545,3.74558,0.105001,0.022527,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,norm,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.996533,-161.882,7.40833,0.0700331,0.156754,0.0607199
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,power,power law  (log y ~ log t),2,30,True,0.816712,-9.76938,67.8011,0.857059,1.72793,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,exponential,exponential  (log y ~ t),2,30,True,0.95076,-49.1998,28.3706,0.436349,0.539649,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,logarithmic,logarithmic  (y ~ log t),2,30,False,nan,nan,nan,nan,nan,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,linear,linear  (y ~ t),2,30,False,nan,nan,nan,nan,nan,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.953476,-48.4236,29.1468,0.478537,0.536585,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,quad_loglog,quadratic in log-log,3,30,True,0.925311,-34.2227,43.3477,0.655554,1.05798,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.95982,-52.8215,24.749,0.422047,0.319278,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.958553,-51.8902,25.6803,0.43176,0.232075,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,cubic_logt,cubic in log t,4,30,True,0.972012,-60.9926,16.5779,0.463049,0.37858,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,cubic_t,cubic in t,4,30,True,0.960089,-50.3464,27.224,0.443683,4.69493,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,power_2,2 power-law regimes (break in log t),4,30,True,0.983309,-76.4987,1.07175,0.273624,0.373991,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,exp_2,2 exponential regimes (break in t),4,30,True,0.967653,-56.65,20.9205,0.392757,0.960784,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,power_then_exp,"power law, then exponential",4,30,True,0.978837,-69.3776,8.19287,0.304073,0.905649,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.986837,-77.5704,0,0.293653,0.544956,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,velocity,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.981855,-67.9417,9.62873,0.336798,0.957687,0.293232
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,power,power law  (log y ~ log t),2,30,True,0.267827,-111.199,10.5825,0.156775,0.0877481,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,exponential,exponential  (log y ~ t),2,30,True,0.274739,-111.483,10.2979,0.15471,0.165238,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,logarithmic,logarithmic  (y ~ log t),2,30,True,0.26019,-110.887,10.8938,0.157427,0.091479,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,linear,linear  (y ~ t),2,30,True,0.272668,-111.398,10.3835,0.15478,0.165271,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.279424,-109.199,12.5821,0.169501,0.22945,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,quad_loglog,quadratic in log-log,3,30,True,0.273329,-108.946,12.8348,0.179427,0.134467,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.279727,-109.211,12.5695,0.162181,0.501107,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.277599,-109.123,12.658,0.163269,0.756029,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,cubic_logt,cubic in log t,4,30,True,0.324086,-108.442,13.3395,0.195603,0.54552,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,cubic_t,cubic in t,4,30,True,0.322235,-108.359,13.4215,0.175975,1.25573,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,power_2,2 power-law regimes (break in log t),4,30,True,0.332614,-108.822,12.9586,0.165203,0.463118,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,exp_2,2 exponential regimes (break in t),4,30,True,0.334281,-108.897,12.8835,0.165474,0.530685,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,power_then_exp,"power law, then exponential",4,30,True,0.312411,-107.928,13.8532,0.171506,0.494938,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.642025,-121.457,0.323593,0.137022,0.451225,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,direction,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.645866,-121.781,0,0.13061,0.570227,0.0811136
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,power,power law  (log y ~ log t),2,30,True,5.89659e-05,-83.5932,14.6857,0.249791,0.123142,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,exponential,exponential  (log y ~ t),2,30,True,0.013203,-83.9902,14.2887,0.246008,0.0832756,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,logarithmic,logarithmic  (y ~ log t),2,30,True,-0.0203974,-82.9857,15.2932,0.256222,0.107616,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,linear,linear  (y ~ t),2,30,True,-0.00770061,-83.3613,14.9176,0.252071,0.0788875,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.138091,-85.571,12.7079,0.242328,0.330266,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,quad_loglog,quadratic in log-log,3,30,True,0.116072,-84.8142,13.4647,0.251446,0.148923,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.0976738,-84.1962,14.0827,0.2459,0.916229,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.0365398,-82.2296,16.0494,0.242113,0.574589,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,cubic_logt,cubic in log t,4,30,True,0.175583,-84.2283,14.0507,0.247536,0.731727,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,cubic_t,cubic in t,4,30,True,0.270688,-87.9055,10.3734,0.236977,1.44019,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,power_2,2 power-law regimes (break in log t),4,30,True,0.252714,-87.1751,11.1038,0.230161,0.548038,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,exp_2,2 exponential regimes (break in t),4,30,True,0.249017,-87.0271,11.2519,0.22756,0.669039,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,power_then_exp,"power law, then exponential",4,30,True,0.218525,-85.8331,12.4459,0.234509,0.672525,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.536567,-95.4565,2.82239,0.19051,0.53989,0.23488
+Qwen/Qwen3.5-9B-Base,Qwen3.5,32,relstep,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.578178,-98.2789,0,0.183846,0.105045,0.23488
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,power,power law  (log y ~ log t),2,30,True,0.956225,-78.8874,108.921,0.280061,0.527266,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,exponential,exponential  (log y ~ t),2,30,True,0.979886,-102.217,85.5918,0.188084,0.401027,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,logarithmic,logarithmic  (y ~ log t),2,30,False,nan,nan,nan,nan,nan,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,linear,linear  (y ~ t),2,30,False,nan,nan,nan,nan,nan,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.996999,-156.809,31.0001,0.072342,0.0705535,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,quad_loglog,quadratic in log-log,3,30,True,0.993507,-133.659,54.1501,0.128514,0.154798,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.993135,-131.989,55.8196,0.117425,0.1154,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.996046,-148.537,39.2715,0.0926285,0.0445025,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,cubic_logt,cubic in log t,4,30,True,0.997461,-159.155,28.6535,0.0731374,0.176112,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,cubic_t,cubic in t,4,30,True,0.994681,-136.965,50.8433,0.107751,1.30943,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,power_2,2 power-law regimes (break in log t),4,30,True,0.998997,-187.011,0.798049,0.0446196,0.145936,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,exp_2,2 exponential regimes (break in t),4,30,True,0.996467,-149.235,38.5732,0.0848223,0.211718,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,power_then_exp,"power law, then exponential",4,30,True,0.996647,-150.812,36.9964,0.0773146,0.319587,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.999202,-187.809,0,0.0510176,0.127551,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,norm,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.998741,-174.142,13.6672,0.0597267,0.355993,0.0160999
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,power,power law  (log y ~ log t),2,30,True,0.318946,34.3628,47.881,2.12244,1.90949,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,exponential,exponential  (log y ~ t),2,30,True,0.52762,23.3871,36.9053,1.56141,0.61535,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,logarithmic,logarithmic  (y ~ log t),2,30,True,-1.27922,70.6012,84.1194,3.19537,nan,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,linear,linear  (y ~ t),2,30,True,-0.876082,64.7618,78.28,2.85166,nan,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.663584,15.6826,29.2008,1.88365,2.22286,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,quad_loglog,quadratic in log-log,3,30,True,0.763597,5.09829,18.6165,1.77673,1.42625,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.568758,23.1323,36.6505,1.71075,2.97213,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.568226,23.1692,36.6874,1.71356,1.94523,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,cubic_logt,cubic in log t,4,30,True,0.869852,-10.1307,3.38748,1.96433,1.71903,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,cubic_t,cubic in t,4,30,True,0.622673,21.8025,35.3207,1.89371,7.3973,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,power_2,2 power-law regimes (break in log t),4,30,True,0.883748,-13.5182,0,1.91622,0.622507,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,exp_2,2 exponential regimes (break in t),4,30,True,0.839641,-3.86839,9.64981,1.93255,0.859155,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,power_then_exp,"power law, then exponential",4,30,True,0.869098,-9.95746,3.56074,1.95927,0.873274,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.90336,-13.0089,0.509319,1.90013,0.73723,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,velocity,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.876158,-5.56849,7.94971,1.78996,0.492861,0.825833
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,power,power law  (log y ~ log t),2,30,True,0.797857,-126.014,53.4375,0.124027,0.243541,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,exponential,exponential  (log y ~ t),2,30,True,0.90337,-148.156,31.2951,0.0846166,0.125519,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,logarithmic,logarithmic  (y ~ log t),2,30,True,0.845539,-134.085,45.3666,0.105918,0.228347,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,linear,linear  (y ~ t),2,30,True,0.888452,-143.849,35.6019,0.0925349,0.134735,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.903548,-145.733,33.7184,0.0875756,0.123957,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,quad_loglog,quadratic in log-log,3,30,True,0.895924,-143.451,36.0005,0.0959691,0.154678,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.903375,-145.679,33.7719,0.0889264,0.123977,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.903513,-145.722,33.7293,0.0878643,0.118983,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,cubic_logt,cubic in log t,4,30,True,0.906338,-143.937,35.5145,0.0899669,0.118388,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,cubic_t,cubic in t,4,30,True,0.913267,-146.242,33.209,0.088277,0.563526,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,power_2,2 power-law regimes (break in log t),4,30,True,0.916608,-147.421,32.0303,0.0833024,0.453163,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,exp_2,2 exponential regimes (break in t),4,30,True,0.929316,-152.381,27.0706,0.076887,0.449655,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,power_then_exp,"power law, then exponential",4,30,True,0.905292,-143.604,35.8477,0.0930618,0.55938,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.976567,-179.451,0,0.0515855,0.411819,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,direction,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.973069,-175.277,4.17403,0.0561275,0.589053,0.0264581
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,power,power law  (log y ~ log t),2,30,True,0.854072,-125.033,31.1329,0.124151,0.221895,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,exponential,exponential  (log y ~ t),2,30,True,0.858642,-125.987,30.1783,0.123424,0.150588,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,logarithmic,logarithmic  (y ~ log t),2,30,True,0.878643,-130.564,25.6014,0.111716,0.176171,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,linear,linear  (y ~ t),2,30,True,0.798439,-115.343,40.8222,0.151073,0.299974,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,power_x_exp,power × exponential  (log y ~ log t + t),3,30,True,0.880896,-128.648,27.5178,0.114451,0.185675,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,quad_loglog,quadratic in log-log,3,30,True,0.878573,-128.068,28.0973,0.113938,0.197486,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,quad_exp,quadratic exponential  (log y ~ t + t²),3,30,True,0.876941,-127.668,28.4978,0.118413,0.229363,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,stretched,stretched exponential  (log y ~ t^c),3,30,True,0.880045,-128.434,27.7315,0.114661,0.194406,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,cubic_logt,cubic in log t,4,30,True,0.88103,-126.005,30.161,0.121565,0.188414,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,cubic_t,cubic in t,4,30,True,0.876942,-124.991,31.1747,0.124232,0.775884,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,power_2,2 power-law regimes (break in log t),4,30,True,0.896661,-130.23,25.9352,0.11327,0.428632,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,exp_2,2 exponential regimes (break in t),4,30,True,0.906307,-133.17,22.9958,0.107099,0.185711,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,power_then_exp,"power law, then exponential",4,30,True,0.886494,-127.415,28.7505,0.116928,0.527972,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,power_3,3 power-law regimes (2 breaks in log t),6,30,True,0.964421,-156.166,0,0.0763129,0.628455,0.0450345
+mistralai/Mistral-7B-v0.3,Mistral,32,relstep,exp_3,3 exponential regimes (2 breaks in t),6,30,True,0.925041,-133.81,22.3555,0.107889,0.790294,0.0450345

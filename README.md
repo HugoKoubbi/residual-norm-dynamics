@@ -218,20 +218,22 @@ How the CUDA profiles behave:
 ### Depth statistics (`stat/`)
 
 ```bash
-bash scripts/run_mps.sh prenorm-stat     # ~20 s; reads the saved per-token arrays, re-runs no model
+bash scripts/run_mps.sh prenorm-stat     # ~30 s; reads the saved per-token arrays, re-runs no model
 ```
 
-[`stat/README.md`](stat/README.md) collects, for every model, how each per-layer curve relates
-to depth:
+[`stat/README.md`](stat/README.md) asks which functional form describes each per-layer curve
+(norm, squared velocity, direction change, relative step) and how its parameters relate to
+depth.
 
-- **Within a model:** power-law fits `y ∝ t^k` (log-log OLS) against an exponential fit,
-  for the norm, the squared velocity, the direction change and the relative step. Each
-  exponent is also fitted separately on the first and second halves of the depth.
-- **Alignment:** the alignment cos(x, Δx) of each update with the residual.
-- **Across models:** how end-of-depth quantities relate to the model's depth L.
-- **Uncertainty:** bootstrap intervals over the 64 texts; across models, Student t intervals.
-
-It also contains the figure gallery and CSV tables.
+- **Form comparison.** Fifteen candidate forms (power law, exponential, logarithmic,
+  stretched exponential, polynomial, two- and three-regime piecewise forms) are scored by R²,
+  AICc, leave-one-layer-out error and extrapolation error.
+- **Selected form.** Three exponential regimes: log y piecewise linear in t with two
+  breakpoints. For the norm it reaches R² ≈ 0.998 with about 5% prediction error; a single
+  power law reaches R² ≈ 0.79.
+- **Regime parameters.** Per-model rates λ1–λ3 and breakpoints τ1, τ2, with bootstrap
+  intervals over the 64 texts.
+- **Across models.** Their relation with the model's depth L, with Student t intervals.
 
 ## Outputs
 

@@ -1,10 +1,12 @@
-"""Depth statistics: weighted (bootstrap) medians/means on MPS and the log-log / semi-log fits."""
+"""Depth statistics: weighted (bootstrap) reductions on MPS, form comparison and the three-regime fit."""
 
 import numpy as np
 import pytest
 import torch
 
-from prenorm_probe.stat import bootstrap_weights, fit_curve, ols, wmean, wmedian
+from prenorm_probe.stat import (
+    FORM_BY_KEY, bootstrap_weights, fit_selected, neighbour_floor, score_form, solve_form, wmean, wmedian,
+)
 
 from conftest import requires_mps
 
@@ -15,23 +17,35 @@ def test_weighted_median_and_mean(mps):
     w = torch.tensor([[1.0, 1.0, 1.0, 1.0, 1.0], [0.0, 0.0, 3.0, 1.0, 5.0], [5.0, 0.0, 0.0, 1.0, 0.0]], device=mps)
     assert wmedian(v, w).cpu().flatten().tolist() == [2.0, 3.0, 1.0]  # lower weighted median, NaN ignored
     assert wmean(v, w).cpu().flatten().tolist() == pytest.approx([2.5, 3.25, 1.5])
-    sidx = np.array([0, 0, 1, 2])
-    bw = bootstrap_weights(sidx, 3, B=4, seed=0, device=mps).cpu()
+    bw = bootstrap_weights(np.array([0, 0, 1, 2]), 3, B=4, seed=0, device=mps).cpu()
     assert bw.shape == (5, 4) and torch.equal(bw[0], torch.ones(4))
     assert torch.equal(bw[1:, 0], bw[1:, 1])  # tokens of the same text share its weight
-    assert torch.allclose(bw[1:, [0, 2, 3]].sum(1), torch.full((4,), 3.0))  # 3 texts drawn per replicate
+    assert torch.allclose(bw[1:, [0, 2, 3]].sum(1), torch.full((4,), 3.0))
 
 
-def test_fits_recover_known_laws():
-    L = 30
+def test_three_regime_fit_recovers_rates_and_breaks():
+    L = 36
     t = np.arange(1, L + 1)
-    power = (3.0 * t ** 1.5)[None, :].repeat(5, 0)
-    f = fit_curve(t, power, L)
-    assert f["exponent"] == pytest.approx(1.5, abs=1e-9) and f["r2_loglog"] == pytest.approx(1.0)
-    assert f["exponent_first_half"] == pytest.approx(1.5) and f["exponent_second_half"] == pytest.approx(1.5)
-    expo = (2.0 * np.exp(0.2 * t))[None, :].repeat(5, 0)
-    g = fit_curve(t, expo, L)
-    assert g["exp_rate"] == pytest.approx(0.2, abs=1e-9) and g["r2_semilog"] == pytest.approx(1.0)
-    assert g["r2_semilog"] > g["r2_loglog"] and g["exponent_second_half"] > g["exponent_first_half"]
-    k, c, r2 = ols(np.array([0.0, 1.0, 2.0, 3.0]), np.array([1.0, 3.0, 5.0, np.nan]))
-    assert (k, c, r2) == pytest.approx((2.0, 1.0, 1.0))
+    lam = (0.30, 0.02, 0.15)
+    ly = np.where(t <= 10, 1 + lam[0] * t, 1 + lam[0] * 10 + lam[1] * (t - 10))
+    ly = np.where(t <= 25, ly, 1 + lam[0] * 10 + lam[1] * 15 + lam[2] * (t - 25))
+    vals = np.exp(ly)[None, :].repeat(6, 0)
+    f = fit_selected(t, vals, L)
+    p = f["point"]
+    assert (p["tau1"], p["tau2"]) == (10.0, 25.0)
+    assert (p["lam1"], p["lam2"], p["lam3"]) == pytest.approx(lam, abs=1e-8)
+    assert f["r2"] == pytest.approx(1.0) and f["loo"] < 1e-6
+
+
+def test_form_scores_prefer_the_true_form():
+    t = np.arange(2, 30).astype(float)
+    rng = np.random.default_rng(0)
+    ly_pow = np.log(3.0 * t ** 1.5) + rng.normal(0, 0.01, t.size)
+    s_pow = {k: score_form(FORM_BY_KEY[k], t, ly_pow) for k in ("power", "exponential")}
+    assert s_pow["power"]["aicc"] < s_pow["exponential"]["aicc"] and s_pow["power"]["r2"] > 0.99
+    ly_exp = 0.2 * t + rng.normal(0, 0.01, t.size)
+    s_exp = {k: score_form(FORM_BY_KEY[k], t, ly_exp) for k in ("power", "exponential")}
+    assert s_exp["exponential"]["aicc"] < s_exp["power"]["aicc"]
+    (cand,), (beta,) = solve_form(FORM_BY_KEY["power"], t, ly_pow[None])
+    assert beta[1] == pytest.approx(1.5, abs=0.02) and cand == ()
+    assert neighbour_floor(np.arange(10.0)) == pytest.approx(0.0)
