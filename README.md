@@ -215,6 +215,24 @@ How the CUDA profiles behave:
   threaded `device_map` loading ran concurrent bf16→float32 cast copies on MPS, and with
   torch 2.14 these hung.
 
+### Depth statistics (`stat/`)
+
+```bash
+bash scripts/run_mps.sh prenorm-stat     # ~20 s; reads the saved per-token arrays, re-runs no model
+```
+
+[`stat/README.md`](stat/README.md) collects, for every model, how each per-layer curve relates
+to depth:
+
+- **Within a model:** power-law fits `y ∝ t^k` (log-log OLS) against an exponential fit,
+  for the norm, the squared velocity, the direction change and the relative step. Each
+  exponent is also fitted separately on the first and second halves of the depth.
+- **Alignment:** the alignment cos(x, Δx) of each update with the residual.
+- **Across models:** how end-of-depth quantities relate to the model's depth L.
+- **Uncertainty:** bootstrap intervals over the 64 texts; across models, Student t intervals.
+
+It also contains the figure gallery and CSV tables.
+
 ## Outputs
 
 Each invocation creates `runs/<timestamp>_<name>_<hex>/`. Directories are never reused or
