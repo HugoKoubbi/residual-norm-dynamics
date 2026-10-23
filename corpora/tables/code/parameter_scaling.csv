@@ -1,0 +1,6 @@
+curve,param,n_models,slope_log_param_vs_log_L,ci_low,ci_high,slope_if_same_in_relative_depth,spread_log_in_layer_units,spread_log_in_relative_units
+norm,tau1,20,-0.0225,-1.1923,0.6957,1,0.4754,0.5490
+norm,tau2,20,1.0989,0.7928,1.6175,1,0.3439,0.1786
+norm,lam1,20,0.6177,-0.5708,2.1137,-1,0.6678,0.7792
+norm,lam2,20,-0.8631,-2.1067,-0.2696,-1,0.5846,0.5379
+norm,lam3,20,-0.6370,-1.0818,-0.2375,-1,0.2987,0.2635

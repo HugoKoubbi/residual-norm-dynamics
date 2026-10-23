@@ -1,0 +1,21 @@
+curve,alignment,fitted_per_model,heldout_r2_median,heldout_r2_q25,heldout_r2_q75,rescaled_better_models,models_compared,sign_test_p
+norm,rescaled t/L,level,0.9042,0.8229,0.9584,14,20,0.115
+norm,absolute t,level,0.8503,0.7506,0.9295,14,20,0.115
+norm,rescaled t/L,level+amplitude,0.9817,0.9732,0.9886,15,20,0.0414
+norm,absolute t,level+amplitude,0.9723,0.9412,0.9874,15,20,0.0414
+velocity,rescaled t/L,level,0.7975,0.7090,0.8518,13,20,0.263
+velocity,absolute t,level,0.7666,0.5686,0.8314,13,20,0.263
+velocity,rescaled t/L,level+amplitude,0.8962,0.8475,0.9347,13,20,0.263
+velocity,absolute t,level+amplitude,0.8658,0.8296,0.9216,13,20,0.263
+direction,rescaled t/L,level,0.3809,-0.2700,0.6035,12,20,0.503
+direction,absolute t,level,0.3309,-0.3915,0.5057,12,20,0.503
+direction,rescaled t/L,level+amplitude,0.5624,0.1809,0.6662,13,20,0.263
+direction,absolute t,level+amplitude,0.4439,0.1746,0.5962,13,20,0.263
+relstep,rescaled t/L,level,0.1285,-0.1274,0.4629,4,20,0.0118
+relstep,absolute t,level,0.2743,0.0636,0.4818,4,20,0.0118
+relstep,rescaled t/L,level+amplitude,0.3242,0.1035,0.4959,10,20,1
+relstep,absolute t,level+amplitude,0.3013,0.1531,0.4658,10,20,1
+alignment,rescaled t/L,level,0.5682,0.4129,0.7573,17,20,0.00258
+alignment,absolute t,level,0.3520,0.1117,0.4529,17,20,0.00258
+alignment,rescaled t/L,level+amplitude,0.6051,0.5310,0.7629,15,20,0.0414
+alignment,absolute t,level+amplitude,0.4035,0.1760,0.5869,15,20,0.0414

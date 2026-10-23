@@ -1,0 +1,11 @@
+quantity,curve,log_scale,heldout_r2_rescaled,heldout_r2_absolute,beyond_line_rescaled,beyond_line_absolute,level_only_heldout_r2_rescaled,rescaled_better_models,models_compared,sign_test_p
+direction,direction,True,0.6003,0.5535,-0.0353,-0.0230,0.3937,9,20,0.824
+angle_mean,angle_mean,True,0.6122,0.5390,-0.0230,-0.0224,0.4032,10,20,1
+angle_cum,angle_cum,True,0.9980,0.9968,0.2458,-0.1192,0.9944,15,20,0.0414
+angle_cum_raw,angle_cum,False,0.9978,0.9974,0.4552,0.4226,0.9538,15,20,0.0414
+relstep,relstep,True,0.2850,0.2822,0.0629,0.1513,0.1984,8,20,0.503
+relstep_mean,relstep_mean,True,0.2901,0.3474,0.0652,0.1954,0.2002,7,20,0.263
+relstep_cum,relstep_cum,True,0.9962,0.9925,0.1003,-0.2723,0.9916,18,20,0.000402
+relstep_cum_raw,relstep_cum,False,0.9968,0.9976,0.1597,0.0182,0.9628,11,20,0.824
+path_over_norm,path_over_norm,True,0.9566,0.9138,0.8938,0.8622,0.9220,11,20,0.824
+path_over_norm_raw,path_over_norm,False,0.9107,0.8053,0.8098,0.6324,0.8078,14,20,0.115

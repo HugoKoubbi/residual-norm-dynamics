@@ -1,0 +1,41 @@
+curve,family,breakpoints,is_best,delta_aicc,heldout_r2_median,heldout_r2_min,tau1,tau2,tau_units,rates_per_unit_relative_depth_normalised,sizes,L,amplitudes
+norm,GPT-2,both at fixed fractions of depth,True,0.00,0.9576,0.8903,0.26,0.74,fraction/fraction,0.4736 0.2931 0.6391,124M 355M 774M 1.6B,12 24 36 48,4.1362 3.8704 4.9230 5.1160
+norm,GPT-2,"τ1 at a fixed layer, τ2 at a fixed fraction",False,19.72,0.9103,0.8616,6.0,0.74,layer/fraction,0.5156 0.3254 0.6196,124M 355M 774M 1.6B,12 24 36 48,3.2370 3.6316 4.8297 5.0828
+norm,GPT-2,"τ1 at a fixed fraction, τ2 at a fixed layer",False,not possible for these depths,,,,,,,,,
+norm,GPT-2,both at fixed layers,False,58.46,0.8913,0.7391,7.0,9.0,layer/layer,-0.6526 -0.4680 -0.6308,124M 355M 774M 1.6B,12 24 36 48,-2.4332 -2.2712 -2.9672 -3.1122
+norm,SmolLM2,both at fixed fractions of depth,False,33.40,0.9879,0.9800,0.28,0.66,fraction/fraction,-0.3813 -0.1568 -0.5510,135M 362M 1.7B,30 32 24,-7.7592 -8.6031 -12.0176
+norm,SmolLM2,"τ1 at a fixed layer, τ2 at a fixed fraction",True,0.00,0.9924,0.9833,6.0,0.66,layer/fraction,-0.4109 -0.1402 -0.4587,135M 362M 1.7B,30 32 24,-9.3973 -10.5299 -13.9659
+norm,SmolLM2,"τ1 at a fixed fraction, τ2 at a fixed layer",False,78.15,0.9709,0.9652,0.24,18.0,fraction/layer,-0.4018 -0.1594 -0.5152,135M 362M 1.7B,30 32 24,-7.3758 -7.6536 -15.0791
+norm,SmolLM2,both at fixed layers,False,76.15,0.9724,0.9549,5.0,18.0,layer/layer,-0.4315 -0.1453 -0.4277,135M 362M 1.7B,30 32 24,-8.9099 -9.3188 -17.3039
+norm,Qwen2.5,both at fixed fractions of depth,True,0.00,0.9795,0.9783,0.26,0.72,fraction/fraction,-0.3173 -0.0859 -0.5373,494M 1.5B 3.1B 7.6B,24 28 36 28,-11.2405 -10.8450 -12.2743 -14.0707
+norm,Qwen2.5,"τ1 at a fixed layer, τ2 at a fixed fraction",False,34.74,0.9706,0.9662,8.0,0.72,layer/fraction,-0.3077 -0.0973 -0.5792,494M 1.5B 3.1B 7.6B,24 28 36 28,-9.7318 -9.8682 -11.7708 -12.8264
+norm,Qwen2.5,"τ1 at a fixed fraction, τ2 at a fixed layer",False,147.20,0.9418,0.8679,0.2,19.0,fraction/layer,-0.3790 -0.0858 -0.4135,494M 1.5B 3.1B 7.6B,24 28 36 28,-16.2859 -11.8358 -9.3740 -15.3484
+norm,Qwen2.5,both at fixed layers,False,162.85,0.9334,0.8476,5.0,20.0,layer/layer,-0.3821 -0.1127 -0.4613,494M 1.5B 3.1B 7.6B,24 28 36 28,-14.7248 -11.3698 -8.9857 -14.7434
+norm,Qwen3,both at fixed fractions of depth,False,11.16,0.9865,0.9675,0.16,0.58,fraction/fraction,-0.4738 -0.1588 -0.3701,596M 1.7B 4B,28 28 36,-17.4150 -21.4732 -14.7782
+norm,Qwen3,"τ1 at a fixed layer, τ2 at a fixed fraction",True,0.00,0.9870,0.9731,13.0,0.54,layer/fraction,-0.2738 0.0102 -0.4320,596M 1.7B 4B,28 28 36,-14.2702 -17.6200 -13.9076
+norm,Qwen3,"τ1 at a fixed fraction, τ2 at a fixed layer",False,43.61,0.9816,0.9537,0.6,25.0,fraction/layer,-0.4437 -0.7913 -1.0000,596M 1.7B 4B,28 28 36,-7.7191 -9.5322 -6.0533
+norm,Qwen3,both at fixed layers,False,61.55,0.9826,0.9516,17.0,25.0,layer/layer,0.4021 0.6576 1.0000,596M 1.7B 4B,28 28 36,8.8820 10.9733 5.9707
+norm,Qwen3.5,both at fixed fractions of depth,True,0.00,0.9841,0.9412,0.2,0.54,fraction/fraction,0.4207 0.0914 0.3414,752M 1.9B 4.2B 9B,24 24 32 32,9.6609 11.8768 11.9619 13.5636
+norm,Qwen3.5,"τ1 at a fixed layer, τ2 at a fixed fraction",False,43.97,0.9732,0.9153,6.0,0.56,layer/fraction,0.4288 0.1577 0.4578,752M 1.9B 4.2B 9B,24 24 32 32,6.9481 8.5871 9.0776 10.2926
+norm,Qwen3.5,"τ1 at a fixed fraction, τ2 at a fixed layer",False,44.67,0.9741,0.9244,0.22,13.0,fraction/layer,-0.3810 -0.0416 -0.3211,752M 1.9B 4.2B 9B,24 24 32 32,-11.0210 -13.4873 -10.6466 -12.0878
+norm,Qwen3.5,both at fixed layers,False,78.77,0.9611,0.8893,6.0,14.0,layer/layer,0.4129 0.1303 0.4347,752M 1.9B 4.2B 9B,24 24 32 32,7.7955 9.6198 8.1605 9.2567
+velocity,GPT-2,both at fixed fractions of depth,True,0.00,0.9325,0.9065,0.26,0.74,fraction/fraction,0.0960 -0.2521 -0.8081,124M 355M 774M 1.6B,12 24 36 48,-14.0238 -13.8263 -11.4394 -11.1179
+velocity,GPT-2,"τ1 at a fixed layer, τ2 at a fixed fraction",False,29.78,0.9323,0.9032,6.0,0.74,layer/fraction,-0.1568 0.1837 0.6865,124M 355M 774M 1.6B,12 24 36 48,20.9729 17.6976 13.6980 13.1277
+velocity,GPT-2,"τ1 at a fixed fraction, τ2 at a fixed layer",False,not possible for these depths,,,,,,,,,
+velocity,GPT-2,both at fixed layers,False,127.45,0.6633,0.4638,3.0,5.0,layer/layer,0.4671 -0.0531 -0.0658,124M 355M 774M 1.6B,12 24 36 48,-59.1401 -68.6553 -54.9021 -54.6591
+velocity,SmolLM2,both at fixed fractions of depth,False,11.00,0.8985,0.8294,0.64,0.84,fraction/fraction,-0.0365 -0.6263 -0.2525,135M 362M 1.7B,30 32 24,-24.1829 -26.2576 -27.1921
+velocity,SmolLM2,"τ1 at a fixed layer, τ2 at a fixed fraction",True,0.00,0.9051,0.7072,3.0,0.62,layer/fraction,-0.4370 0.0176 0.1260,135M 362M 1.7B,30 32 24,90.3332 98.1368 108.7727
+velocity,SmolLM2,"τ1 at a fixed fraction, τ2 at a fixed layer",False,18.83,0.8836,0.8161,0.58,21.0,fraction/layer,-0.0426 -0.9312 -1.0000,135M 362M 1.7B,30 32 24,-11.3317 -12.1572 -13.2668
+velocity,SmolLM2,both at fixed layers,False,14.49,0.9090,0.6527,3.0,18.0,layer/layer,-0.4275 0.0246 0.1450,135M 362M 1.7B,30 32 24,72.4303 71.3347 135.6174
+velocity,Qwen2.5,both at fixed fractions of depth,True,0.00,0.9329,0.8984,0.28,0.64,fraction/fraction,-0.1883 0.0597 -0.5040,494M 1.5B 3.1B 7.6B,24 28 36 28,-25.9002 -25.4858 -29.5548 -32.7591
+velocity,Qwen2.5,"τ1 at a fixed layer, τ2 at a fixed fraction",False,19.21,0.9053,0.8699,8.0,0.64,layer/fraction,0.1788 -0.0470 0.5484,494M 1.5B 3.1B 7.6B,24 28 36 28,22.1484 22.8323 27.3229 29.4169
+velocity,Qwen2.5,"τ1 at a fixed fraction, τ2 at a fixed layer",False,82.87,0.9249,0.8381,0.52,21.0,fraction/layer,-0.0026 0.3043 0.9949,494M 1.5B 3.1B 7.6B,24 28 36 28,23.3189 14.9879 10.5265 18.8507
+velocity,Qwen2.5,both at fixed layers,False,91.73,0.9077,0.7476,16.0,21.0,layer/layer,-0.0356 -0.3411 -1.0000,494M 1.5B 3.1B 7.6B,24 28 36 28,-27.3163 -14.7766 -9.4269 -18.7584
+velocity,Qwen3,both at fixed fractions of depth,False,0.88,0.9705,0.8128,0.18,0.54,fraction/fraction,-0.3735 -0.1000 -0.4529,596M 1.7B 4B,28 28 36,-30.6638 -37.9763 -23.5669
+velocity,Qwen3,"τ1 at a fixed layer, τ2 at a fixed fraction",True,0.00,0.9773,0.7633,12.0,0.52,layer/fraction,-0.2042 0.0497 -0.4922,596M 1.7B 4B,28 28 36,-27.5887 -34.2549 -23.3559
+velocity,Qwen3,"τ1 at a fixed fraction, τ2 at a fixed layer",False,9.98,0.9736,0.8246,0.6,25.0,fraction/layer,-0.3016 -0.8310 -1.0000,596M 1.7B 4B,28 28 36,-16.9808 -21.0938 -12.2148
+velocity,Qwen3,both at fixed layers,False,18.33,0.9623,0.7629,15.0,23.0,layer/layer,-0.2795 -0.7398 -1.0000,596M 1.7B 4B,28 28 36,-16.4944 -20.4976 -9.8050
+velocity,Qwen3.5,both at fixed fractions of depth,True,0.00,0.9564,0.8632,0.14,0.48,fraction/fraction,-0.3939 0.0045 -0.2033,752M 1.9B 4.2B 9B,24 24 32 32,-32.5103 -41.1445 -41.0861 -53.9984
+velocity,Qwen3.5,"τ1 at a fixed layer, τ2 at a fixed fraction",False,29.25,0.9303,0.8174,4.0,0.5,layer/fraction,-0.3931 -0.0207 -0.2553,752M 1.9B 4.2B 9B,24 24 32 32,-24.6565 -31.6098 -33.2460 -43.7645
+velocity,Qwen3.5,"τ1 at a fixed fraction, τ2 at a fixed layer",False,8.44,0.9398,0.8946,0.14,13.0,fraction/layer,0.3911 -0.0145 0.1887,752M 1.9B 4.2B 9B,24 24 32 32,42.7777 53.0854 38.2086 50.7219
+velocity,Qwen3.5,both at fixed layers,False,35.27,0.9343,0.8368,7.0,12.0,layer/layer,0.2068 -0.1156 0.3552,752M 1.9B 4.2B 9B,24 24 32 32,20.7403 26.0180 20.0697 26.6594
