@@ -41,6 +41,8 @@ prenorm-backward = "prenorm_probe.backward:main"
 prenorm-prepare-corpora = "prenorm_probe.corpora:main"
 prenorm-backward-report = "prenorm_probe.backward_report:main"
 prenorm-corpora-report = "prenorm_probe.corpora_report:main"
+prenorm-certainty = "prenorm_probe.certainty:main"
+prenorm-certainty-report = "prenorm_probe.certainty_report:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

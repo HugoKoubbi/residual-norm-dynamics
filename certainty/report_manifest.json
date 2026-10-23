@@ -1,0 +1,38 @@
+{
+  "run_dir": "/Users/hugokoubbi/Desktop/Code/Transformers_experiments/Norm_evolution/runs/20261023-114207_certainty_all_local_c37963",
+  "generated_at": "2026-10-23T15:41:56+0200",
+  "code": {
+    "source_tree_sha256": "02873e3c427400d24e4ca60ca2cc5f327d9903f459b1d8dbd037074959f14397",
+    "git_commit": "7329bb546c5ee811f8c37fb9c9a0e109c1dc3612",
+    "uncommitted_changes": true
+  },
+  "models": [
+    "openai-community/gpt2",
+    "openai-community/gpt2-medium",
+    "openai-community/gpt2-large",
+    "openai-community/gpt2-xl",
+    "HuggingFaceTB/SmolLM2-135M",
+    "HuggingFaceTB/SmolLM2-360M",
+    "HuggingFaceTB/SmolLM2-1.7B",
+    "HuggingFaceTB/SmolLM3-3B-Base",
+    "Qwen/Qwen2.5-0.5B",
+    "Qwen/Qwen2.5-1.5B",
+    "Qwen/Qwen2.5-3B",
+    "Qwen/Qwen2.5-7B",
+    "Qwen/Qwen3-0.6B-Base",
+    "Qwen/Qwen3-1.7B-Base",
+    "Qwen/Qwen3-4B-Base",
+    "Qwen/Qwen3.5-0.8B-Base",
+    "Qwen/Qwen3.5-2B-Base",
+    "Qwen/Qwen3.5-4B-Base",
+    "Qwen/Qwen3.5-9B-Base",
+    "mistralai/Mistral-7B-v0.3"
+  ],
+  "bootstrap_draws": 500,
+  "bootstrap_seed": 2107,
+  "bootstrap_unit": "whole text",
+  "curve_weighting": "equal text",
+  "correlations": "sampled positions; refit layer/token centering in each bootstrap draw",
+  "corpus_sha256": "d7c21cc80ad452ee0575242357c91a5f5d753cd96fc62cc5fe3ec76c4df49299",
+  "protocol": "certainty/v1"
+}

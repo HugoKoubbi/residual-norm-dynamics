@@ -309,6 +309,46 @@ control). Text i of every corpus has the same number of characters as WikiText t
 every kind of text. `prenorm-stat` and the reports select runs by the corpus hash recorded in each
 manifest, so runs on different texts are never mixed.
 
+### Certainty and sampling distributions (`certainty/`)
+
+```bash
+.venv/bin/python -m prenorm_probe.certainty --all-local
+.venv/bin/python -m prenorm_probe.certainty_report --run-dir runs/<CERTAINTY_RUN>
+# A single profile, or another corpus:
+.venv/bin/python -m prenorm_probe.certainty --config configs/ref_gpt2.yaml --corpus code
+```
+
+[`certainty/README.md`](certainty/README.md) follows the full-vocabulary next-token
+distribution through every block boundary in all 20 locally runnable models. The
+frozen final normalization and output head decode each intermediate residual state
+(a logit lens), at temperature 1 without top-k or top-p filtering. The final boundary
+is checked against the native model output on every sampled position.
+
+The default samples eight prediction positions per text from the same 64 excerpts,
+with a fixed seed and a 512-token context cap. Increase `--positions-per-text` for
+denser measurements. Position 0 and the unlabelled last token are excluded. Norms
+and distributions use exactly the same positions. Each model runs in a fresh process.
+
+Figures include probability mass by token rank, entropy, top-token probability,
+convergence to the final distribution, accuracy, and norm–certainty correlations
+with layer and token effects removed. Each model also has its own readable six-panel
+sheet. PNG and vector PDF versions, CSV tables, and text-bootstrap intervals are
+provided. Intermediate logit-lens confidence is a diagnostic, not a calibrated
+measure of knowledge; the report explains this and the cross-model confounds.
+
+The report links certainty to the norm and to depth:
+
+- **Overlay.** Accuracy of the lens and share of the norm growth, on the same relative-depth axis.
+- **Norm phases.** The gain of accuracy and the change of entropy in each of the three norm phases of
+  `stat/`.
+- **Emergence depth.** The depth where the right token is found at half the final rate, and where the
+  distribution is half-way to its final shape (JS divergence halved), against τ2/L.
+- **Depth.** A test of whether this happens at a fixed fraction of the depth or at a fixed number of
+  layers before the end.
+- **Last block.** Its effect on confidence and accuracy.
+
+Every number in `certainty/README.md` is computed from the run.
+
 ## Outputs
 
 Each invocation creates `runs/<timestamp>_<name>_<hex>/`. Directories are never reused or
@@ -406,6 +446,5 @@ Status of the remaining models:
   validated against float32 on the target Mac.
 - The corpus is 64 WikiText-2 test excerpts. It is a reproducible first measurement, not a
   sample of "language".
-- No additional research experiments are implemented. The follow-up proposals in
-  `PRENORM_HOOKS_EXPLAINED.md` (update sizes and alignment, mean vs centred energy,
-  checkpoints across training, context dependence) are left for you to choose.
+- Follow-up proposals in `PRENORM_HOOKS_EXPLAINED.md` beyond the experiments
+  documented above (for example checkpoints across training) remain future work.
