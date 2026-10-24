@@ -7,6 +7,8 @@ The input of every network is the embedding of its tokens: one vector e per toke
 
 Only the rows of the real vocabulary are used. Some matrices have extra rows that no token uses (padding to a round size: Qwen2.5, Qwen3, Qwen3.5); they are shown in red in the first figure. 3 models have a separate output embedding (W_U ≠ W_Eᵀ), analysed too.
 
+**Which tokens have small norms, and why:** see [small_norms.md](small_norms.md). In short, they are tokens the tokenizer never produces (Thai words in Qwen2.5 and Qwen3), reserved or byte tokens (Mistral) and rare tokens.
+
 > ### Main findings
 >
 > 1. **The norms are concentrated around a typical value, but less than random vectors would be.** The spread of the norms (standard deviation / mean) is at most 20% in 18 of 20 models (10–35% over all models). Random Gaussian vectors of the same dimension would give 1.1–2.9%: the trained norms are 4–22 times more spread. A few tokens have a (nearly) zero vector in Qwen2.5 7.6B, Qwen3.5 9B, Mistral 7.2B, probably tokens never seen in training.

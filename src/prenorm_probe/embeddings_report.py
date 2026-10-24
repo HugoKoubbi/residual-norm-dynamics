@@ -239,6 +239,10 @@ def write_readme(models, rows, run: Path, out: Path):
         f"a round size: {', '.join(sorted({r['family'] for r in inp if r['padding']}))}); they are shown in red in the "
         f"first figure. {len(outp)} models have a separate output embedding (W_U ≠ W_Eᵀ), analysed too.",
         "",
+        "**Which tokens have small norms, and why:** see [small_norms.md](small_norms.md). In short, they are "
+        "tokens the tokenizer never produces (Thai words in Qwen2.5 and Qwen3), reserved or byte tokens (Mistral) "
+        "and rare tokens.",
+        "",
         "> ### Main findings",
         ">",
         f"> 1. **The norms are concentrated around a typical value, but less than random vectors would be.** The "

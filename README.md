@@ -382,6 +382,10 @@ reports:
 - **Isotropy:** the mean cosine between tokens and the spectrum of the cloud (effective number of directions,
   share of the top direction), compared with an isotropic cloud of the same size.
 
+`prenorm-embedding-tokens` then identifies the tokens with small norms, using only the saved norms and the
+tokenizers. It sorts every token into a category (special, byte, writing system, code-like…) and tests whether
+the tokenizer can produce it at all. The results are in [`embeddings/small_norms.md`](embeddings/small_norms.md).
+
 ## Outputs
 
 Each invocation creates `runs/<timestamp>_<name>_<hex>/`. Directories are never reused or

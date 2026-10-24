@@ -33,3 +33,17 @@ def test_shared_direction_and_padding_rows(mps):
     exact = (W / W.norm(dim=1, keepdim=True)).sum(0).square().sum().item()
     assert st["mean_cos"] == pytest.approx((exact - V) / (V * (V - 1)), rel=1e-4)
     assert st["mean_cos"] > 0.4 and len(st["norms"]) == V
+
+
+def test_token_categories_and_runs():
+    from prenorm_probe.embedding_tokens import classify, id_runs
+
+    assert classify(" hello", "Ġhello", False) == "Latin"
+    assert classify(" getValue", "ĠgetValue", False) == "Latin code-like"
+    assert classify("บันทึก", "x", False) == "Thai"
+    assert classify("�", "x", False) == "partial character"
+    assert classify("<0x41>", "<0x41>", False) == "byte fallback"
+    assert classify("[control_5]", "[control_5]", True) == "special/reserved"
+    assert classify(" 2024", "Ġ2024", False) == "digits"
+    assert classify("  ", "ĠĠ", False) == "whitespace"
+    assert id_runs(np.r_[np.arange(10, 80), [100, 101], np.arange(200, 260)]) == [(10, 79), (200, 259)]
