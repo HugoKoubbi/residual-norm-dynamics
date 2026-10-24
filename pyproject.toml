@@ -43,6 +43,8 @@ prenorm-backward-report = "prenorm_probe.backward_report:main"
 prenorm-corpora-report = "prenorm_probe.corpora_report:main"
 prenorm-certainty = "prenorm_probe.certainty:main"
 prenorm-certainty-report = "prenorm_probe.certainty_report:main"
+prenorm-logit-ranks = "prenorm_probe.logit_ranks:main"
+prenorm-logit-ranks-report = "prenorm_probe.logit_ranks_report:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

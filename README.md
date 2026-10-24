@@ -349,6 +349,25 @@ The report links certainty to the norm and to depth:
 
 Every number in `certainty/README.md` is computed from the run.
 
+### Rank profiles of the next-token distribution (`logit_ranks/`)
+
+```bash
+.venv/bin/prenorm-logit-ranks --all-local --max-params 2.1   # the 13 models up to 2B (~12 min, <= ~8 GB)
+.venv/bin/prenorm-logit-ranks-report
+```
+
+[`logit_ranks/README.md`](logit_ranks/README.md) sorts the next-token distribution at every block boundary
+and plots it against rank in log-log. Logits are defined only up to a constant, so the sorted logits minus their
+logsumexp, i.e. log p, are what is plotted. It then fits p ∝ rank^(−s) over ranks 1–1000 and follows the slope
+s, the intercept and the R² along the depth.
+
+Two readings of each vector are compared:
+
+- **with the final norm** (the logit lens);
+- **directly by the output embedding,** where the length of the vector acts as an inverse temperature.
+
+Only the 13 models up to 2B parameters were run; `--all-local` without `--max-params` adds the others.
+
 ## Outputs
 
 Each invocation creates `runs/<timestamp>_<name>_<hex>/`. Directories are never reused or
