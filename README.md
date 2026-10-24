@@ -368,6 +368,20 @@ Two readings of each vector are compared:
 
 Only the 13 models up to 2B parameters were run; `--all-local` without `--max-params` adds the others.
 
+### Embedding vectors (`embeddings/`)
+
+```bash
+.venv/bin/prenorm-embeddings     # reads the weights only: all 20 models in ~3 min, < 3 GB
+```
+
+[`embeddings/README.md`](embeddings/README.md) looks at every row of the input embedding matrix (and of the
+output embedding when it is a separate matrix), read directly from the safetensors files. For each model it
+reports:
+
+- **Norms:** the norm of every token's vector and how spread out these norms are.
+- **Isotropy:** the mean cosine between tokens and the spectrum of the cloud (effective number of directions,
+  share of the top direction), compared with an isotropic cloud of the same size.
+
 ## Outputs
 
 Each invocation creates `runs/<timestamp>_<name>_<hex>/`. Directories are never reused or

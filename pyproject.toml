@@ -45,6 +45,7 @@ prenorm-certainty = "prenorm_probe.certainty:main"
 prenorm-certainty-report = "prenorm_probe.certainty_report:main"
 prenorm-logit-ranks = "prenorm_probe.logit_ranks:main"
 prenorm-logit-ranks-report = "prenorm_probe.logit_ranks_report:main"
+prenorm-embeddings = "prenorm_probe.embeddings:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
