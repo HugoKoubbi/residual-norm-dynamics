@@ -46,6 +46,19 @@
 - **The far tail bends down,** beyond about 10⁴ ranks: the least likely tokens are much less likely than the power law says.
 - **Layer 0 is almost a vertical drop.** In these models the output embedding is the transposed input embedding, so the lens at layer 0 puts nearly all the probability on the current token (copying). The fitted exponent there is 5–16, an artefact; the figures below start at block 1.
 
+### The first layers
+
+![early](figures/rank_profiles_early_layers.png)
+
+**How to read it.** The same profiles after 1, 2, 4 and 8 blocks (light to dark), with the output (dotted). The legend gives the fitted exponent s of each curve.
+
+**What we see.**
+
+- **Already a power law after one block.** The exponent after layers 1, 2, 4, 8 is, in median over the 13 models, 1.28, 1.22, 1.17, 1.24; the output median is 1.56.
+- **Almost no change over the first 8 layers** (within 0.2) in 7 of 13 models: the shape of the distribution is set by the first block, and later layers mostly move it in the last third of the network (section 2).
+- **Flatter by layer 8:** GPT-2 774M, Qwen3.5 752M, Qwen3.5 1.9B.
+- **Steeper by layer 8:** GPT-2 124M, GPT-2 355M, SmolLM2 135M. For GPT-2 124M (12 layers), layer 8 is already 67% of the depth.
+
 ## 2. The slope through depth
 
 ![exponent](figures/exponent_by_depth.png)

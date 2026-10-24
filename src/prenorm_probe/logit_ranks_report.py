@@ -133,6 +133,52 @@ def fig_profiles(models, out):
           "(shaded band), p ≈ e^a · rank^(−s). Sorted logits minus their logsumexp are exactly these log-probabilities.")
 
 
+EARLY_LAYERS = (1, 2, 4, 8)
+
+
+def fig_profiles_early(models, out):
+    """Rank profiles at the first layers 1, 2, 4, 8 (absolute), with the output for reference."""
+    P = _P()
+    ms = []
+    for f, _ in FAMILIES:
+        fm = [m for m in models if m["family"] == f]
+        if fm:
+            ms.append(max(fm, key=lambda m: m["n_params"]))
+    ms = ms[:6]
+    fig, axes = P.plt.subplots(2, 3, figsize=(15.5, 9.4), squeeze=False)
+    fig.subplots_adjust(hspace=0.4, wspace=0.28)
+    ramp = ["#cde2fb", "#9ec5f4", "#3987e5", "#104281"]
+    for ax, m in zip(axes.flat, ms):
+        r = m["z"]["ranks"]
+        xx = np.array(WINDOWS[MAIN], float)
+        for j, layer in enumerate(EARLY_LAYERS):
+            if layer > m["L"]:
+                continue
+            prof = m["z"]["logp_lens"][layer].mean(0)
+            sl, a, _ = fit_rows(r, prof[None], WINDOWS[MAIN])
+            ax.plot(r, np.exp(prof), color=ramp[j], lw=2, label=f"layer {layer}  (s = {sl[0]:.2f})")
+            ax.plot(xx, np.exp(a[0]) * xx ** (-sl[0]), color=ramp[j], ls="--", lw=1)
+        prof = m["z"]["logp_lens"][m["L"]].mean(0)
+        sl, _, _ = fit_rows(r, prof[None], WINDOWS[MAIN])
+        ax.plot(r, np.exp(prof), color=P.INK, lw=1.4, ls=":", label=f"output, layer {m['L']}  (s = {sl[0]:.2f})")
+        ax.axvspan(*WINDOWS[MAIN], color=P.GRID, alpha=0.35, lw=0)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_ylim(1e-12, 1)
+        ax.set_title(f"{m['family']} {m['size']} (L={m['L']})", fontsize=10)
+        ax.set_xlabel("rank of the token (1 = most likely)")
+        ax.set_ylabel("probability (geometric mean over positions)")
+        _legend(ax, fontsize=7.5, loc="lower left")
+    for ax in list(axes.flat)[len(ms):]:
+        ax.set_visible(False)
+    fig.suptitle("The first layers: rank profiles after 1, 2, 4 and 8 blocks", fontsize=12.5, fontweight="bold",
+                 y=0.995)
+    _save(P, fig, out, "rank_profiles_early_layers",
+          "Same as rank_profiles, at the boundaries after 1, 2, 4 and 8 blocks (light to dark), with the output "
+          "(dotted) for reference. Layer counts are absolute, so layer 8 is a larger fraction of a shallow model. "
+          "Legend: exponent s of the fit over ranks 1–1000 (dashed lines, shaded band).")
+
+
 def _family_metric(models, out, name, title, ylabel, getter, caption, log=False, ylim=None, ref=None):
     P = _P()
     fig, axes = _panels(P, title)
@@ -307,6 +353,32 @@ def _rng(vals, fmt="{:.2f}"):
     return a if a == b else (f"{a}–{b}" if min(vals) >= 0 else f"{a} to {b}")
 
 
+def early_lines(models) -> list[str]:
+    """Data-driven description of the exponent after 1, 2, 4 and 8 blocks."""
+    s = {m["model_id"]: m["fits"][("lens", MAIN)]["s"][0] for m in models}
+    per_layer = {k: [s[m["model_id"]][k] for m in models if k <= m["L"]] for k in EARLY_LAYERS}
+    out = [f"- **Already a power law after one block.** The exponent after layers "
+           f"{', '.join(str(k) for k in EARLY_LAYERS)} is, in median over the {len(models)} models, "
+           f"{', '.join(f'{np.median(v):.2f}' for v in per_layer.values())}; the output median is "
+           f"{np.median([s[m['model_id']][m['L']] for m in models]):.2f}."]
+    flat = [m for m in models if all(abs(s[m["model_id"]][k] - s[m["model_id"]][1]) < .2 for k in EARLY_LAYERS
+                                     if k <= m["L"])]
+    if flat:
+        out.append(f"- **Almost no change over the first 8 layers** (within 0.2) in {len(flat)} of {len(models)} "
+                   f"models: the shape of the distribution is set by the first block, and later layers mostly move "
+                   "it in the last third of the network (section 2).")
+    falls = [m for m in models if s[m["model_id"]][min(8, m["L"])] < s[m["model_id"]][1] - .2]
+    rises = [m for m in models if s[m["model_id"]][min(8, m["L"])] > s[m["model_id"]][1] + .2]
+    if falls:
+        out.append(f"- **Flatter by layer 8:** {', '.join(m['family'] + ' ' + m['size'] for m in falls)}.")
+    if rises:
+        shallow = [m for m in rises if m["L"] <= 16]
+        out.append(f"- **Steeper by layer 8:** {', '.join(m['family'] + ' ' + m['size'] for m in rises)}."
+                   + "".join(f" For {m['family']} {m['size']} ({m['L']} layers), layer 8 is already "
+                             f"{8 / m['L']:.0%} of the depth." for m in shallow))
+    return out
+
+
 def write_readme(models, rows, out: Path):
     from .stat import select_model_dirs
 
@@ -408,6 +480,17 @@ def write_readme(models, rows, out: Path):
         f"embedding, so the lens at layer 0 puts nearly all the probability on the current token (copying). The "
         f"fitted exponent there is {_rng([r['s_layer0'] for r in rows], '{:.0f}')}, an artefact; the figures below "
         "start at block 1.",
+        "",
+        "### The first layers",
+        "",
+        "![early](figures/rank_profiles_early_layers.png)",
+        "",
+        "**How to read it.** The same profiles after 1, 2, 4 and 8 blocks (light to dark), with the output (dotted). "
+        "The legend gives the fitted exponent s of each curve.",
+        "",
+        "**What we see.**",
+        "",
+        *early_lines(models),
         "",
         "## 2. The slope through depth",
         "",
@@ -547,6 +630,7 @@ def main(argv=None) -> int:
     out_fig.mkdir(parents=True, exist_ok=True)
     print(f"{len(models)} models: " + ", ".join(f"{m['family']} {m['size']}" for m in models))
     fig_profiles(models, out_fig)
+    fig_profiles_early(models, out_fig)
     fig_exponent(models, out_fig)
     fig_intercept(models, out_fig)
     fig_r2(models, out_fig)
