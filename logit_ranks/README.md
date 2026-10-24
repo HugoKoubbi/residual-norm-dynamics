@@ -50,11 +50,12 @@
 
 ![early](figures/rank_profiles_early_layers.png)
 
-**How to read it.** The same profiles after 1, 2, 4 and 8 blocks (light to dark), with the output (dotted). The legend gives the fitted exponent s of each curve.
+**How to read it.** The same profiles at layer 0, the token embedding itself (red), and after 1, 2, 4 and 8 blocks (light to dark blue), with the output (dotted). The legend gives the fitted exponent s of each curve.
 
 **What we see.**
 
-- **Already a power law after one block.** The exponent after layers 1, 2, 4, 8 is, in median over the 13 models, 1.28, 1.22, 1.17, 1.24; the output median is 1.56.
+- **Layer 0 (the embedding) is not a power law.** Read through the output embedding, the token's own embedding gives its top-ranked token a probability of 0.92–1.00 on average, and all other tokens almost nothing: the curve drops vertically after rank 1. In these models the output embedding is the transposed input embedding, so the top token is usually the current token itself (copying): at 66–100% of the positions, the lowest in GPT-2 124M and 355M, whose embedding also contains a position vector, and in SmolLM2 135M (see the copying curves of [certainty/](../certainty/README.md)). The fitted exponent (5–16) only measures that drop.
+- **One block is enough to make it a power law.** The exponent after layers 1, 2, 4, 8 is, in median over the 13 models, 1.28, 1.22, 1.17, 1.24; the output median is 1.56.
 - **Almost no change over the first 8 layers** (within 0.2) in 7 of 13 models: the shape of the distribution is set by the first block, and later layers mostly move it in the last third of the network (section 2).
 - **Flatter by layer 8:** GPT-2 774M, Qwen3.5 752M, Qwen3.5 1.9B.
 - **Steeper by layer 8:** GPT-2 124M, GPT-2 355M, SmolLM2 135M. For GPT-2 124M (12 layers), layer 8 is already 67% of the depth.

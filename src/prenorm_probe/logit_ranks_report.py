@@ -133,7 +133,7 @@ def fig_profiles(models, out):
           "(shaded band), p ≈ e^a · rank^(−s). Sorted logits minus their logsumexp are exactly these log-probabilities.")
 
 
-EARLY_LAYERS = (1, 2, 4, 8)
+EARLY_LAYERS = (0, 1, 2, 4, 8)
 
 
 def fig_profiles_early(models, out):
@@ -147,7 +147,7 @@ def fig_profiles_early(models, out):
     ms = ms[:6]
     fig, axes = P.plt.subplots(2, 3, figsize=(15.5, 9.4), squeeze=False)
     fig.subplots_adjust(hspace=0.4, wspace=0.28)
-    ramp = ["#cde2fb", "#9ec5f4", "#3987e5", "#104281"]
+    ramp = ["#e34948", "#cde2fb", "#9ec5f4", "#3987e5", "#104281"]   # layer 0 (the embedding) in red
     for ax, m in zip(axes.flat, ms):
         r = m["z"]["ranks"]
         xx = np.array(WINDOWS[MAIN], float)
@@ -156,7 +156,8 @@ def fig_profiles_early(models, out):
                 continue
             prof = m["z"]["logp_lens"][layer].mean(0)
             sl, a, _ = fit_rows(r, prof[None], WINDOWS[MAIN])
-            ax.plot(r, np.exp(prof), color=ramp[j], lw=2, label=f"layer {layer}  (s = {sl[0]:.2f})")
+            name = "layer 0 (embedding)" if layer == 0 else f"layer {layer}"
+            ax.plot(r, np.exp(prof), color=ramp[j], lw=2, label=f"{name}  (s = {sl[0]:.2f})")
             ax.plot(xx, np.exp(a[0]) * xx ** (-sl[0]), color=ramp[j], ls="--", lw=1)
         prof = m["z"]["logp_lens"][m["L"]].mean(0)
         sl, _, _ = fit_rows(r, prof[None], WINDOWS[MAIN])
@@ -171,11 +172,13 @@ def fig_profiles_early(models, out):
         _legend(ax, fontsize=7.5, loc="lower left")
     for ax in list(axes.flat)[len(ms):]:
         ax.set_visible(False)
-    fig.suptitle("The first layers: rank profiles after 1, 2, 4 and 8 blocks", fontsize=12.5, fontweight="bold",
-                 y=0.995)
+    fig.suptitle("The first layers: rank profiles at the embedding and after 1, 2, 4 and 8 blocks", fontsize=12.5,
+                 fontweight="bold", y=0.995)
     _save(P, fig, out, "rank_profiles_early_layers",
-          "Same as rank_profiles, at the boundaries after 1, 2, 4 and 8 blocks (light to dark), with the output "
-          "(dotted) for reference. Layer counts are absolute, so layer 8 is a larger fraction of a shallow model. "
+          "Same as rank_profiles, at layer 0 (the token embedding itself, red) and at the boundaries after 1, 2, 4 "
+          "and 8 blocks (light to dark blue), with the output (dotted) for reference. At layer 0 the probability of "
+          "rank 1 is close to 1 and the rest falls below the y-range: a tied output embedding reads back the current "
+          "token. Layer counts are absolute, so layer 8 is a larger fraction of a shallow model. "
           "Legend: exponent s of the fit over ranks 1–1000 (dashed lines, shaded band).")
 
 
@@ -354,14 +357,23 @@ def _rng(vals, fmt="{:.2f}"):
 
 
 def early_lines(models) -> list[str]:
-    """Data-driven description of the exponent after 1, 2, 4 and 8 blocks."""
+    """Data-driven description of the exponent at the embedding and after 1, 2, 4 and 8 blocks."""
     s = {m["model_id"]: m["fits"][("lens", MAIN)]["s"][0] for m in models}
-    per_layer = {k: [s[m["model_id"]][k] for m in models if k <= m["L"]] for k in EARLY_LAYERS}
-    out = [f"- **Already a power law after one block.** The exponent after layers "
-           f"{', '.join(str(k) for k in EARLY_LAYERS)} is, in median over the {len(models)} models, "
+    p1 = {m["model_id"]: float(np.exp(m["z"]["logp_lens"][0][:, 0]).mean()) for m in models}
+    after = [k for k in EARLY_LAYERS if k > 0]
+    per_layer = {k: [s[m["model_id"]][k] for m in models if k <= m["L"]] for k in after}
+    out = [f"- **Layer 0 (the embedding) is not a power law.** Read through the output embedding, the token's own "
+           f"embedding gives its top-ranked token a probability of {_rng(list(p1.values()))} on average, and all "
+           "other tokens almost nothing: the curve drops vertically after rank 1. In these models the output "
+           "embedding is the transposed input embedding, so the top token is usually the current token itself "
+           "(copying): at 66–100% of the positions, the lowest in GPT-2 124M and 355M, whose embedding also contains "
+           "a position vector, and in SmolLM2 135M (see the copying curves of [certainty/](../certainty/README.md)). "
+           f"The fitted exponent ({_rng([s[m['model_id']][0] for m in models], '{:.0f}')}) only measures that drop.",
+           f"- **One block is enough to make it a power law.** The exponent after layers "
+           f"{', '.join(str(k) for k in after)} is, in median over the {len(models)} models, "
            f"{', '.join(f'{np.median(v):.2f}' for v in per_layer.values())}; the output median is "
            f"{np.median([s[m['model_id']][m['L']] for m in models]):.2f}."]
-    flat = [m for m in models if all(abs(s[m["model_id"]][k] - s[m["model_id"]][1]) < .2 for k in EARLY_LAYERS
+    flat = [m for m in models if all(abs(s[m["model_id"]][k] - s[m["model_id"]][1]) < .2 for k in after
                                      if k <= m["L"])]
     if flat:
         out.append(f"- **Almost no change over the first 8 layers** (within 0.2) in {len(flat)} of {len(models)} "
@@ -485,8 +497,8 @@ def write_readme(models, rows, out: Path):
         "",
         "![early](figures/rank_profiles_early_layers.png)",
         "",
-        "**How to read it.** The same profiles after 1, 2, 4 and 8 blocks (light to dark), with the output (dotted). "
-        "The legend gives the fitted exponent s of each curve.",
+        "**How to read it.** The same profiles at layer 0, the token embedding itself (red), and after 1, 2, 4 and 8 "
+        "blocks (light to dark blue), with the output (dotted). The legend gives the fitted exponent s of each curve.",
         "",
         "**What we see.**",
         "",
