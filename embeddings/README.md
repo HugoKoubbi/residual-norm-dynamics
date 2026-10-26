@@ -7,7 +7,7 @@ The input of every network is the embedding of its tokens: one vector e per toke
 
 Only the rows of the real vocabulary are used. Some matrices have extra rows that no token uses (padding to a round size: Qwen2.5, Qwen3, Qwen3.5); they are shown in red in the first figure. 3 models have a separate output embedding (W_U ≠ W_Eᵀ), analysed too.
 
-**Which tokens have small norms, and why:** see [small_norms.md](small_norms.md). In short, they are tokens the tokenizer never produces (Thai words in Qwen2.5 and Qwen3), reserved or byte tokens (Mistral) and rare tokens.
+**Which tokens have small norms, and why:** see [small_norms.md](small_norms.md). In short, they are tokens the tokenizer never produces (Thai words in Qwen2.5 and Qwen3), reserved or byte tokens (Mistral) and rare tokens. Whether the norms reflect how much each language was trained: see [language_exposure.md](language_exposure.md).
 
 > ### Main findings
 >

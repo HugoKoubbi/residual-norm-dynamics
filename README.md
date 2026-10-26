@@ -386,6 +386,15 @@ reports:
 tokenizers. It sorts every token into a category (special, byte, writing system, code-like…) and tests whether
 the tokenizer can produce it at all. The results are in [`embeddings/small_norms.md`](embeddings/small_norms.md).
 
+`prenorm-language-exposure` asks whether these norms reflect how much each language was trained. It uses about
+12 MB of OPUS-100 parallel text in 28 languages and the tokenizers only, no model. It measures:
+
+- the tokens needed per sentence relative to English, i.e. compute per unit of content;
+- whether a token's norm grows with its frequency within its language;
+- the norm gap of each language with English, compared with the model cards.
+
+The results are in [`embeddings/language_exposure.md`](embeddings/language_exposure.md).
+
 ## Outputs
 
 Each invocation creates `runs/<timestamp>_<name>_<hex>/`. Directories are never reused or

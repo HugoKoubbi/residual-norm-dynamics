@@ -47,3 +47,11 @@ def test_token_categories_and_runs():
     assert classify(" 2024", "Ġ2024", False) == "digits"
     assert classify("  ", "ĠĠ", False) == "whitespace"
     assert id_runs(np.r_[np.arange(10, 80), [100, 101], np.arange(200, 260)]) == [(10, 79), (200, 259)]
+
+
+def test_rank_correlation_is_monotone_invariant():
+    from prenorm_probe.language_exposure import _ranks_corr
+
+    x = np.linspace(1, 10, 50)
+    assert _ranks_corr(x, np.exp(x)) == pytest.approx(1.0)
+    assert _ranks_corr(x, -x ** 3) == pytest.approx(-1.0)

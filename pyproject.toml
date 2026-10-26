@@ -47,6 +47,7 @@ prenorm-logit-ranks = "prenorm_probe.logit_ranks:main"
 prenorm-logit-ranks-report = "prenorm_probe.logit_ranks_report:main"
 prenorm-embeddings = "prenorm_probe.embeddings:main"
 prenorm-embedding-tokens = "prenorm_probe.embedding_tokens:main"
+prenorm-language-exposure = "prenorm_probe.language_exposure:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

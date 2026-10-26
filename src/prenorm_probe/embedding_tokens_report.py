@@ -235,6 +235,9 @@ def write_page(results, names, out: Path, run: Path):
     lines = [
         "# Which embedding vectors are small, and why?",
         "",
+        "**Follow-up:** do these norms reflect how much each language was trained? See "
+        "[language_exposure.md](language_exposure.md).",
+        "",
         "[The embeddings page](README.md) showed that a few tokens have much smaller embedding norms than the others: "
         "a flat line at the bottom of the Qwen panels, and exactly zero vectors in Qwen2.5-7B, Qwen3.5-9B and "
         "Mistral. This page identifies those tokens for all 20 models.",

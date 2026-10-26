@@ -241,7 +241,8 @@ def write_readme(models, rows, run: Path, out: Path):
         "",
         "**Which tokens have small norms, and why:** see [small_norms.md](small_norms.md). In short, they are "
         "tokens the tokenizer never produces (Thai words in Qwen2.5 and Qwen3), reserved or byte tokens (Mistral) "
-        "and rare tokens.",
+        "and rare tokens. Whether the norms reflect how much each language was trained: see "
+        "[language_exposure.md](language_exposure.md).",
         "",
         "> ### Main findings",
         ">",
