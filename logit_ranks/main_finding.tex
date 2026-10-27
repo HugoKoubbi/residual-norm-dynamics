@@ -1,0 +1,170 @@
+% The main finding of logit_ranks/, in three pages. Build the figures and this PDF with: prenorm-logit-ranks-note
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\lse}{\operatorname{LSE}}
+\newcommand{\norm}{\operatorname{Norm}}
+
+\title{The next-token distribution is a power law at every depth,\\
+and the residual norm acts as its inverse temperature}
+\author{Hugo Koubbi}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{%
+\textbf{Main finding.} Read through the output embedding at any depth, the sorted next-token probabilities of
+13 pretrained language models (124M--1.9B parameters, five families) follow a power law
+$p_{(r)} \approx e^{a}\, r^{-s}$ over ranks $1$--$1000$ (median $R^2 = 0.974$--$0.990$ per model).
+\begin{itemize}
+  \item The output exponent is nearly universal: $s = 1.31$--$1.68$ (median $1.56$), for vocabularies of 49k to
+        248k tokens.
+  \item Along depth, $s$ is not monotone: it peaks in the last fifth of the network in 11 of 13 models, and the
+        last block flattens it in 9 of 13.
+  \item Without the final normalisation, $s$ grows with the norm of the residual stream, about in proportion
+        (log-log slope $0.95$--$2.00$, median $1.19$): the norm is an inverse temperature, which the final norm
+        removes.
+\end{itemize}}}
+
+\section{What is measured}
+
+For a residual vector $x_\ell$ after $\ell$ blocks, the \emph{logit lens} reads the next-token logits as
+\begin{equation}
+  z^{(\ell)} = W_U\,\norm(x_\ell) \in \mathbb{R}^V ,
+\end{equation}
+with $W_U$ the output embedding and $\norm$ the model's final normalisation; at $\ell = L$ this is exactly the
+model's output. Logits are defined only up to an additive constant, so we use the log-probabilities
+$\log p = z - \lse(z)$, with $\lse(z) = \log \sum_v e^{z_v}$. Sorting them in decreasing order,
+$\log p_{(1)} \ge \log p_{(2)} \ge \dots$, we fit by least squares
+\begin{equation}
+  \log p_{(r)} \approx a - s \log r , \qquad r = 1, \dots, 1000 .
+  \label{eq:fit}
+\end{equation}
+A straight line in log-log is a power law $p_{(r)} \approx e^a r^{-s}$: $s$ is a Zipf exponent (large $s$: a
+peaked distribution), $e^a$ the fitted probability of the top token. The fit is made at every depth and every
+sampled position (64 WikiText texts $\times$ 8 positions $= 512$ positions per model), then averaged over
+positions.
+
+\section{A power law at every depth}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/note_profiles.pdf}
+  \caption{Sorted next-token probabilities against their rank, log-log, for three models read with the logit
+  lens at five depths (light: input, dark: output). Each curve is the mean of $\log p$ at each rank over the 512
+  positions. Dashed: the fit \eqref{eq:fit} over ranks 1--1000 (shaded).}
+  \label{fig:profiles}
+\end{figure}
+
+From block 1 on, the profiles are straight over three to four decades of ranks (Fig.~\ref{fig:profiles}). The
+lowest $R^2$ of any layer of any model is $0.90$, and the median over layers is $0.974$--$0.990$ per model. The far
+tail, beyond about $10^4$ ranks, bends down: the least likely tokens are much less likely than the power law
+says. Layer~0 is the exception: with a tied output embedding the lens reads back the current token, which gets a
+probability of $0.92$--$1.00$, so the curve drops vertically after rank~1. One block is enough to turn it into a
+power law (median exponent after block~1: $1.28$).
+
+\section{The exponent through depth}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/note_exponent.pdf}
+  \caption{(a) The exponent $s$ of \eqref{eq:fit} against the relative depth $\ell/L$, from block~1 on, one line
+  per model, coloured by family (log scale). (b) The exponent at the output against the vocabulary size. Dotted:
+  $s = 1$, the classical Zipf law.}
+  \label{fig:depth}
+\end{figure}
+
+The output exponent varies little across models (Table~\ref{tab:models}), although the vocabularies differ by a
+factor of five; the fitted top probability $e^a$ is $0.15$--$0.21$. The exponent depends only a little on the
+range of ranks: at the output, the fits over ranks 1--100 and 100--10{,}000 differ by at most $0.21$.
+
+Along depth (Fig.~\ref{fig:depth}), $s$ is not monotone. It is largest in the last fifth of the network in 11 of
+13 models (peak $1.30$--$2.46$), and the last block lowers it in 9 of 13: the distribution sharpens, then the last
+block hedges. The family shapes differ: GPT-2 rises steadily to a peak at 83--88\% of the depth; Qwen2.5 and Qwen3
+stay near $1.1$--$1.4$ and rise in the last third; Qwen3.5 falls \emph{below} 1 in the middle (minimum
+$0.66$--$0.78$) before rising to the output; SmolLM2 135M and 1.7B peak mid-depth.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+    model & $L$ & vocabulary & $s$ block 1 & $s$ max (at $\ell/L$) & $s$ output & $e^a$ output & median $R^2$
+      & elasticity \\
+    \midrule
+    GPT-2 124M & 12 & 50{,}257 & 1.48 & 2.30 (0.83) & 1.31 & 0.15 & 0.977 & 1.19 \\
+    GPT-2 355M & 24 & 50{,}257 & 0.90 & 2.34 (0.83) & 1.36 & 0.16 & 0.982 & 2.00 \\
+    GPT-2 774M & 36 & 50{,}257 & 1.25 & 1.86 (0.86) & 1.43 & 0.17 & 0.979 & 1.32 \\
+    GPT-2 1.6B & 48 & 50{,}257 & 0.91 & 1.98 (0.88) & 1.46 & 0.17 & 0.978 & 1.43 \\
+    SmolLM2 135M & 30 & 49{,}152 & 2.85 & 5.03 (0.57) & 1.50 & 0.18 & 0.990 & 0.95 \\
+    SmolLM2 362M & 32 & 49{,}152 & 1.28 & 1.74 (0.84) & 1.56 & 0.18 & 0.982 & 1.03 \\
+    SmolLM2 1.7B & 24 & 49{,}152 & 2.37 & 2.49 (0.42) & 1.65 & 0.19 & 0.987 & 1.19 \\
+    Qwen2.5 494M & 24 & 151{,}936 & 1.14 & 1.42 (0.96) & 1.56 & 0.18 & 0.984 & 1.13 \\
+    Qwen2.5 1.5B & 28 & 151{,}936 & 1.33 & 2.12 (0.93) & 1.68 & 0.18 & 0.974 & 1.38 \\
+    Qwen3 596M & 28 & 151{,}936 & 1.40 & 2.11 (0.86) & 1.57 & 0.19 & 0.982 & 1.07 \\
+    Qwen3 1.7B & 28 & 151{,}936 & 1.34 & 2.46 (0.86) & 1.66 & 0.18 & 0.980 & 1.11 \\
+    Qwen3.5 752M & 24 & 248{,}320 & 1.05 & 1.30 (0.96) & 1.54 & 0.21 & 0.980 & 1.17 \\
+    Qwen3.5 1.9B & 24 & 248{,}320 & 1.05 & 1.54 (0.96) & 1.59 & 0.21 & 0.975 & 1.21 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Per model. $s$ max is the largest exponent from block 1 on, with its relative depth; elasticity is the
+  log-log slope of $s$ against the RMS norm of $x_\ell$ without the final normalisation (Section~\ref{sec:norm}).}
+  \label{tab:models}
+\end{table}
+
+\section{The norm is an inverse temperature}
+\label{sec:norm}
+
+Drop the final normalisation and read the raw vector, $z = W_U x_\ell$. Scaling $x_\ell$ by $c > 0$ scales every
+logit by $c$, which keeps the ranking, so
+\begin{equation}
+  \log p_{(r)}(c\,x_\ell) = c\, z_{(r)} - \lse(c\, z) .
+\end{equation}
+The second term does not depend on $r$, and a least-squares slope is linear in the data, so the fitted exponent of
+\eqref{eq:fit} is exactly multiplied by $c$:
+\begin{equation}
+  s(c\,x_\ell) = c\; s(x_\ell) .
+\end{equation}
+A change of length alone therefore makes $s$ proportional to $\|x_\ell\|$: the norm acts as an inverse
+temperature, and the log-log slope (elasticity) $\mathrm{d}\log s / \mathrm{d}\log\|x_\ell\|$ would be exactly 1.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/note_norm.pdf}
+  \caption{(a) Growth of the exponent since block~1 against the growth of the RMS norm of $x_\ell$, log-log, one
+  line per model: solid without the final normalisation ($W_U x_\ell$), dashed with it (the logit lens). Dotted:
+  proportionality. (b) The slope of the solid lines (elasticity), model by model.}
+  \label{fig:norm}
+\end{figure}
+
+This is what we see (Fig.~\ref{fig:norm}). From block 1 to block $L-1$ the norm grows by a factor of $4$--$185$
+and the direct exponent by $5$--$233$; the elasticity is $0.95$--$2.00$ (median $1.19$). So the growth of the
+residual norm through depth would, on its own, make the read-out more and more confident. Values above 1 mean
+the direction of $x_\ell$ also becomes more peaked. The final normalisation (LayerNorm or RMSNorm) is invariant to
+the scale of $x_\ell$, up to its $\epsilon$, and removes exactly this effect: the lens exponent depends only on the direction. While the norm grows by up to
+$185\times$, the lens exponent stays within a factor $0.63$--$2.6$ of its value at block~1 (dashed lines of
+Fig.~\ref{fig:norm}a).
+
+\section{Caveats}
+
+\begin{itemize}
+  \item The logit lens is a reading, not the model's belief: intermediate vectors are not trained to be read by
+        the output embedding.
+  \item Vocabularies range from 49k to 248k tokens, so ranks are not the same objects across families; the fit
+        range ($1$--$1000$) stays far from the vocabulary size.
+  \item Curves average $\log p$ over positions; single positions can be much flatter or steeper.
+  \item Only the 13 models with at most 2B parameters were measured.
+\end{itemize}
+
+\paragraph{Data and code.} Every number comes from \texttt{logit\_ranks/summary.csv} and
+\texttt{fits.csv}; the full analysis is in \texttt{logit\_ranks/README.md}. Reproduce with
+\texttt{prenorm-logit-ranks --all-local --max-params 2.1}, then \texttt{prenorm-logit-ranks-report}.
+
+\end{document}
