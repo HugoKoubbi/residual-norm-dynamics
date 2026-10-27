@@ -400,6 +400,21 @@ median (massive activations), position 0 included, with a comparison to the lite
 - **Tokens.** Which later tokens become huge, and whether first occurrences are favoured.
 - **Constancy.** How much the huge first token's norm varies across texts.
 - **Corpora.** The same counts on the six corpora of `corpora/`.
+
+### How much does each layer change the residual? (`contributions/`)
+
+```bash
+.venv/bin/prenorm-contributions   # reads the saved per-token arrays; about 15 s, no model run
+```
+
+[`contributions/README.md`](contributions/README.md) reproduces Figure 2 of Csordás, Manning and Potts, "Do
+Language Models Use Their Depth Efficiently?" (NeurIPS 2025) on the 20 models:
+
+- **(a) Relative contribution.** ‖a_l‖/‖h_l‖, ‖m_l‖/‖h_l + a_l‖ and ‖a_l + m_l‖/‖h_l‖ per block, mean over tokens.
+- **(b) Cosine.** Between each sublayer output and the residual it is added to (erasing below 0, strengthening
+  above 0), computed from the saved norms.
+- **Phase change.** Where the cosine changes level, compared with τ2/L, the start of the late norm growth in
+  `stat/`.
 - **Kinds of text.** A comparison with the differences between the six kinds of text of `corpora/`.
 
 ### Rank profiles of the next-token distribution (`logit_ranks/`)
