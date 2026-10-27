@@ -349,6 +349,22 @@ The report links certainty to the norm and to depth:
 
 Every number in `certainty/README.md` is computed from the run.
 
+### Spread of the norms across tokens (`spread/`)
+
+```bash
+.venv/bin/prenorm-spread     # reads the saved per-token arrays; about a minute, no model run
+```
+
+The other pages follow the median token. [`spread/README.md`](spread/README.md) measures how different the
+tokens are at each depth:
+
+- **Variance.** The variance of log‖x‖ across tokens, with intervals from resampling texts. The logarithm makes
+  the spread independent of the growth of the norm.
+- **Bulk and tail.** The 90/10 percentile ratio, and the tokens above 10× the median ("massive activations"),
+  identified by name.
+- **Updates.** The same variance for the per-block update size, angle and relative step.
+- **Sources.** How much of the spread comes from which token it is, from its position, and from its text.
+
 ### Rank profiles of the next-token distribution (`logit_ranks/`)
 
 ```bash
