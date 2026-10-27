@@ -12,6 +12,7 @@ The other pages follow the **median** token: its norm ([stat/](../stat/README.md
 > 4. **A token's norm is mostly set by which token it is.**
 >    - **At the embedding** this is exact in every model except GPT-2 (100% of the variance; 70–96% in GPT-2, whose embedding adds a position vector).
 >    - **In the middle layers** the token's identity still explains 27–76% in 19 models (median over layers), against 1–21% for its position and 0–7% for the text. The exception is Mistral 7.2B, where the huge tokens dominate the variance and identity explains almost none of it.
+> 5. **Relative to their size, the norms are concentrated, but much less than random vectors.** Without the huge tokens, Var/E² (variance / squared mean) is 0.006–0.022 in the middle layers, a standard deviation of 8–15% of the mean. That is 10–106 times the value for random vectors of the same width. The huge tokens raise it up to 124 (Mistral 7.2B).
 
 ## 1. The variance of the norms
 
@@ -91,6 +92,30 @@ The other pages follow the **median** token: its norm ([stat/](../stat/README.md
 - **Identity remains the main factor in the middle layers:** -1 to 76% (median over layers). At the output it is 23–53%. The rest comes from the context, which changes the same token's norm from one sentence to another.
 - **Position and text explain little:** 1–21% and 0–7%.
 - **Exception.** In models with huge tokens, the identity share drops in the layers where they appear. The same word is huge in some sentences and ordinary in others, so its identity cannot explain the variance they add.
+
+## 5. Concentration: the variance relative to the size
+
+![concentration](figures/norm_concentration_by_depth.png)
+
+**How to read it.**
+
+- **The y-axis is Var/E²:** the variance of ‖x‖ across tokens divided by the square of its mean, i.e. (standard deviation / mean)². The right axis gives standard deviation / mean. Log scale.
+- **Why divide by E² and not E.** Var/E keeps the unit of the norm and would grow with it through depth. Var/E² does not change when all norms are multiplied by the same factor, so it measures concentration relative to the size. By Chebyshev's inequality, a fraction at most Var/(E²ε²) of the tokens stray more than ε·E from the mean.
+- **Solid lines:** all tokens, with a 95% band from resampling texts.
+- **Dashed lines:** without the huge tokens (above 10× the median at that depth), for the 7 models that have some.
+- **Reference.** For random vectors with d independent Gaussian coordinates, Var/E² ≈ 1/(2d): 1.2e-04 to 8.7e-04 for these widths (d is in the legend).
+
+**What we see.**
+
+- **Without the huge tokens, the norms are concentrated around their mean:** Var/E² = 0.006–0.022 in the middle layers, a standard deviation of 8–15% of the mean.
+- **Much less concentrated than random vectors:** 10–106 times 1/(2d). Section 4 shows that a large part of the differences comes from which token it is.
+- **Same answer as the variance of log‖x‖** (section 1) in the 13 models without huge tokens: their ratio is 0.94–1.11. For small spreads both measure (standard deviation / mean)².
+- **Along depth** (Var/E² without the huge tokens, last quarter of the layers vs first quarter):
+  - **lower**, i.e. more concentrated, in 14 of 20 models;
+  - **higher** in GPT-2 1.6B, SmolLM3 3.1B, Qwen2.5 3.1B, Mistral 7.2B;
+  - **within 10%** in Qwen3.5 1.9B, Qwen3.5 4.2B.
+- **The huge tokens destroy the concentration.** Including them multiplies Var/E² by up to 7,225 (Mistral 7.2B), 3,864 (Qwen2.5 7.6B), 394 (SmolLM2 1.7B), 377 (Qwen3 4B), 127 (Qwen2.5 3.1B), 7 (SmolLM2 362M).
+  - **Mistral 7.2B** reaches Var/E² = 124 at layer 2 (a standard deviation of 1,112% of the mean). There, 64 of 12,224 tokens carry 81% of the sum of the norms.
 
 ## Caveats
 

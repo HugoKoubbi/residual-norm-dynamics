@@ -364,6 +364,26 @@ tokens are at each depth:
   identified by name.
 - **Updates.** The same variance for the per-block update size, angle and relative step.
 - **Sources.** How much of the spread comes from which token it is, from its position, and from its text.
+- **Concentration.** Var/E² of ‖x‖, the variance relative to the squared mean, with and without the huge tokens,
+  against 1/(2d) for random vectors.
+
+### Does the norm curve depend on the prompt? (`prompts/`)
+
+```bash
+.venv/bin/prenorm-prompts    # reads the saved per-token arrays; about a minute, no model run
+```
+
+[`prompts/README.md`](prompts/README.md) treats each of the 64 WikiText excerpts as one prompt and computes its
+median-norm curve as in `stat/`:
+
+- **Chance level.** Prompts are compared with shuffled pseudo-prompts: tokens are reassigned between prompts,
+  each prompt keeping its exact positions. Real prompts that differ more differ because of their content.
+- **Curves.** How much the curves differ, with a permutation p-value at every depth. The same check is run with
+  the mean norm.
+- **Concentration.** Var/E² of the norms inside each prompt and between the prompts' mean norms, and whether
+  the concentration inside a prompt depends on the prompt.
+- **Phases.** The three-phase fit of `stat/`, applied prompt by prompt.
+- **Kinds of text.** A comparison with the differences between the six kinds of text of `corpora/`.
 
 ### Rank profiles of the next-token distribution (`logit_ranks/`)
 

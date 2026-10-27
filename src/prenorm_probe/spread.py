@@ -7,6 +7,9 @@ nothing is re-run) and measures, at every block input t (position 0 excluded):
   10–1000× through depth, so the variance of the norm itself would mostly follow the growth of the median;
   the variance of its logarithm is scale-free (a standard deviation σ means a typical token is about
   e^σ − 1 above or below the typical norm);
+* the **concentration** Var/E² of ‖x_t‖ (variance over the squared mean, i.e. (standard deviation / mean)²:
+  scale-free, unlike Var/E, which keeps the unit of the norm), over all tokens and without the huge tokens, with
+  95% intervals from resampling whole texts; 1/(2d) is its value for random isotropic Gaussian vectors of width d;
 * the **bulk** (ratio of the 90th to the 10th percentile of ‖x_t‖) and the **tail** (largest norm / median,
   and the share of tokens above 10× the median), which separate a broad spread from a few huge tokens;
 * the same variance of the logarithm for the per-block update size ‖Δx‖, the angle turned and the relative
@@ -49,8 +52,9 @@ def omega2(values: np.ndarray, groups: np.ndarray, min_size: int = 1) -> float:
     return float((sst - ssw - (k - 1) * msw) / (sst + msw))
 
 
-def text_bootstrap_var(x: np.ndarray, text: np.ndarray, B: int = N_BOOT, seed: int = 0) -> tuple[float, float]:
-    """95% interval of the variance of x when whole texts are resampled."""
+def text_bootstrap_var(x: np.ndarray, text: np.ndarray, B: int = N_BOOT, seed: int = 0,
+                       relative: bool = False) -> tuple[float, float]:
+    """95% interval of the variance of x (of Var/E² if relative) when whole texts are resampled."""
     texts, inv = np.unique(text, return_inverse=True)
     n = np.bincount(inv).astype(float)
     s1 = np.bincount(inv, weights=x)
@@ -58,6 +62,8 @@ def text_bootstrap_var(x: np.ndarray, text: np.ndarray, B: int = N_BOOT, seed: i
     draws = np.random.default_rng(seed).integers(0, len(texts), (B, len(texts)))
     N, S1, S2 = n[draws].sum(1), s1[draws].sum(1), s2[draws].sum(1)
     var = S2 / N - (S1 / N) ** 2
+    if relative:
+        var = var / (S1 / N) ** 2
     return tuple(np.percentile(var, [2.5, 97.5]))
 
 
@@ -79,7 +85,8 @@ def analyse(model_dir: Path) -> dict:
     pos_bin = np.floor(np.log2(pos)).astype(int)
     out = dict(model_id=man["model_id"], family=family_of(man["model_id"]),
                size=size_label(man["model_loading"]["parameter_count_loaded"]),
-               n_params=man["model_loading"]["parameter_count_loaded"], L=L, n_tokens=int(keep.sum()),
+               n_params=man["model_loading"]["parameter_count_loaded"], width=man["architecture"]["width"], L=L,
+               n_tokens=int(keep.sum()),
                depth=np.arange(L + 1) / L, step_depth=np.arange(1, L + 1) / L, ids=ids, pos=pos)
     med = np.median(l2, axis=1)
     q10, q90 = np.percentile(l2, [10, 90], axis=1)
@@ -89,6 +96,14 @@ def analyse(model_dir: Path) -> dict:
     out["max_over_median"] = l2.max(axis=1) / med
     out["huge_share"] = (l2 > HUGE * med[:, None]).mean(axis=1)
     out["huge_mask"] = l2 > HUGE * med[:, None]
+    out["huge_sum_share"] = (l2 * out["huge_mask"]).sum(axis=1) / l2.sum(axis=1)
+    out["rel_var"] = l2.var(axis=1) / l2.mean(axis=1) ** 2
+    out["var_over_mean"] = l2.var(axis=1) / l2.mean(axis=1)
+    out["rel_var_ci"] = np.array([text_bootstrap_var(l2[t], text, relative=True) for t in range(L + 1)])
+    bulk = np.where(out["huge_mask"], np.nan, l2)
+    out["rel_var_bulk"] = np.nanvar(bulk, axis=1) / np.nanmean(bulk, axis=1) ** 2
+    out["rel_var_bulk_ci"] = np.array([text_bootstrap_var(l2[t][~out["huge_mask"][t]], text[~out["huge_mask"][t]],
+                                                          relative=True) for t in range(L + 1)])
     for name, arr in (("update", dx), ("angle", angle), ("relstep", rel)):
         out[f"var_log_{name}"] = np.log(np.clip(arr, 1e-30, None)).var(axis=1)
     out["src_token"] = np.array([omega2(ln[t], ids, 3) for t in range(L + 1)])

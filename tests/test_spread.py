@@ -29,3 +29,12 @@ def test_text_bootstrap_interval_contains_variance():
     x = rng.normal(size=text.size) * 0.3
     lo, hi = text_bootstrap_var(x, text, B=300)
     assert lo < x.var() < hi and hi - lo < 0.05
+
+
+def test_text_bootstrap_relative_variance():
+    rng = np.random.default_rng(3)
+    text = np.repeat(np.arange(40), 25)
+    x = rng.lognormal(1.0, 0.2, size=text.size)
+    lo, hi = text_bootstrap_var(x, text, B=300, relative=True)
+    assert lo < x.var() / x.mean() ** 2 < hi
+    assert np.allclose(text_bootstrap_var(5 * x, text, B=300, relative=True), (lo, hi))

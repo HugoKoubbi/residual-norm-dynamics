@@ -159,6 +159,60 @@ def fig_sources(models, out):
           "(64 texts). The three groupings overlap, so the shares do not add up.")
 
 
+def _cv_axis(ax):
+    """Right axis: Var/E² read as the standard deviation in % of the mean."""
+    from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
+
+    sec = ax.secondary_yaxis("right", functions=(lambda v: 100 * np.sqrt(np.clip(v, 0, None)),
+                                                 lambda q: (np.clip(q, 0, None) / 100) ** 2))
+    sec.yaxis.set_major_locator(FixedLocator([0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]))
+    sec.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}%"))
+    sec.yaxis.set_minor_formatter(NullFormatter())
+    sec.set_ylabel("standard deviation / mean", fontsize=8)
+
+
+def fig_concentration(models, out):
+    from matplotlib.lines import Line2D
+
+    P = _P()
+    fig, axes = _panels(P, "How concentrated are the norms? Var/E² of ‖x‖ across tokens, at every depth")
+    fig.subplots_adjust(wspace=0.6)
+    for ax, panel in zip(axes, PANELS):
+        ms = [m for m in models if m["family"] in panel]
+        if not ms:
+            ax.set_visible(False)
+            continue
+        dashed = False
+        for i, m in enumerate(ms):
+            col = P.SERIES[i % len(P.SERIES)]
+            ax.fill_between(m["depth"], m["rel_var_ci"][:, 0], m["rel_var_ci"][:, 1], color=col, alpha=0.15, lw=0)
+            ax.plot(m["depth"], m["rel_var"], color=col, lw=2, label=f"{_label(m)} (L={m['L']}, d={m['width']})")
+            if m["huge_mask"].any():
+                ax.plot(m["depth"], m["rel_var_bulk"], color=col, lw=1.5, ls="--")
+                dashed = True
+        _plain_log(ax, subs=(1.0,))
+        lo = min(min(m["rel_var_bulk"].min(), m["rel_var_ci"][:, 0].min()) for m in ms)
+        hi = max(m["rel_var_ci"][:, 1].max() for m in ms)
+        ax.set_ylim(lo * 0.7, hi * 30)                   # headroom on the log scale for the legend
+        _cv_axis(ax)
+        ax.set_title(" / ".join(panel), fontsize=10)
+        ax.set_xlabel("relative depth (fraction of the layers)")
+        ax.set_ylabel("Var / E² of ‖x‖ across tokens", fontsize=8.5)
+        ax.set_xlim(0, 1)
+        h, lab = ax.get_legend_handles_labels()
+        if dashed:
+            h.append(Line2D([], [], color=P.INK, lw=1.5, ls="--"))
+            lab.append(f"dashed: without huge tokens (> {HUGE:g}× median)")
+        ax.legend(h, lab, fontsize=7, loc="upper left", frameon=False)
+    _save(P, fig, out, "norm_concentration_by_depth",
+          "Var/E² = variance of ‖x‖ over all tokens of the 64 WikiText texts (position 0 excluded) divided by the square "
+          "of its mean, i.e. (standard deviation / mean)²: a scale-free measure of concentration (Var/E would grow with "
+          "the norm). Band: 95% interval from resampling whole texts. Dashed: the same without the huge tokens, in the "
+          "models that have some. Log scale; right axis: the same as standard deviation / mean. For random vectors with "
+          f"d independent Gaussian coordinates, Var/E² ≈ 1/(2d), between {1 / (2 * max(m['width'] for m in models)):.1e} "
+          f"and {1 / (2 * min(m['width'] for m in models)):.1e} for these widths.")
+
+
 def huge_rows(models):
     import json
 
@@ -211,6 +265,27 @@ def write_readme(models, out, huge):
     ratio_upd = [u / v for u, v in zip(upd["update"], v_mid)]
     wide = [m for m in models if (m["p90_p10"][int(0.66 * m["L"]):m["L"]] > 2).any()]
     huge_models = {h["model"] for h in huge}
+    # Concentration Var/E² (scale-free), with and without the huge tokens.
+    rb = [float(np.median(m["rel_var_bulk"][mid[m["model_id"]]])) for m in models]
+    gauss = [v * 2 * m["width"] for v, m in zip(rb, models)]
+    hm = [m for m in models if m["huge_mask"][1:m["L"]].any()]
+    clean = [i for i, m in enumerate(models) if not m["huge_mask"][1:m["L"]].any()]
+    log_ratio = [rb[i] / v_mid[i] for i in clean]
+    blow = {_label(m): float((m["rel_var"][1:m["L"]] / m["rel_var_bulk"][1:m["L"]]).max()) for m in hm}
+    top_all = max(hm, key=lambda m: m["rel_var"][1:m["L"]].max())
+    top_t = 1 + int(np.argmax(top_all["rel_var"][1:top_all["L"]]))
+    top_all_v = float(top_all["rel_var"][top_t])
+    trend = {}
+    for m in models:
+        q = max(1, m["L"] // 4)
+        r = np.median(m["rel_var_bulk"][m["L"] - q:m["L"]]) / np.median(m["rel_var_bulk"][1:1 + q])
+        trend[_label(m)] = "down" if r < 0.9 else ("up" if r > 1.1 else "flat")
+    up = [k for k, v in trend.items() if v == "up"]
+    flat = [k for k, v in trend.items() if v == "flat"]
+
+    def cv(v):
+        return 100 * np.sqrt(v)
+
     lines = [
         "# How different are the tokens? The variance of the norms through depth",
         "",
@@ -246,6 +321,11 @@ def write_readme(models, out, huge):
         f"{_rng([100 * v for v in src['src_text']], '{:.0f}')}% for the text. The exception is "
         f"{', '.join(_label(m) for m, v in zip(models, src['src_token']) if v < 0.1)}, where the huge tokens dominate "
         "the variance and identity explains almost none of it.",
+        f"> 5. **Relative to their size, the norms are concentrated, but much less than random vectors.** Without the "
+        f"huge tokens, Var/E² (variance / squared mean) is {_rng(rb, '{:.3f}')} in the middle layers, a standard "
+        f"deviation of {_rng([cv(v) for v in rb], '{:.0f}')}% of the mean. That is {_rng(gauss, '{:.0f}')} times the "
+        f"value for random vectors of the same width. The huge tokens raise it up to {top_all_v:.3g} "
+        f"({_label(top_all)}).",
         "",
         "## 1. The variance of the norms",
         "",
@@ -359,6 +439,45 @@ def write_readme(models, out, huge):
         "same word is huge in some sentences and ordinary in others, so its identity cannot explain the variance "
         "they add.",
         "",
+        "## 5. Concentration: the variance relative to the size",
+        "",
+        "![concentration](figures/norm_concentration_by_depth.png)",
+        "",
+        "**How to read it.**",
+        "",
+        "- **The y-axis is Var/E²:** the variance of ‖x‖ across tokens divided by the square of its mean, i.e. "
+        "(standard deviation / mean)². The right axis gives standard deviation / mean. Log scale.",
+        "- **Why divide by E² and not E.** Var/E keeps the unit of the norm and would grow with it through depth. "
+        "Var/E² does not change when all norms are multiplied by the same factor, so it measures concentration "
+        "relative to the size. By Chebyshev's inequality, a fraction at most Var/(E²ε²) of the tokens stray more than "
+        "ε·E from the mean.",
+        "- **Solid lines:** all tokens, with a 95% band from resampling texts.",
+        f"- **Dashed lines:** without the huge tokens (above {HUGE:g}× the median at that depth), for the "
+        f"{len(hm)} models that have some.",
+        f"- **Reference.** For random vectors with d independent Gaussian coordinates, Var/E² ≈ 1/(2d): "
+        f"{1 / (2 * max(m['width'] for m in models)):.1e} to {1 / (2 * min(m['width'] for m in models)):.1e} for "
+        "these widths (d is in the legend).",
+        "",
+        "**What we see.**",
+        "",
+        f"- **Without the huge tokens, the norms are concentrated around their mean:** Var/E² = {_rng(rb, '{:.3f}')} "
+        f"in the middle layers, a standard deviation of {_rng([cv(v) for v in rb], '{:.0f}')}% of the mean.",
+        f"- **Much less concentrated than random vectors:** {_rng(gauss, '{:.0f}')} times 1/(2d). Section 4 shows "
+        "that a large part of the differences comes from which token it is.",
+        f"- **Same answer as the variance of log‖x‖** (section 1) in the {len(clean)} models without huge tokens: "
+        f"their ratio is {_rng(log_ratio, '{:.2f}')}. For small spreads both measure "
+        "(standard deviation / mean)².",
+        f"- **Along depth** (Var/E² without the huge tokens, last quarter of the layers vs first quarter):",
+        f"  - **lower**, i.e. more concentrated, in {sum(v == 'down' for v in trend.values())} of {n} models;",
+        f"  - **higher** in {', '.join(up) if up else 'none'};",
+        f"  - **within 10%** in {', '.join(flat) if flat else 'none'}.",
+        f"- **The huge tokens destroy the concentration.** Including them multiplies Var/E² by up to "
+        + ", ".join(f"{v:,.0f} ({k})" for k, v in sorted(blow.items(), key=lambda kv: -kv[1]) if v >= 2)
+        + f".",
+        f"  - **{_label(top_all)}** reaches Var/E² = {top_all_v:.3g} at layer {top_t} (a standard deviation of "
+        f"{cv(top_all_v):,.0f}% of the mean). There, {int(top_all['huge_mask'][top_t].sum())} of "
+        f"{top_all['n_tokens']:,} tokens carry {100 * top_all['huge_sum_share'][top_t]:.0f}% of the sum of the norms.",
+        "",
         "## Caveats",
         "",
         "- **WikiText only.** These statistics are measured on 64 WikiText texts; position 0 is excluded throughout.",
@@ -383,22 +502,28 @@ def report(models, out: Path):
     fig_bulk_tail(models, figs)
     fig_other(models, figs)
     fig_sources(models, figs)
+    fig_concentration(models, figs)
     huge = huge_rows(models)
     with open(out / "curves.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         keys = ["var_log", "p90_p10", "max_over_median", "huge_share", "src_token", "src_position", "src_text"]
         w.writerow(["model_id", "layer", "relative_depth", *keys, "var_ci_lo", "var_ci_hi",
-                    "var_log_update", "var_log_angle", "var_log_relstep"])
+                    "var_log_update", "var_log_angle", "var_log_relstep", "varE2", "varE2_ci_lo", "varE2_ci_hi",
+                    "varE2_without_huge", "varE2_without_huge_ci_lo", "varE2_without_huge_ci_hi", "varE"])
         for m in models:
             for t in range(m["L"] + 1):
                 step = [f"{m[f'var_log_{k}'][t - 1]:.5g}" if t >= 1 else "" for k in ("update", "angle", "relstep")]
                 w.writerow([m["model_id"], t, f"{m['depth'][t]:.4f}", *[f"{m[k][t]:.5g}" for k in keys],
-                            f"{m['var_ci'][t, 0]:.5g}", f"{m['var_ci'][t, 1]:.5g}", *step])
+                            f"{m['var_ci'][t, 0]:.5g}", f"{m['var_ci'][t, 1]:.5g}", *step,
+                            f"{m['rel_var'][t]:.5g}", *[f"{v:.5g}" for v in m["rel_var_ci"][t]],
+                            f"{m['rel_var_bulk'][t]:.5g}", *[f"{v:.5g}" for v in m["rel_var_bulk_ci"][t]],
+                            f"{m['var_over_mean'][t]:.5g}"])
     with open(out / "summary.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["model_id", "family", "size", "L", "var_log_embedding", "var_log_middle_median", "var_log_output",
                     "p90_p10_middle_median", "largest_over_median_middle", "tokens_above_10x", "token_share_middle",
-                    "position_share_middle", "text_share_middle"])
+                    "position_share_middle", "text_share_middle", "width", "varE2_middle_median",
+                    "varE2_without_huge_middle_median", "random_vector_1_over_2d"])
         hn = {h["model"]: h["n"] for h in huge}
         for m in models:
             s = slice(1, m["L"])
@@ -406,6 +531,8 @@ def report(models, out: Path):
                         f"{np.median(m['var_log'][s]):.4g}", f"{m['var_log'][m['L']]:.4g}",
                         f"{np.median(m['p90_p10'][s]):.4g}", f"{m['max_over_median'][s].max():.4g}",
                         hn.get(_label(m), 0), f"{np.nanmedian(m['src_token'][s]):.4g}",
-                        f"{np.nanmedian(m['src_position'][s]):.4g}", f"{np.nanmedian(m['src_text'][s]):.4g}"])
+                        f"{np.nanmedian(m['src_position'][s]):.4g}", f"{np.nanmedian(m['src_text'][s]):.4g}",
+                        m["width"], f"{np.median(m['rel_var'][s]):.4g}", f"{np.median(m['rel_var_bulk'][s]):.4g}",
+                        f"{1 / (2 * m['width']):.4g}"])
     write_readme(models, out, huge)
     print(f"Wrote {out / 'README.md'}")
