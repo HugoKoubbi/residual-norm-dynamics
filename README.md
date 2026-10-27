@@ -383,6 +383,23 @@ median-norm curve as in `stat/`:
 - **Concentration.** Var/E² of the norms inside each prompt and between the prompts' mean norms, and whether
   the concentration inside a prompt depends on the prompt.
 - **Phases.** The three-phase fit of `stat/`, applied prompt by prompt.
+
+### The huge tokens (`huge/`)
+
+```bash
+.venv/bin/prenorm-huge       # reads the saved per-token arrays and the tokenizers; about 15 s, no model run
+```
+
+[`huge/README.md`](huge/README.md) is a small statistical study of the tokens whose norm is more than 10× the
+median (massive activations), position 0 included, with a comparison to the literature:
+
+- **Census.** Which tokens are huge, persistent (most of the depth) or transient, at position 0 or later.
+- **Depth.** Where they become huge and stop being huge, at every sublayer, and in absolute norm against the
+  median token.
+- **Sublayer.** Whether the attention or the MLP makes the jump.
+- **Tokens.** Which later tokens become huge, and whether first occurrences are favoured.
+- **Constancy.** How much the huge first token's norm varies across texts.
+- **Corpora.** The same counts on the six corpora of `corpora/`.
 - **Kinds of text.** A comparison with the differences between the six kinds of text of `corpora/`.
 
 ### Rank profiles of the next-token distribution (`logit_ranks/`)

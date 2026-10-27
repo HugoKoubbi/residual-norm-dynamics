@@ -1,0 +1,73 @@
+model_id,token,kind,count
+HuggingFaceTB/SmolLM2-135M,' the',"transient, later token",29
+HuggingFaceTB/SmolLM2-135M,' ',"transient, later token",19
+HuggingFaceTB/SmolLM2-360M,' the',"transient, later token",16
+HuggingFaceTB/SmolLM2-360M,' ',"transient, later token",15
+HuggingFaceTB/SmolLM2-1.7B,' the',"transient, later token",144
+HuggingFaceTB/SmolLM2-1.7B,' ',"transient, later token",21
+HuggingFaceTB/SmolLM2-1.7B,' of',"transient, later token",3
+HuggingFaceTB/SmolLM2-1.7B,""" '""","transient, later token",2
+HuggingFaceTB/SmolLM2-1.7B,"' ,'","transient, later token",2
+HuggingFaceTB/SmolLM2-1.7B,' was',"transient, later token",2
+HuggingFaceTB/SmolLM2-1.7B,'.',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' is',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' he',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' were',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' R',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' and',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' had',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' in',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' that',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' a',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' has',"transient, later token",1
+HuggingFaceTB/SmolLM2-1.7B,' are',"transient, later token",1
+Qwen/Qwen2.5-3B,'1',"transient, later token",18
+Qwen/Qwen2.5-3B,'2',"transient, later token",9
+Qwen/Qwen2.5-3B,' ',"transient, later token",3
+Qwen/Qwen2.5-3B,' number',"transient, later token",3
+Qwen/Qwen2.5-3B,' rather',"transient, later token",2
+Qwen/Qwen2.5-3B,'0',"transient, later token",2
+Qwen/Qwen2.5-3B,' According',"transient, later token",2
+Qwen/Qwen2.5-3B,' such',"transient, later token",2
+Qwen/Qwen2.5-3B,' favour',"transient, later token",1
+Qwen/Qwen2.5-3B,' fraction',"transient, later token",1
+Qwen/Qwen2.5-3B,' accompanying',"persistent, later token",1
+Qwen/Qwen2.5-3B,' reminiscent',"transient, later token",1
+Qwen/Qwen2.5-3B,'fluence',"transient, later token",1
+Qwen/Qwen2.5-3B,' sort',"transient, later token",1
+Qwen/Qwen2.5-3B,' mi',"transient, later token",1
+Qwen/Qwen2.5-3B,' according',"transient, later token",1
+Qwen/Qwen2.5-3B,' known',"transient, later token",1
+Qwen/Qwen2.5-3B,' series',"transient, later token",1
+Qwen/Qwen2.5-3B,' along',"transient, later token",1
+Qwen/Qwen2.5-3B,' handful',"persistent, later token",1
+Qwen/Qwen2.5-3B,""" '""","transient, later token",1
+Qwen/Qwen2.5-3B,' up',"transient, later token",1
+Qwen/Qwen2.5-7B,' ships',"persistent, later token",1
+Qwen/Qwen2.5-7B,' United',"persistent, later token",1
+Qwen/Qwen2.5-7B,' U',"persistent, later token",1
+Qwen/Qwen2.5-7B,' transfer',"persistent, later token",1
+Qwen/Qwen2.5-7B,' Second',"persistent, later token",1
+Qwen/Qwen2.5-7B,' Light',"persistent, later token",1
+Qwen/Qwen2.5-7B,' b',"persistent, later token",1
+Qwen/Qwen2.5-7B,' University',"persistent, later token",1
+Qwen/Qwen2.5-7B,' band',"persistent, later token",1
+Qwen/Qwen2.5-7B,' current',"persistent, later token",1
+Qwen/Qwen2.5-7B,' Z',"persistent, later token",1
+Qwen/Qwen2.5-7B,' Rock',"persistent, later token",1
+Qwen/Qwen3-4B-Base,' ',"persistent, later token",2
+Qwen/Qwen3-4B-Base,' soon',"transient, later token",1
+Qwen/Qwen3-4B-Base,'2',"transient, later token",1
+mistralai/Mistral-7B-v0.3,'',"persistent, later token",13
+mistralai/Mistral-7B-v0.3,'in',"persistent, later token",12
+mistralai/Mistral-7B-v0.3,'of',"persistent, later token",11
+mistralai/Mistral-7B-v0.3,'on',"persistent, later token",7
+mistralai/Mistral-7B-v0.3,'to',"persistent, later token",4
+mistralai/Mistral-7B-v0.3,'and',"persistent, later token",4
+mistralai/Mistral-7B-v0.3,'at',"persistent, later token",4
+mistralai/Mistral-7B-v0.3,'(',"persistent, later token",4
+mistralai/Mistral-7B-v0.3,'with',"persistent, later token",1
+mistralai/Mistral-7B-v0.3,'.',"persistent, later token",1
+mistralai/Mistral-7B-v0.3,'-',"persistent, later token",1
+mistralai/Mistral-7B-v0.3,'that',"persistent, later token",1
+mistralai/Mistral-7B-v0.3,'for',"persistent, later token",1
