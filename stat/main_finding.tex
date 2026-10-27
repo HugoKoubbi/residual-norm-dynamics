@@ -1,0 +1,142 @@
+% The main finding of stat/, in three pages. Build the figures and this PDF with: prenorm-stat-note
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\title{Token norms grow in three exponential phases,\\
+on a depth axis shared by 20 language models}
+\author{Hugo Koubbi}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{%
+\textbf{Main finding.} In 20 pretrained language models (124M--9B parameters, 12--48 layers, seven families),
+the typical length of a token's vector in the residual stream, $\|x_t\|$ after $t$ layers, grows
+exponentially in three phases:
+\begin{itemize}
+  \item Each layer multiplies the norm by a constant factor within a phase: a fast start ($+16\%$ per layer in
+        median), a slow middle ($+5\%$) and a fast end ($+18\%$). Three straight segments describe
+        $\log\|x_t\|$ with $R^2 \ge 0.996$ in every model.
+  \item On the relative depth $t/L$, the models share one shape: the start phase lasts a fixed number of layers
+        (about 7), and the end phase starts at a fixed fraction of the depth (about $0.66\,L$). A curve built from
+        19 models predicts the 20th with $R^2 = 0.984$.
+\end{itemize}}}
+
+\section{What is measured}
+
+Let $x_t \in \mathbb{R}^d$ be the residual stream of a token at the input of block $t$ ($x_0$ is the embedding,
+$x_L$ the input of the final normalisation). For each model we take the median of $\|x_t\|$ over the tokens of
+64 WikiText texts, leaving out the first token of each text, whose norm is much larger (a ``massive
+activation''). The models are GPT-2 (4 sizes), SmolLM2 (3), SmolLM3 (1), Qwen2.5 (4), Qwen3 (3), Qwen3.5 (4) and
+Mistral-7B, all pre-norm transformers run in float32.
+
+The median norm is fitted, model by model, by three exponential phases, i.e.\ a continuous piecewise-linear
+$\log\|x_t\|$ with two breakpoints $\tau_1 < \tau_2$:
+\begin{equation}
+  \log\|x_t\| \approx a + \lambda_1 t + (\lambda_2 - \lambda_1)(t - \tau_1)_+ + (\lambda_3 - \lambda_2)(t - \tau_2)_+ ,
+  \label{eq:fit}
+\end{equation}
+so that $\|x_{t+1}\| \approx e^{\lambda_k}\|x_t\|$ inside phase $k$. The fit uses $t = 2, \dots, L-1$; the
+breakpoints are found by exhaustive search and the intervals by resampling whole texts. The first block is left
+out because it is special: it alone multiplies the norm by $\times 11$ in median ($\times 0.8$ to $\times 35$).
+
+\section{Three phases in every model}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/note_curves.pdf}
+  \caption{Median token norm after each layer (dots, log scale) and the fit \eqref{eq:fit} (line), for three
+  models of different families. Shaded: the start (blue), middle (grey) and end (orange) phases. The titles give
+  the growth per layer, $e^{\lambda_k} - 1$, in each phase.}
+  \label{fig:curves}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    & start & middle & end \\
+    \midrule
+    growth per layer, $e^{\lambda} - 1$ (median) & $+16\%$ & $+5\%$ & $+18\%$ \\
+    half of the models between & $+9\%$ and $+21\%$ & $+3\%$ and $+9\%$ & $+14\%$ and $+23\%$ \\
+    where (median over models) & first 25\% of layers & 25\% to 66\% & last 34\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Typical values of the fit \eqref{eq:fit} over the 20 models.}
+  \label{tab:typical}
+\end{table}
+
+On a log scale the curves are made of three straight segments (Fig.~\ref{fig:curves}). The per-model $R^2$ on
+$\log\|x_t\|$ is $0.996$--$0.999$, and leaving one layer out, refitting and predicting it gives an error of about
+5\% of the norm. Among fifteen candidate shapes (power laws, exponentials, logarithms, polynomials, stretched
+exponentials), the three phases have the best AICc; a single power law $\|x_t\| \propto t^\alpha$ gets only
+$R^2 = 0.79$.
+
+The middle phase is the slowest in 16 of the 20 models (Table~\ref{tab:typical}); the exceptions are GPT-2 124M,
+GPT-2 355M, Qwen3 1.7B and Mistral 7.2B. From $t = 2$ to $t = L-1$ the norm grows by $\times 17$ in median
+($\times 4$ to $\times 137$).
+
+\section{One shape in relative depth}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/note_universal.pdf}
+  \caption{(a) Every model's $\log\|x_t\|$, rescaled between its values at $t = 2$ (0) and $t = L-1$ (1),
+  against $t/L$; one line per model, coloured by family. Dashed: the median $\tau_2/L$. (b) The two breakpoints
+  of each model against its number of layers: $\tau_2$ (filled) follows $0.66\,L$ (dashed), $\tau_1$ (open)
+  stays near 7 layers (dotted).}
+  \label{fig:universal}
+\end{figure}
+
+Rescaling depth to $t/L$ puts the 20 curves on top of each other, up to their level and their total growth
+(Fig.~\ref{fig:universal}a):
+\begin{equation}
+  \log\|x_t\| \approx a_m + c_m\, G(t/L),
+\end{equation}
+with one shape $G$ for all models and two numbers per model. Built from 19 models, $G$ predicts the 20th with a
+median held-out $R^2$ of $0.984$; aligning layers by their index $t$ instead gives $0.969$. Rescaling does better
+for 15 of the 20 models (sign test $p = 0.041$). Within a family the same test gives $0.985$ (worst size $0.924$).
+
+Which parameters are fixed in relative depth? Regressing each fitted parameter on $L$ in log-log across the 20
+models (Fig.~\ref{fig:universal}b):
+
+\begin{center}
+  \begin{tabular}{lccl}
+    \toprule
+    parameter & slope against $L$ & 95\% interval & reading \\
+    \midrule
+    $\tau_1$, end of the start phase & $-0.19$ & $[-1.13, +0.48]$ & a fixed number of layers ($\approx 7$) \\
+    $\tau_2$, start of the end phase & $+1.06$ & $[+0.74, +1.63]$ & a fixed fraction of the depth ($\approx 0.66$) \\
+    $\lambda_3$, end-phase rate & $-0.82$ & $[-1.56, -0.55]$ & $\propto 1/L$: fixed growth per unit of $t/L$ \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\noindent So the picture shared by the 20 models is a short start of fixed length, a slow middle, and a fast end
+that begins at about two thirds of the network and adds a similar amount of growth whatever the depth.
+The end phase is also where the blocks start to write along the residual: the cosine between a block's output and
+the residual is higher after $\tau_2$ than before in all 20 models (\texttt{contributions/}).
+
+\section{What this does not say}
+
+\begin{itemize}
+  \item It describes these finite checkpoints over their own layers, not a limit for infinitely deep networks.
+  \item Exponential growth is not instability: a normalisation rescales the vector before every sublayer, so a
+        long residual vector is not by itself a problem.
+  \item It is about the typical token (medians, first token excluded), not the few huge tokens.
+  \item The 20 models also differ in width, data and training: this is a regularity across checkpoints, not a
+        controlled scaling law.
+\end{itemize}
+
+\paragraph{Data and code.} The curves and fits are in \texttt{stat/curves.csv}, \texttt{regime\_fits.csv},
+\texttt{universality.csv} and \texttt{parameter\_scaling.csv}; the full analysis is in \texttt{stat/README.md}.
+Reproduce with \texttt{prenorm-stat}, then \texttt{prenorm-stat-note}.
+
+\end{document}
