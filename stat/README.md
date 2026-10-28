@@ -55,7 +55,7 @@ What the families agree on:
 
 - **The fast end phase starts at a fixed fraction of the depth** in **5 of 5 families**. Putting it at a fixed layer number instead is clearly worse in every one of them (ΔAICc ≥ 33; above 10 counts as strong evidence). The fraction differs between families, but within a family it does not change with size (`family_variants.png`).
 - **The end of the fast start phase is less regular.** It sits at a fixed fraction of the depth in 3 families and at a fixed layer number in the other 2.
-- **Total growth against depth.** Across sizes of the same family, the amplitude c_m grows with depth with a slope of +0.29 [+0.00, +0.73] (log-log). This is consistent with something in between the two simple cases: deeper sizes grow somewhat more in total, but much less than in proportion to their number of layers (slope 0 would be the same growth per unit of relative depth, slope 1 the same growth per layer). See `family_amplitude.png`.
+- **Total growth against depth.** Across sizes of the same family, the amplitude c_m grows with depth with a slope of +0.21 [-0.09, +0.51] (log-log). This is consistent with the **same growth per unit of relative depth** for every size (slope 0). See `family_amplitude.png`.
 - **The squared velocity (update size) behaves the same way.** One shared shape per family predicts each held-out size with R² = 0.940 in median.
 
 ## Across all families: a universal curve? (layer index rescaled to between 0 and 1)

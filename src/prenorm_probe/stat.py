@@ -543,7 +543,8 @@ def plot_form_comparison(rows: list[dict], out: Path) -> None:
     fig.subplots_adjust(wspace=0.42, hspace=0.3, left=0.2, right=0.93)
     _save(P, fig, out, "form_comparison",
           "Fifteen forms fitted to every model's curve on 2 ≤ t ≤ L−1; [p] = number of parameters (breakpoints count). "
-          "Dots: median over the 20 models of the leave-one-layer-out prediction error in log y (0.1 ≈ 10% relative "
+          f"Dots: median over the {len({r['model_id'] for r in rows})} models of the leave-one-layer-out prediction "
+          "error in log y (0.1 ≈ 10% relative "
           "error); bars: interquartile range. Right: median R² (log y) and number of models for which the form has the "
           "lowest AICc. Dashed line: error of predicting each layer from its two neighbours, a floor for any smooth "
           "description. Bold: the selected form (three exponential regimes).")
@@ -554,6 +555,9 @@ def plot_regime_fits(models: list[ModelCurves], fits: dict, curve: str, out: Pat
     P, fig, axes = _panel_grid(f"{ylabel} along depth: three exponential regimes")
     for ax, panel in zip(axes, PANELS):
         ms = _models_in(panel, models)
+        if not ms:
+            ax.set_visible(False)
+            continue
         for i, m in enumerate(ms):
             t, vals = m.curves[curve]
             c = P.SERIES[i % len(P.SERIES)]
@@ -577,8 +581,7 @@ def plot_regime_fits(models: list[ModelCurves], fits: dict, curve: str, out: Pat
         ax.set_title(" / ".join(panel), fontsize=10)
         ax.set_xlabel("t (blocks applied)")
         ax.set_ylabel(ylabel, fontsize=8)
-        if ms:
-            _legend(ax, fontsize=6.2, loc="best")
+        _legend(ax, fontsize=6.2, loc="best")
     _save(P, fig, out, f"fit_{curve}",
           "Semi-log axes, so each regime of the fit is a straight line: log y = a + λ1 t + (λ2−λ1)(t−τ1)₊ + (λ3−λ2)(t−τ2)₊. "
           "Vertical ticks: breakpoints τ1, τ2 (searched exhaustively, ≥ 3 layers per regime). λ in the legend: growth "
@@ -653,7 +656,9 @@ def plot_overview(models: list[ModelCurves], fits: dict, out: Path) -> None:
     rs = regime_summary(models, fits, "norm")
     t1, t2 = rs["tau_median"]
     fig, (ax, axr) = P.plt.subplots(1, 2, figsize=(15, 6.2), gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.22})
-    bands = [(0.0, t1, "① fast start"), (t1, t2, "② slow middle"), (t2, 1.0, "③ fast end")]
+    fast_slow_fast = rs["middle_slowest"] > rs["n"] / 2
+    names = ("① fast start", "② slow middle", "③ fast end") if fast_slow_fast else ("① start", "② middle", "③ end")
+    bands = [(0.0, t1, names[0]), (t1, t2, names[1]), (t2, 1.0, names[2])]
     shades = ["#e8f0fb", "#f4f3f0", "#fbe9e8"]
     for (a, b, lab), sh, pct in zip(bands, shades, rs["pct_median"]):
         ax.axvspan(a, b, color=sh, lw=0, zorder=0)
@@ -669,7 +674,8 @@ def plot_overview(models: list[ModelCurves], fits: dict, out: Path) -> None:
     ax.set_xlim(0, 1)
     ax.set_xlabel("position in the network (fraction of the layers)", fontsize=10)
     ax.set_ylabel("how much the token's norm has grown since layer 2", fontsize=10)
-    ax.set_title("All 20 models: the token norm grows in three phases", fontsize=11.5)
+    ax.set_title(f"All {rs['n']} models: the token norm " + ("grows in three phases" if fast_slow_fast else
+                 "and the three phases of the fit"), fontsize=11.5)
     present = [f for f, _ in FAMILIES if any(m.family == f for m in models)]
     ax.legend(handles=[Line2D([], [], color=fam_color[f], lw=2, label=f) for f in present], loc="lower right",
               fontsize=8.5, frameon=True, framealpha=0.9, facecolor="#fcfcfb", edgecolor="none")
@@ -694,10 +700,13 @@ def plot_overview(models: list[ModelCurves], fits: dict, out: Path) -> None:
                   f"{rs['middle_slowest']} of {rs['n']} models)", fontsize=11)
     axr.grid(axis="x", visible=False)
     fig.suptitle("Inside a transformer, the length of each token's vector grows by a constant factor per layer, "
-                 "and that factor changes twice", fontsize=12.5, fontweight="bold", y=1.0)
+                 "and that factor changes twice" if fast_slow_fast else
+                 "The length of each token's vector along depth, fitted by three phases of constant growth per layer",
+                 fontsize=12.5, fontweight="bold", y=1.0)
     _save(P, fig, out, "overview",
           "Left: median norm of the token vectors (position 0 excluded) at each layer, divided by its value at layer 2, "
-          "against the position in the network; shaded phases use the median breakpoints over the 20 models. Right: "
+          f"against the position in the network; shaded phases use the median breakpoints over the {rs['n']} models. "
+          "Right: "
           "per-layer growth (e^λ − 1) in each phase of the three-regime fit, one dot per model (grey lines join a "
           "model's three phases). The first layer (×11 in median) and the last layer are not included.")
 
@@ -706,6 +715,9 @@ def plot_alignment(models: list[ModelCurves], out: Path) -> None:
     P, fig, axes = _panel_grid("Alignment of each update with the residual it is added to")
     for ax, panel in zip(axes, PANELS):
         ms = _models_in(panel, models)
+        if not ms:
+            ax.set_visible(False)
+            continue
         for i, m in enumerate(ms):
             t, vals = m.curves["alignment"]
             c = P.SERIES[i % len(P.SERIES)]
@@ -718,8 +730,7 @@ def plot_alignment(models: list[ModelCurves], out: Path) -> None:
         ax.set_title(" / ".join(panel), fontsize=10)
         ax.set_xlabel("relative depth (t − ½)/L")
         ax.set_ylabel("median cos(x_(t−1), Δx_t)", fontsize=8)
-        if ms:
-            _legend(ax, fontsize=6.5, loc="lower right")
+        _legend(ax, fontsize=6.5, loc="lower right")
     _save(P, fig, out, "alignment",
           "cos between the residual x_(t−1) and the block update Δx_t = x_t − x_(t−1), from the exact identity "
           "⟨x, Δx⟩ = (‖x_t‖² − ‖x_(t−1)‖² − ‖Δx‖²)/2; median over tokens (position 0 excluded), 95% bootstrap band. "
@@ -730,6 +741,9 @@ def plot_local_rate(models: list[ModelCurves], out: Path) -> None:
     P, fig, axes = _panel_grid("Local growth rate of the norm per block,  d log ‖x_t‖ / dt")
     for ax, panel in zip(axes, PANELS):
         ms = _models_in(panel, models)
+        if not ms:
+            ax.set_visible(False)
+            continue
         for i, m in enumerate(ms):
             t, vals = m.curves["norm"]
             c = P.SERIES[i % len(P.SERIES)]
@@ -746,8 +760,7 @@ def plot_local_rate(models: list[ModelCurves], out: Path) -> None:
         ax.set_title(" / ".join(panel), fontsize=10)
         ax.set_xlabel("relative depth t/L")
         ax.set_ylabel("d log ‖x_t‖ / dt", fontsize=8)
-        if ms:
-            _legend(ax, fontsize=6.5, loc="upper left")
+        _legend(ax, fontsize=6.5, loc="upper left")
     _save(P, fig, out, "local_rate_norm",
           "Centred finite difference of log(median ‖x_t‖) in t (2 ≤ t ≤ L−1), 95% bootstrap band. An exponential regime is "
           "a flat stretch of this curve; the three-regime fit replaces it by three constant levels.")
@@ -1001,8 +1014,10 @@ def amplitude_scaling(FA: dict, curve: str = "norm", B: int = 2000, seed: int = 
         if c_ != curve:
             continue
         v = r["variants"][r["best"]]
+        # The shared shape g is only defined up to its sign, so c_m can come out negative for a whole family; the
+        # total growth is |c_m| times the range of g.
         for (m, L, _, _), cm in zip(r["series"], v["c"]):
-            rows.append((fam, float(L), float(cm), m))
+            rows.append((fam, float(L), abs(float(cm)), m))
     fams = sorted({f for f, *_ in rows})
     keep = [f for f in fams if len({L for g, L, *_ in rows if g == f}) >= 2]
 
@@ -1190,8 +1205,8 @@ def plot_universality(models: list[ModelCurves], U: dict, out: Path, keys: list 
           "0 = G's lowest value and 1 = its highest. For the norm, 0 is the start and 1 the end of the growth, so "
           "0.5 means half of the total (log) growth has happened. Top: layers rescaled to s = t/L; bottom: aligned by "
           "absolute layer t. "
-          "'Held-out R²': G is rebuilt without each model in turn and used to predict that model (median over the 20 "
-          "models); a better collapse in the top row means the shape is more universal in relative depth. The y-range "
+          "'Held-out R²': G is rebuilt without each model in turn and used to predict that model (median over the "
+          f"{len(models)} models); a better collapse in the top row means the shape is more universal in relative depth. The y-range "
           "shows the 2–98% range of all curves (a few models with a tiny fitted amplitude spike outside it).")
 
 
@@ -1222,7 +1237,7 @@ def plot_universality_scores(models: list[ModelCurves], U: dict, out: Path, keys
         ax.axhline(1.0, color=P.GRID, lw=0.8)
         ax.set_title(title, fontsize=10)
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("held-out R² (each model predicted from the other 19)")
+    axes[0].set_ylabel(f"held-out R² (each model predicted from the other {len(models) - 1})")
     from matplotlib.lines import Line2D
 
     fig.legend(handles=[Line2D([], [], marker="o", ls="none", color=P.INK_2, label="aligned by absolute layer t"),
@@ -1391,7 +1406,8 @@ def plot_universality_readable(models: list[ModelCurves], out: Path, keys: list[
 
 def plot_readable_figures(models: list[ModelCurves], out: Path) -> dict:
     common = ("Nothing is fitted: every curve is the measured median over tokens (position 0 excluded), on blocks 2 "
-              "to L−1, in the units written on the axis. Thin lines: the 20 models (colour = family); thick line and "
+              f"to L−1, in the units written on the axis. Thin lines: the {len(models)} models (colour = family); "
+              "thick line and "
               "grey band: median and middle half of the models at each depth. Top: layers rescaled to s = t/L; "
               "bottom: aligned by absolute layer t (same y-range in both rows). 'Typical gap': for each model, the median "
               "over its own layers of the distance between its value and the median of the other models at the same "
@@ -1573,7 +1589,8 @@ def plot_parameter_scaling(models: list[ModelCurves], ps: list[dict], out: Path)
                  fontweight="bold", y=1.04)
     _save(P, fig, out, "parameter_scaling",
           "One dot per model: three-regime parameters of the median norm against the number of layers L (log-log). "
-          "Black: OLS over the 20 models, interval from a bootstrap over models. Dotted: slope 0 (the parameter is the "
+          f"Black: OLS over the {len(models)} models, interval from a bootstrap over models. Dotted: slope 0 (the "
+          "parameter is the "
           "same number of layers / the same rate per layer in every model). Dashed: slope +1 for breakpoints, −1 for "
           "rates (the parameter is the same in relative depth t/L). Models also differ in width and training.")
 
@@ -2371,10 +2388,31 @@ def main(argv: list[str] | None = None) -> int:
     if not args.tables_only:
         out_fig.mkdir(parents=True, exist_ok=True)
     args.out.mkdir(parents=True, exist_ok=True)
+    r = analyse_all(dirs, args.bootstrap, args.seed, device)
+    models, fits, comparison, vals, rows = r["models"], r["fits"], r["comparison"], r["vals"], r["rows"]
+    U, UA, ps, FA, AS = r["U"], r["UA"], r["ps"], r["FA"], r["AS"]
+    if args.tables_only:
+        write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps, FA, AS, UA, readme=False)
+        print(f"Wrote the tables in {args.out}")
+        return 0
+    for old in out_fig.glob("*"):
+        if not old.name.startswith("note_"):    # note_* belong to prenorm-stat-note
+            old.unlink()  # figures are fully regenerated
+    plot_all(r, out_fig)
+    for stale in ("fits_by_model.csv",):
+        if (args.out / stale).exists():
+            (args.out / stale).unlink()
+    write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps, FA, AS, UA)
+    print(f"Wrote {args.out / 'README.md'} and {len(list(out_fig.glob('*.png')))} figures in {out_fig}")
+    return 0
+
+
+def analyse_all(dirs: dict[str, Path], B: int, seed: int, device) -> dict:
+    """Curves, form comparison, fits and every across-model analysis of this page, for the given run directories."""
     models = []
     for mid, p in dirs.items():
         print(f"  {mid:40s} <- {p.parent.parent.name}", flush=True)
-        models.append(model_curves(p, args.bootstrap, args.seed, device))
+        models.append(model_curves(p, B, seed, device))
     print("comparing forms ...", flush=True)
     comparison = compare_forms(models)
     print("fitting the selected form on every bootstrap replicate ...", flush=True)
@@ -2388,20 +2426,21 @@ def main(argv: list[str] | None = None) -> int:
     print("within-family shared shapes ...", flush=True)
     FA = family_analysis(models)
     AS = amplitude_scaling(FA)
-    if args.tables_only:
-        write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps, FA, AS, UA, readme=False)
-        print(f"Wrote the tables in {args.out}")
-        return 0
-    for old in out_fig.glob("*"):
-        old.unlink()  # figures are fully regenerated
+    return dict(models=models, fits=fits, comparison=comparison, vals=vals, rows=rows, U=U, UA=UA, ps=ps, FA=FA,
+                AS=AS)
+
+
+def plot_all(r: dict, out_fig: Path) -> None:
+    """Every figure of this page from the output of analyse_all."""
+    models, fits, U, UA = r["models"], r["fits"], r["U"], r["UA"]
     plot_overview(models, fits, out_fig)
-    plot_form_comparison(comparison, out_fig)
+    plot_form_comparison(r["comparison"], out_fig)
     plot_regimes(models, fits, out_fig)
     for c in FIT_CURVES:
         plot_regime_fits(models, fits, c, out_fig)
     plot_local_rate(models, out_fig)
     plot_alignment(models, out_fig)
-    plot_depth_relation(models, vals, rows, out_fig)
+    plot_depth_relation(models, r["vals"], r["rows"], out_fig)
     plot_universality(models, U, out_fig)
     plot_universality_scores(models, U, out_fig)
     plot_universality(models, UA, out_fig, keys=ALT_SHOWN, labels=ALT_LABEL, name="universality_alt",
@@ -2417,17 +2456,11 @@ def main(argv: list[str] | None = None) -> int:
                                     "relstep": "‖Δx‖/‖x‖ (original)", "relstep_cum": "Σ‖Δx‖/‖x‖",
                                     "path_over_norm": "Σ‖Δx‖/‖x_t‖"})
     plot_readable_figures(models, out_fig)
-    plot_parameter_scaling(models, ps, out_fig)
+    plot_parameter_scaling(models, r["ps"], out_fig)
     for c in FAMILY_CURVES:
-        plot_family_fits(FA, out_fig, c)
-    plot_family_variants(FA, out_fig)
-    plot_family_amplitude(AS, out_fig)
-    for stale in ("fits_by_model.csv",):
-        if (args.out / stale).exists():
-            (args.out / stale).unlink()
-    write_outputs(models, fits, comparison, vals, rows, args.out, args.bootstrap, U, ps, FA, AS, UA)
-    print(f"Wrote {args.out / 'README.md'} and {len(list(out_fig.glob('*.png')))} figures in {out_fig}")
-    return 0
+        plot_family_fits(r["FA"], out_fig, c)
+    plot_family_variants(r["FA"], out_fig)
+    plot_family_amplitude(r["AS"], out_fig)
 
 
 if __name__ == "__main__":

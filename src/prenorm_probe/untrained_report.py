@@ -337,6 +337,12 @@ def write_readme(models, out):
         f"models show none ({_rng(eff_hyb, '{:.1f}')}, significant at {_rng(sig_hyb, '{:.0f}')}%). So the prompt "
         "effect of prompts/ is not by itself a sign of learned processing.",
         "",
+        "**Every figure of the norm pages, redrawn untrained.** The figures below summarise the comparison. The "
+        "figures of each page, drawn by that page's own code for the trained and the untrained networks with shared "
+        "axes, are in [`stat/`](stat/README.md), [`contributions/`](contributions/README.md), "
+        "[`spread/`](spread/README.md), [`huge/`](huge/README.md) and [`prompts/`](prompts/README.md) of this folder "
+        "(`prenorm-untrained-pages`).",
+        "",
         "## 1. The norm curves",
         "",
         "![norms](figures/norm_curves.png)",

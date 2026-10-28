@@ -16,6 +16,8 @@ Every page on norms in this repository measures trained checkpoints. Some of the
 > 6. **No huge tokens at initialisation.** The untrained networks have 0 huge tokens; the first token peaks at 1.1–2.2 times the median, against 4–493 in the trained checkpoints (11 of 13 have huge tokens).
 > 7. **A prompt effect exists without training,** except in Qwen3.5. In the 11 softmax-attention architectures the per-prompt norm curves differ by 1.8–25.3 times the shuffled-prompt level at initialisation (significant at 87–100% of the middle layers), more than after training in 8 of them (trained: 1.8–5.6). The untrained Qwen3.5 models show none (0.9–1.0, significant at 0–4%). So the prompt effect of prompts/ is not by itself a sign of learned processing.
 
+**Every figure of the norm pages, redrawn untrained.** The figures below summarise the comparison. The figures of each page, drawn by that page's own code for the trained and the untrained networks with shared axes, are in [`stat/`](stat/README.md), [`contributions/`](contributions/README.md), [`spread/`](spread/README.md), [`huge/`](huge/README.md) and [`prompts/`](prompts/README.md) of this folder (`prenorm-untrained-pages`).
+
 ## 1. The norm curves
 
 ![norms](figures/norm_curves.png)

@@ -55,6 +55,7 @@ prenorm-contributions = "prenorm_probe.contributions:main"
 prenorm-logit-ranks-note = "prenorm_probe.logit_ranks_note:main"
 prenorm-stat-note = "prenorm_probe.stat_note:main"
 prenorm-untrained = "prenorm_probe.untrained:main"
+prenorm-untrained-pages = "prenorm_probe.untrained_pages:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

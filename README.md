@@ -383,6 +383,7 @@ median-norm curve as in `stat/`:
 - **Concentration.** Var/E² of the norms inside each prompt and between the prompts' mean norms, and whether
   the concentration inside a prompt depends on the prompt.
 - **Phases.** The three-phase fit of `stat/`, applied prompt by prompt.
+- **Kinds of text.** A comparison with the differences between the six kinds of text of `corpora/`.
 
 ### The huge tokens (`huge/`)
 
@@ -421,6 +422,7 @@ Language Models Use Their Depth Efficiently?" (NeurIPS 2025) on the 20 models:
 ```bash
 .venv/bin/prenorm-run --config configs/untrained.yaml   # 13 architectures with random weights; about 5 minutes
 .venv/bin/prenorm-untrained                             # comparison; about 2.5 minutes, no model run
+.venv/bin/prenorm-untrained-pages                       # every norm figure, trained and untrained; a few minutes, no model run
 ```
 
 [`untrained/README.md`](untrained/README.md) builds every architecture of at most 2B parameters with random weights
@@ -431,9 +433,10 @@ the norm statistics of `stat/`, `contributions/`, `spread/`, `huge/` and `prompt
 - **Updates.** Orthogonal to the residual at initialisation; aligned with it after training.
 - **Tokens and prompts.** Concentration of the norms across tokens, huge tokens, and the prompt effect, with and
   without training.
+- **Every figure, redrawn.** `untrained/stat/`, `contributions/`, `spread/`, `huge/` and `prompts/` show each
+  figure of that page twice, trained and untrained, drawn by the page's own code with shared axis ranges.
 
 Untrained runs are tagged `"init": {"weights": "random"}` in their manifests and ignored by every other page.
-- **Kinds of text.** A comparison with the differences between the six kinds of text of `corpora/`.
 
 ### Rank profiles of the next-token distribution (`logit_ranks/`)
 
