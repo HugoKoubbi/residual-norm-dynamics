@@ -26,14 +26,13 @@ Three kinds of networks are compared: the 13 untrained networks of `untrained/`,
 **How to read it.**
 
 - One column per checkpoint measured all three ways (GPT-2 124M, Qwen3 1.7B). **Grey:** the same architecture with random weights (initialisation). **Blue:** the trained checkpoint with every block replaced by its block L/2 (thin: L/4 and 3L/4), so the same parameters act at every depth. **Orange:** the trained checkpoint.
-- **Top, linear axes:** the median norm rescaled to 0 at block 2 and 1 at block L−1. A random walk is concave, a constant amplitude follows the dotted diagonal, exponential growth is convex.
-- **Bottom:** the median norm divided by its value at block 2, on a log scale.
+- **The median norm itself** at every block input, from the embedding (t = 0) to the input of the final normalisation (t = L). **Top:** linear axes; a random walk bends down, a constant amplitude is a straight line, exponential growth bends up. **Bottom:** the same values on a log scale, where the small untrained norms are visible.
 
 **What we see.**
 
+- **Final values** (t = L): GPT-2 124M: 8 at initialisation, 960–2206 with constant parameters, 463 trained; Qwen3 1.7B: 211 at initialisation, 8891–23658 with constant parameters, 3538 trained. With constant parameters every block adds the same large length, so the norm ends above the trained one.
 - **Three shapes.** Half-way from block 2 to L−1, the norm has done 59–63% of its growth at initialisation, 32–47% with constant parameters (50% for a straight line) and 4–16% after training. Constant parameters stay slightly below 50% because their increments still grow a little before settling (γ fitted on the second half: 0.05–0.40, section 3).
-- **Growth from block 2 to L−1:** ×2.5–4.0 at initialisation, ×6.7–37.2 with constant parameters, ×3.9–137.2 after training.
-- **On the log scale** (bottom) the concave random walk looks like a fast start followed by slower and slower growth: that is what the three-phase fit of `stat/` cuts into phases (section 1).
+- **On the log scale** (bottom) the random walk looks like a fast start followed by slower and slower growth: that is what the three-phase fit of `stat/` cuts into phases (section 1).
 
 ## 1. Untrained networks: one random walk
 

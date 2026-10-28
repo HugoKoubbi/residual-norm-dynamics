@@ -77,33 +77,33 @@ def fig_kinds(res, out):
     for j, (m, u, tied, tr) in enumerate(items):
         L, mid = m["L"], m["blocks"][1]
         top, bot = axes[0, j], axes[1, j]
+        t = np.arange(L + 1)
         for s, col, lw, alpha in ([(u, cu, 2.0, 1.0)] + [(v, ct, 2.0 if k == mid else 1.0, 1.0 if k == mid else 0.45)
                                                           for k, v in tied.items()] + [(tr, cr, 2.2, 1.0)]):
-            t, y = shape(s)
-            top.plot(t, y, color=col, lw=lw, alpha=alpha)
-            bot.plot(t, s["R"][t] / s["R"][2], color=col, lw=lw, alpha=alpha)
-        top.plot([2, L - 1], [0, 1], color=P.INK, lw=0.8, ls=":")
+            top.plot(t, s["R"], color=col, lw=lw, alpha=alpha)
+            bot.plot(t, s["R"], color=col, lw=lw, alpha=alpha)
         top.set_title(f"{_label(m)} (L = {L})", fontsize=10.5)
-        top.set_ylabel("median ‖x_t‖, rescaled: 0 at block 2, 1 at block L−1")
+        top.set_ylabel("median ‖x_t‖")
+        top.set_ylim(bottom=0)
         bot.set_yscale("log")
-        bot.set_ylabel("median ‖x_t‖ / median ‖x_2‖ (log scale)")
+        bot.set_ylabel("median ‖x_t‖ (log scale)")
         for ax in (top, bot):
-            ax.set_xlabel("t (blocks applied)")
-            ax.set_xlim(2, L - 1)
+            ax.set_xlabel("t (blocks applied; 0 = embedding, L = input of the final norm)")
+            ax.set_xlim(0, L)
         handles = [Line2D([], [], color=cu, lw=2, label="initialisation (random weights)"),
                    Line2D([], [], color=ct, lw=2, label=f"constant parameters: block {mid} × {L}"),
                    Line2D([], [], color=ct, lw=1, alpha=0.45,
                           label=f"blocks {m['blocks'][0]} and {m['blocks'][2]} × {L}"),
                    Line2D([], [], color=cr, lw=2.2, label="trained network")]
-        _legend(top, handles=handles + [Line2D([], [], color=P.INK, lw=0.8, ls=":", label="linear growth")],
-                fontsize=7.5, loc="upper left")
+        _legend(top, handles=handles, fontsize=7.5, loc="upper left")
     _save(P, fig, out, "kinds",
           "One column per checkpoint measured all three ways. Grey: the architecture with random weights (Transformers' "
           "initialisation, seed 0). Blue: the trained checkpoint with every block replaced by its block L/2 (thin: L/4 "
           "and 3L/4), so the same parameters act at every depth. Orange: the trained checkpoint. Median norm over the "
-          "tokens of the 64 WikiText texts (position 0 excluded), blocks 2 to L−1 as in stat/. Top, linear axes: a "
-          "random walk is concave, a constant amplitude follows the dotted diagonal, exponential growth is convex. "
-          "Bottom: the growth since block 2, log scale.")
+          "tokens of the 64 WikiText texts (position 0 excluded), at every block input from the embedding (t = 0) to "
+          "the input of the final normalisation (t = L), in the model's own units. Top: linear axes (a random walk bends "
+          "down, a constant amplitude is a straight line, exponential growth bends up); bottom: the same on a log "
+          "scale.")
 
 
 def fig_walk(res, out):
@@ -424,10 +424,16 @@ def write_readme(res, out):
         f"- One column per checkpoint measured all three ways ({names}). **Grey:** the same architecture with random "
         "weights (initialisation). **Blue:** the trained checkpoint with every block replaced by its block L/2 "
         "(thin: L/4 and 3L/4), so the same parameters act at every depth. **Orange:** the trained checkpoint.",
-        "- **Top, linear axes:** the median norm rescaled to 0 at block 2 and 1 at block L−1. A random walk is "
-        "concave, a constant amplitude follows the dotted diagonal, exponential growth is convex.",
-        "- **Bottom:** the median norm divided by its value at block 2, on a log scale.", "",
+        "- **The median norm itself** at every block input, from the embedding (t = 0) to the input of the final "
+        "normalisation (t = L). **Top:** linear axes; a random walk bends down, a constant amplitude is a straight "
+        "line, exponential growth bends up. **Bottom:** the same values on a log scale, where the small untrained "
+        "norms are visible.", "",
         "**What we see.**", "",
+        "- **Final values** (t = L): " + "; ".join(
+            f"{_label(m)}: {u['R'][m['L']]:.0f} at initialisation, "
+            f"{_r([v['R'][m['L']] for v in tv.values()], '{:.0f}')} with constant parameters, "
+            f"{tr['R'][m['L']]:.0f} trained" for m, u, tv, tr in kinds) + ". With constant parameters every block adds "
+        "the same large length, so the norm ends above the trained one.",
         "- **Three shapes.** Half-way from block 2 to L−1, the norm has done "
         f"{_r([100 * half_share(u) for _, u, _, _ in kinds], '{:.0f}')}% of its growth at initialisation, "
         f"{_r([100 * half_share(v) for _, _, tv, _ in kinds for v in tv.values()], '{:.0f}')}% with constant "
@@ -435,11 +441,8 @@ def write_readme(res, out):
         "training. Constant parameters stay slightly below 50% because their increments still grow a little before "
         f"settling (γ fitted on the second half: {_r([v['gamma_late'] for _, _, tv, _ in kinds for v in tv.values()])}, "
         "section 3).",
-        f"- **Growth from block 2 to L−1:** ×{_r([u['growth'] for _, u, _, _ in kinds], '{:.1f}')} at "
-        f"initialisation, ×{_r([v['growth'] for _, _, tv, _ in kinds for v in tv.values()], '{:.1f}')} with constant "
-        f"parameters, ×{_r([tr['growth'] for *_, tr in kinds], '{:.1f}')} after training.",
-        "- **On the log scale** (bottom) the concave random walk looks like a fast start followed by slower and "
-        "slower growth: that is what the three-phase fit of `stat/` cuts into phases (section 1).", "",
+        "- **On the log scale** (bottom) the random walk looks like a fast start followed by slower and slower "
+        "growth: that is what the three-phase fit of `stat/` cuts into phases (section 1).", "",
         "## 1. Untrained networks: one random walk", "",
         "![walk](figures/walk.png)", "",
         "**How to read it.**", "",
