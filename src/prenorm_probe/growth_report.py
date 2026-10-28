@@ -38,9 +38,73 @@ def tied_nets(res, which="tied"):
     return out
 
 
+def three_kinds(res):
+    """(checkpoint, untrained summary, {k: constant-parameter summary}, trained summary) for every checkpoint
+    measured all three ways."""
+    U = {m["model_id"]: m for m in res["untrained"]}
+    return [(m, U[m["model_id"]], {k: m["nets"][f"tied_{k}"] for k in m["blocks"]}, m["nets"]["original"])
+            for m in res["tied"] if m["model_id"] in U]
+
+
+def shape(s):
+    """Blocks 2..L−1 and the median norm rescaled to 0 at block 2 and 1 at block L−1."""
+    L, R = s["L"], s["R"]
+    t = np.arange(2, L)
+    return t, (R[t] - R[2]) / (R[L - 1] - R[2])
+
+
+def half_share(s):
+    """Share of the growth from block 2 to L−1 done half-way, at t = (L+1)/2 (0.5 for linear growth)."""
+    t, y = shape(s)
+    return float(np.interp((s["L"] + 1) / 2, t, y))
+
+
 # ----------------------------------------------------------------------------
 # Figures
 # ----------------------------------------------------------------------------
+
+def fig_kinds(res, out):
+    P = _P()
+    from matplotlib.lines import Line2D
+
+    items = three_kinds(res)
+    n = len(items)
+    fig, axes = P.plt.subplots(2, n, figsize=(6.4 * n, 9.6), squeeze=False)
+    fig.subplots_adjust(hspace=0.32, wspace=0.22, top=0.92)
+    fig.suptitle("The norm along depth: at initialisation, with constant parameters, and after training", fontsize=12.5,
+                 fontweight="bold", y=0.99)
+    cu, ct, cr = P.INK_2, P.SERIES[0], P.SERIES[1]
+    for j, (m, u, tied, tr) in enumerate(items):
+        L, mid = m["L"], m["blocks"][1]
+        top, bot = axes[0, j], axes[1, j]
+        for s, col, lw, alpha in ([(u, cu, 2.0, 1.0)] + [(v, ct, 2.0 if k == mid else 1.0, 1.0 if k == mid else 0.45)
+                                                          for k, v in tied.items()] + [(tr, cr, 2.2, 1.0)]):
+            t, y = shape(s)
+            top.plot(t, y, color=col, lw=lw, alpha=alpha)
+            bot.plot(t, s["R"][t] / s["R"][2], color=col, lw=lw, alpha=alpha)
+        top.plot([2, L - 1], [0, 1], color=P.INK, lw=0.8, ls=":")
+        top.set_title(f"{_label(m)} (L = {L})", fontsize=10.5)
+        top.set_ylabel("median ‖x_t‖, rescaled: 0 at block 2, 1 at block L−1")
+        bot.set_yscale("log")
+        bot.set_ylabel("median ‖x_t‖ / median ‖x_2‖ (log scale)")
+        for ax in (top, bot):
+            ax.set_xlabel("t (blocks applied)")
+            ax.set_xlim(2, L - 1)
+        handles = [Line2D([], [], color=cu, lw=2, label="initialisation (random weights)"),
+                   Line2D([], [], color=ct, lw=2, label=f"constant parameters: block {mid} × {L}"),
+                   Line2D([], [], color=ct, lw=1, alpha=0.45,
+                          label=f"blocks {m['blocks'][0]} and {m['blocks'][2]} × {L}"),
+                   Line2D([], [], color=cr, lw=2.2, label="trained network")]
+        _legend(top, handles=handles + [Line2D([], [], color=P.INK, lw=0.8, ls=":", label="linear growth")],
+                fontsize=7.5, loc="upper left")
+    _save(P, fig, out, "kinds",
+          "One column per checkpoint measured all three ways. Grey: the architecture with random weights (Transformers' "
+          "initialisation, seed 0). Blue: the trained checkpoint with every block replaced by its block L/2 (thin: L/4 "
+          "and 3L/4), so the same parameters act at every depth. Orange: the trained checkpoint. Median norm over the "
+          "tokens of the 64 WikiText texts (position 0 excluded), blocks 2 to L−1 as in stat/. Top, linear axes: a "
+          "random walk is concave, a constant amplitude follows the dotted diagonal, exponential growth is convex. "
+          "Bottom: the growth since block 2, log scale.")
+
 
 def fig_walk(res, out):
     P = _P()
@@ -308,6 +372,7 @@ def write_readme(res, out):
         ok = rel > 0
         trained_rel_slope.append(np.polyfit(np.log(t[ok]), np.log(rel[ok]), 1)[0])
     names = ", ".join(_label(m) for m in measured)
+    kinds = three_kinds(res)
     upd = [float(np.sqrt(m["P"][m["L"] - 2] ** 2) / m["P"][2]) for m in T]
     checks = [m["check"] for m in measured]
 
@@ -353,6 +418,28 @@ def write_readme(res, out):
         f"is {_r(np.array(relmid) * 100, '{:.0f}')}% in median: λ ≪ ‖x‖. The exponential phases of the trained models "
         f"come from updates that grow with depth: ‖Δx‖ is ×{_r(upd, '{:.1f}')} larger at block L−2 than at block 2.",
         "",
+        "## At a glance: initialisation, constant parameters, trained", "",
+        "![kinds](figures/kinds.png)", "",
+        "**How to read it.**", "",
+        f"- One column per checkpoint measured all three ways ({names}). **Grey:** the same architecture with random "
+        "weights (initialisation). **Blue:** the trained checkpoint with every block replaced by its block L/2 "
+        "(thin: L/4 and 3L/4), so the same parameters act at every depth. **Orange:** the trained checkpoint.",
+        "- **Top, linear axes:** the median norm rescaled to 0 at block 2 and 1 at block L−1. A random walk is "
+        "concave, a constant amplitude follows the dotted diagonal, exponential growth is convex.",
+        "- **Bottom:** the median norm divided by its value at block 2, on a log scale.", "",
+        "**What we see.**", "",
+        "- **Three shapes.** Half-way from block 2 to L−1, the norm has done "
+        f"{_r([100 * half_share(u) for _, u, _, _ in kinds], '{:.0f}')}% of its growth at initialisation, "
+        f"{_r([100 * half_share(v) for _, _, tv, _ in kinds for v in tv.values()], '{:.0f}')}% with constant "
+        f"parameters (50% for a straight line) and {_r([100 * half_share(tr) for *_, tr in kinds], '{:.0f}')}% after "
+        "training. Constant parameters stay slightly below 50% because their increments still grow a little before "
+        f"settling (γ fitted on the second half: {_r([v['gamma_late'] for _, _, tv, _ in kinds for v in tv.values()])}, "
+        "section 3).",
+        f"- **Growth from block 2 to L−1:** ×{_r([u['growth'] for _, u, _, _ in kinds], '{:.1f}')} at "
+        f"initialisation, ×{_r([v['growth'] for _, _, tv, _ in kinds for v in tv.values()], '{:.1f}')} with constant "
+        f"parameters, ×{_r([tr['growth'] for *_, tr in kinds], '{:.1f}')} after training.",
+        "- **On the log scale** (bottom) the concave random walk looks like a fast start followed by slower and "
+        "slower growth: that is what the three-phase fit of `stat/` cuts into phases (section 1).", "",
         "## 1. Untrained networks: one random walk", "",
         "![walk](figures/walk.png)", "",
         "**How to read it.**", "",
@@ -483,6 +570,8 @@ def write_csv(res, out):
 def report(res, out: Path):
     figs = out / "figures"
     figs.mkdir(parents=True, exist_ok=True)
+    if res["tied"]:
+        fig_kinds(res, figs)
     fig_walk(res, figs)
     if res["tied"]:
         fig_tied(res, figs)

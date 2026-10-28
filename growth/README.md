@@ -19,6 +19,22 @@ Three kinds of networks are compared: the 13 untrained networks of `untrained/`,
 > 3. **Trained: neither, growth faster than exponential on average.** γ = 0.75–2.70 in the 20 checkpoints. The constant-amplitude law fits with R² 0.68–0.91 and is worse than the best γ by 34–105 in AICc; the growth per layer does not fall like 1/t.
 > 4. **λ ≥ ‖x‖ almost only in the first block** (growth ≥ 100% there in 18 of 20 trained checkpoints; elsewhere only in block 11 of GPT-2 124M (×2.09)). From block 2 on the growth per layer is 5–20% in median: λ ≪ ‖x‖. The exponential phases of the trained models come from updates that grow with depth: ‖Δx‖ is ×3.7–91.1 larger at block L−2 than at block 2.
 
+## At a glance: initialisation, constant parameters, trained
+
+![kinds](figures/kinds.png)
+
+**How to read it.**
+
+- One column per checkpoint measured all three ways (GPT-2 124M, Qwen3 1.7B). **Grey:** the same architecture with random weights (initialisation). **Blue:** the trained checkpoint with every block replaced by its block L/2 (thin: L/4 and 3L/4), so the same parameters act at every depth. **Orange:** the trained checkpoint.
+- **Top, linear axes:** the median norm rescaled to 0 at block 2 and 1 at block L−1. A random walk is concave, a constant amplitude follows the dotted diagonal, exponential growth is convex.
+- **Bottom:** the median norm divided by its value at block 2, on a log scale.
+
+**What we see.**
+
+- **Three shapes.** Half-way from block 2 to L−1, the norm has done 59–63% of its growth at initialisation, 32–47% with constant parameters (50% for a straight line) and 4–16% after training. Constant parameters stay slightly below 50% because their increments still grow a little before settling (γ fitted on the second half: 0.05–0.40, section 3).
+- **Growth from block 2 to L−1:** ×2.5–4.0 at initialisation, ×6.7–37.2 with constant parameters, ×3.9–137.2 after training.
+- **On the log scale** (bottom) the concave random walk looks like a fast start followed by slower and slower growth: that is what the three-phase fit of `stat/` cuts into phases (section 1).
+
 ## 1. Untrained networks: one random walk
 
 ![walk](figures/walk.png)
