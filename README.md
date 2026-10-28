@@ -438,6 +438,24 @@ the norm statistics of `stat/`, `contributions/`, `spread/`, `huge/` and `prompt
 
 Untrained runs are tagged `"init": {"weights": "random"}` in their manifests and ignored by every other page.
 
+### Why does the norm grow? (`growth/`)
+
+```bash
+.venv/bin/prenorm-growth             # reads the saved per-token arrays; about 10 s, no model run
+.venv/bin/prenorm-growth --measure   # first rebuilds networks with constant parameters (models up to 1B by default)
+```
+
+[`growth/README.md`](growth/README.md) compares three laws dr/dt = c r^γ for the median norm r_t = ‖x_t‖:
+a random walk (γ = −1), a constant amplitude x_(t+1) = x_t (1 + λ/‖x_t‖), which grows linearly (γ = 0), and
+exponential growth (γ = 1). Three kinds of networks are compared:
+
+- **Untrained networks:** one random walk. The three phases of `stat/` are chords of this one curve.
+- **Constant parameters:** one block of a checkpoint applied L times, which grows linearly with an update along
+  the token.
+- **Trained checkpoints:** neither law. γ > 0: the growth per layer increases with the norm.
+
+`--measure` stops when free memory runs low (`--min-free-memory`), and skips the checkpoints already measured.
+
 ### Rank profiles of the next-token distribution (`logit_ranks/`)
 
 ```bash
