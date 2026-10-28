@@ -415,6 +415,24 @@ Language Models Use Their Depth Efficiently?" (NeurIPS 2025) on the 20 models:
   above 0), computed from the saved norms.
 - **Phase change.** Where the cosine changes level, compared with τ2/L, the start of the late norm growth in
   `stat/`.
+
+### Trained against untrained networks (`untrained/`)
+
+```bash
+.venv/bin/prenorm-run --config configs/untrained.yaml   # 13 architectures with random weights; about 5 minutes
+.venv/bin/prenorm-untrained                             # comparison; about 2.5 minutes, no model run
+```
+
+[`untrained/README.md`](untrained/README.md) builds every architecture of at most 2B parameters with random weights
+(Transformers' default initialisation for its class, seed 0), measures it exactly like the checkpoint, and compares
+the norm statistics of `stat/`, `contributions/`, `spread/`, `huge/` and `prompts/`:
+
+- **Growth law.** A random walk (‖x_t‖² linear in t) at initialisation, exponential phases after training.
+- **Updates.** Orthogonal to the residual at initialisation; aligned with it after training.
+- **Tokens and prompts.** Concentration of the norms across tokens, huge tokens, and the prompt effect, with and
+  without training.
+
+Untrained runs are tagged `"init": {"weights": "random"}` in their manifests and ignored by every other page.
 - **Kinds of text.** A comparison with the differences between the six kinds of text of `corpora/`.
 
 ### Rank profiles of the next-token distribution (`logit_ranks/`)

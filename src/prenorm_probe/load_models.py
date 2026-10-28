@@ -116,8 +116,12 @@ def load_tokenizer(snapshot_path: str):
 
 
 def load_model(model_id: str, lock_entry: dict, model_dtype: str = "float32", attention: str = "eager",
-               route: str | None = None, device: str = "mps") -> LoadedModel:
-    """Load the locked snapshot and place the *whole* wrapper on the configured device."""
+               route: str | None = None, device: str = "mps", init: str = "pretrained", seed: int = 0) -> LoadedModel:
+    """Load the locked snapshot and place the *whole* wrapper on the configured device.
+
+    init="random": the same architecture, built from the snapshot's configuration and initialised by Transformers'
+    own ``_init_weights`` for that class (``config.initializer_range``), after ``torch.manual_seed(seed)``; no
+    weights are read. The parameters are created and initialised directly on the device."""
     device = require_device(device)
     os.environ.setdefault("HF_HUB_OFFLINE", "1")  # never fetch a newer model while measuring
     spec = spec_for(model_id)
@@ -153,8 +157,18 @@ def load_model(model_id: str, lock_entry: dict, model_dtype: str = "float32", at
         # model is built on the host and moved with .to("mps"), parameter by parameter.
         kwargs["device_map"] = {"": str(device)}
     t0 = time.perf_counter()
-    model, info = cls.from_pretrained(snapshot, **kwargs)
-    loading_info = _check_loading_info(info, route)
+    if init == "random":
+        cfg_cls = transformers.AutoConfig if route == "causal_lm" else cls.config_class
+        config = cfg_cls.from_pretrained(snapshot, local_files_only=True, trust_remote_code=False)
+        torch.manual_seed(seed)
+        build = cls.from_config if route == "causal_lm" else cls._from_config
+        with torch.device(device):
+            model = build(config, attn_implementation=attention, **{_dtype_kwarg(): dtype})
+        loading_info = {"init": "random", "seed": seed, "initializer_range": getattr(config, "initializer_range", None),
+                        "scheme": f"{type(model).__name__}._init_weights, transformers {transformers.__version__}"}
+    else:
+        model, info = cls.from_pretrained(snapshot, **kwargs)
+        loading_info = _check_loading_info(info, route)
     if getattr(model, "_use_kernels", False):
         raise LoadingError("Hub kernels were enabled on the model; this project uses native implementations only.")
     if getattr(model, "is_gradient_checkpointing", False):

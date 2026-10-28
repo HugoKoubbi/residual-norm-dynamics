@@ -21,6 +21,7 @@ DEFAULTS = {
     "models": [],
     "revisions": {},  # model_id -> requested revision; default "main"
     "seed": 0,
+    "init": "pretrained",  # "pretrained" (locked checkpoint) or "random" (same architecture, untrained, seeded)
     "device": "mps",
     "model_dtype": "float32",
     "measurement_dtype": "float32",
@@ -93,6 +94,8 @@ def validate_config(cfg: dict) -> None:
         raise ValueError("Configuration needs a 'name'.")
     if not cfg["models"]:
         raise ValueError("Configuration lists no models.")
+    if cfg.get("init", "pretrained") not in ("pretrained", "random"):
+        raise ValueError(f"init={cfg['init']!r}: use 'pretrained' or 'random'.")
     if cfg["device"] not in ("mps", "cuda"):
         raise ValueError(f"device={cfg['device']!r}: supported devices are 'mps' (Mac) and 'cuda' (Colab profiles).")
     if cfg["model_dtype"] == "float64" or cfg["measurement_dtype"] != "float32":

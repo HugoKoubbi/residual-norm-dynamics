@@ -74,6 +74,7 @@ def run_model_worker(cfg: dict, model_id: str, model_dir: Path, validation_run: 
         "environment": env,
         "code": code_state(),
         "seed": cfg["seed"],
+        "init": {"weights": cfg["init"], "seed": cfg["seed"]},
         "device": cfg["device"],
         "model_dtype": cfg["model_dtype"],
         "measurement_dtype": cfg["measurement_dtype"],
@@ -119,7 +120,8 @@ def run_model_worker(cfg: dict, model_id: str, model_dir: Path, validation_run: 
                         "Run prenorm-validate-dtype --config <this config> first.")
                 manifest["dtype_validation"] = {"proxy": proxy, "report": str(rep)}
 
-        loaded = load_model(model_id, entry, cfg["model_dtype"], cfg["attention"], device=cfg["device"])
+        loaded = load_model(model_id, entry, cfg["model_dtype"], cfg["attention"], device=cfg["device"],
+                            init=cfg["init"], seed=cfg["seed"])
         mem_after_load = device_memory(device.type)
         sitemap = resolve_sites(loaded.model, loaded.spec)
         backbone = sitemap.backbone
@@ -151,7 +153,9 @@ def run_model_worker(cfg: dict, model_id: str, model_dir: Path, validation_run: 
                 "route": loaded.loader_route, "loading_info": loaded.loading_info,
                 "device_audit": loaded.device_audit, "parameter_count_loaded": loaded.parameter_count,
                 "backbone_parameter_count": int(sum(p.numel() for p in backbone.parameters())),
-                "load_seconds": loaded.load_seconds, "training_stage": loaded.spec.training_stage,
+                "load_seconds": loaded.load_seconds,
+                "training_stage": loaded.spec.training_stage if cfg["init"] == "pretrained"
+                else "untrained (random initialisation)",
                 **loaded.extra,
             },
             "tokenizer": {

@@ -54,6 +54,7 @@ prenorm-huge = "prenorm_probe.huge:main"
 prenorm-contributions = "prenorm_probe.contributions:main"
 prenorm-logit-ranks-note = "prenorm_probe.logit_ranks_note:main"
 prenorm-stat-note = "prenorm_probe.stat_note:main"
+prenorm-untrained = "prenorm_probe.untrained:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

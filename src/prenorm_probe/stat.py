@@ -106,8 +106,10 @@ def size_label(n_params: int) -> str:
 # Run selection
 # ----------------------------------------------------------------------------
 
-def select_model_dirs(runs_root: Path, corpus: str = "wikitext") -> dict[str, Path]:
-    """Latest complete 64-sample run per model on the given corpus that has the finite-difference arrays."""
+def select_model_dirs(runs_root: Path, corpus: str = "wikitext", init: str = "pretrained") -> dict[str, Path]:
+    """Latest complete 64-sample run per model on the given corpus that has the finite-difference arrays.
+
+    init="pretrained" (default) keeps the trained checkpoints only; init="random" the untrained ones."""
     from .corpora import corpus_sha
 
     sha = corpus_sha(corpus)
@@ -116,6 +118,8 @@ def select_model_dirs(runs_root: Path, corpus: str = "wikitext") -> dict[str, Pa
         p = Path(m).parent
         man = read_json(p / "manifest.json")
         if man.get("status") != "complete" or man.get("num_samples") != 64 or not (p / "token_norms.npz").exists():
+            continue
+        if (man.get("init") or {}).get("weights", "pretrained") != init:
             continue
         if (man.get("corpus") or {}).get("sha256") != sha:
             continue
