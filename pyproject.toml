@@ -57,6 +57,7 @@ prenorm-stat-note = "prenorm_probe.stat_note:main"
 prenorm-untrained = "prenorm_probe.untrained:main"
 prenorm-untrained-pages = "prenorm_probe.untrained_pages:main"
 prenorm-growth = "prenorm_probe.growth:main"
+prenorm-inference = "prenorm_probe.inference:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -456,6 +456,24 @@ exponential growth (γ = 1). Three kinds of networks are compared:
 
 `--measure` stops when free memory runs low (`--min-free-memory`), and skips the checkpoints already measured.
 
+### Running the models locally (`prenorm-inference`)
+
+```bash
+.venv/bin/prenorm-inference --list                        # the locked models, their size, whether they are here
+.venv/bin/prenorm-inference qwen3-1.7b --prompt "The theory of relativity"
+.venv/bin/prenorm-inference gpt2                          # interactive: one prompt per line, :q to quit
+```
+
+`src/prenorm_probe/inference.py` generates text with the checkpoints of `models.lock.json`:
+
+- **Weights.** Read from the locked snapshots, without remote code. On another machine (Windows, for example) it
+  looks for the same revision in the local Hugging Face cache; `--download` fetches it if missing.
+- **Device and precision.** CUDA, MPS or the CPU, chosen automatically. bfloat16 on a GPU, float32 on the CPU.
+- **Sampling.** `--temperature 0` for greedy decoding, `--seed` for reproducible samples.
+- **Memory.** It refuses to load a model larger than about 80% of the free memory unless `--force` is given.
+
+All the checkpoints are base models: they continue a text rather than answer a question.
+
 ### Rank profiles of the next-token distribution (`logit_ranks/`)
 
 ```bash
