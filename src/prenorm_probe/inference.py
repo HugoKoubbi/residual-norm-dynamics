@@ -11,6 +11,7 @@ beginning of the text you want ("The capital of France is"), not with a question
     prenorm-inference --list                                 # the models, their size and whether they are here
     prenorm-inference qwen3-1.7b --prompt "The theory of relativity"
     prenorm-inference gpt2                                   # interactive: one prompt per line, :q to quit
+    prenorm-inference --ui                                   # the same in a small page in the browser
 """
 
 from __future__ import annotations
@@ -87,6 +88,11 @@ def available_memory(device) -> int | None:
     return int(psutil.virtual_memory().available)
 
 
+def memory_need(snapshot: Path, dtype: str) -> float:
+    """Bytes to load the model in `dtype`: the weights plus 20% for the activations."""
+    return parameter_estimate(snapshot) * DTYPE_BYTES[dtype] * 1.2
+
+
 def pick_device(name: str):
     import torch
 
@@ -133,6 +139,16 @@ def load(model_id: str, snapshot: Path, device, dtype: str):
 # Generation
 # ----------------------------------------------------------------------------
 
+def sampling_kwargs(tokenizer, max_new_tokens: int, temperature: float, top_p: float, top_k: int,
+                    repetition_penalty: float) -> dict:
+    """Arguments of model.generate: sampling at `temperature`, or greedy decoding at 0."""
+    kwargs = {"max_new_tokens": max_new_tokens, "repetition_penalty": repetition_penalty,
+              "pad_token_id": tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id}
+    if temperature > 0:
+        return kwargs | {"do_sample": True, "temperature": temperature, "top_p": top_p, "top_k": top_k}
+    return kwargs | {"do_sample": False, "temperature": None, "top_p": None, "top_k": None}
+
+
 def generate(model, tokenizer, prompt: str, args, device) -> None:
     """Print the prompt and stream the model's continuation, then the speed."""
     import torch
@@ -142,13 +158,9 @@ def generate(model, tokenizer, prompt: str, args, device) -> None:
     if ids["input_ids"].shape[1] == 0:
         print("(the prompt is empty after tokenisation)")
         return
-    kwargs = {"max_new_tokens": args.max_new_tokens, "repetition_penalty": args.repetition_penalty,
-              "pad_token_id": tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id,
-              "streamer": TextStreamer(tokenizer, skip_prompt=True, skip_special_tokens=True)}
-    if args.temperature > 0:
-        kwargs.update(do_sample=True, temperature=args.temperature, top_p=args.top_p, top_k=args.top_k)
-    else:
-        kwargs.update(do_sample=False, temperature=None, top_p=None, top_k=None)
+    kwargs = sampling_kwargs(tokenizer, args.max_new_tokens, args.temperature, args.top_p, args.top_k,
+                             args.repetition_penalty)
+    kwargs["streamer"] = TextStreamer(tokenizer, skip_prompt=True, skip_special_tokens=True)
     if args.seed is not None:
         torch.manual_seed(args.seed)
     print(prompt, end="", flush=True)
@@ -194,9 +206,19 @@ def main(argv=None) -> int:
     p.add_argument("--download", action="store_true",
                    help="Download the locked revision if it is not on this machine (otherwise nothing is fetched).")
     p.add_argument("--force", action="store_true", help="Load even if the model looks too large for the free memory.")
+    p.add_argument("--ui", action="store_true", help="Open a small web page in the browser to choose the model and "
+                                                     "prompt (served on this computer only).")
+    p.add_argument("--port", type=int, default=8765, help="Port of the --ui page.")
+    p.add_argument("--no-browser", action="store_true", help="With --ui: do not open the browser.")
     args = p.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")    # model text on a Windows console
+    if args.ui:
+        from .inference_ui import serve
+
+        serve(pick_device(args.device), args.dtype, args.port, not args.no_browser, args.download,
+              args.model and resolve_model(args.model, read_models()))
+        return 0
 
     models = read_models()
     if args.list or not args.model:
@@ -208,7 +230,7 @@ def main(argv=None) -> int:
         raise SystemExit(f"{model_id} is not on this machine. Run again with --download to fetch the locked revision.")
     device = pick_device(args.device)
     dtype = pick_dtype(args.dtype, device)
-    need = parameter_estimate(snapshot) * DTYPE_BYTES[dtype] * 1.2      # weights plus room for the activations
+    need = memory_need(snapshot, dtype)
     free = available_memory(device)
     if free is None:
         print("(psutil is not installed: the free memory is not checked)")
