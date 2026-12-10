@@ -58,6 +58,8 @@ prenorm-untrained = "prenorm_probe.untrained:main"
 prenorm-untrained-pages = "prenorm_probe.untrained_pages:main"
 prenorm-growth = "prenorm_probe.growth:main"
 prenorm-inference = "prenorm_probe.inference:main"
+prenorm-training = "prenorm_probe.training:main"
+prenorm-training-report = "prenorm_probe.training_report:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
